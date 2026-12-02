@@ -1,0 +1,19 @@
+package org.spongepowered.asm.mixin.injection;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+/** 编译期桩：@Redirect(method=..., at=@At(value="INVOKE", target="Lowner;name(desc)ret"))。 */
+@Retention(RetentionPolicy.CLASS)
+@Target(ElementType.METHOD)
+public @interface Redirect {
+    String[] method();
+
+    At[] at();
+
+    boolean remap() default true;
+
+    int require() default -1;
+}

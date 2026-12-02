@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hello:init_block"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "hello:blocks/init_block"
+}

@@ -1,0 +1,10 @@
+{
+  "item.hello.init_item": "Init Item",
+  "item.hello.test_item": "Test Item",
+  "itemGroup.hello.tab": "Hello",
+  "block.hello.init_block": "Init Block",
+  "item.hello.init_block": "Init Block",
+  "item.forgeish.gold_item": "Gold Item",
+  "item.standard.star_item": "Star Item",
+  "item.neoforgeish.emerald_item": "Emerald Item"
+}

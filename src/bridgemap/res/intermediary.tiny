@@ -1,0 +1,5 @@
+v1	intermediary	official
+class	net/minecraft/class_310	net/minecraft/client/Minecraft
+	method	method_1551	()Lnet/minecraft/class_310;	runTick
+	method	method_1555	()I	tick
+	field	field_1724	I	hungerLevel

@@ -1,0 +1,143 @@
+# ModWeft
+
+**把 Fabric、Forge、NeoForge 三种模组织进同一个 Minecraft 进程。**
+
+> *weft*（纬线）是织布时横向穿过经线的那根线。Fabric 本身就叫"布"，这里借它做名字：不替换任何一家加载器，而是在类加载层把三家的模组接到同一套运行时上。
+
+这是一个**研究型原型**，不是可直接分发的整合包加载器。它用 `-javaagent` 在网络/类加载层改写字节码，让三套模组的入口、注册、Mixin、Access Widener 在同一个 JVM 里共存。
+
+---
+
+## 它现在能做什么
+
+在 Minecraft 26.3 + JDK 26 上实测（每项都是真实启动、真实进世界、真实截图）：
+
+| 场景 | 结果 |
+|---|---|
+| Fabric 10 个常用 Mod（Lithium / FerriteCore / EntityCulling / ImmediatelyFast / AppleSkin / ModMenu / MouseTweaks / Jade / VeinMiner / Continuity） | **10/10** 进世界并截图 |
+| Forge 10 个常用 Mod（GeckoLib / Iceberg / TerraBlender / Xaero / Spark / FastIPP / ForgeConfigAPIPort / Cherished Worlds / MouseTweaks / NoChatReports） | **10/10** 进世界并截图 |
+| NeoForge 10 个常用 Mod | **10/10** 进世界并截图 |
+| 三加载器混加 9 个 Mod（Fabric + Forge + NeoForge 同目录、同进程） | **9/9** 进世界并截图 |
+| 暮色森林 Re26（Twilight Forest 4.8.4216） | 真实传送门双向、连续行走、截图、退出重开；首次建门 23 秒，同门复用 2 秒 |
+| 主基线 / 进世界基线断言 | 106 项 / 87 项，全部通过 |
+
+"进世界"不是加载到主菜单就算：测试会创建世界、在服务端线程断言注册表/方块状态/配方/实体，再由客户端截图取证。
+
+## 原理（一句话版）
+
+三家加载器在 JVM 层面互斥，冲突点在主类入口、类转换链、模组发现和 JPMS。ModWeft 不选边：
+
+1. `-javaagent` 在 `Main` 之前接管，装一个 `ClassFileTransformer`；
+2. 自己解析 `fabric.mod.json` / `mods.toml` / `neoforge.mods.toml`，把三类模组都当"待加载单元"；
+3. 在字节码层补上各家运行时期望的东西：入口调用、注册窗口、Mixin 注入、Access Widener、Forge 的 `@Mod` 构造器注入和事件总线、Fabric 的 entrypoint 与 attachment 方法；
+4. 给 `net.fabricmc.*`、`org.spongepowered.asm.*`、`net.minecraftforge.*` 提供最小桩，让模组类能通过校验和链接，而不是把整家加载器搬进来。
+
+细节见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)，实测与失败案例见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
+
+## 快速开始
+
+### 前置
+
+- Windows（脚本是 PowerShell；核心 agent 本身是纯 Java，可移植）
+- JDK 26（`java` / `javac` / `jar`）
+- Python 3（打包 jar、启动器）
+- 一份可启动的 Minecraft 26.3 实例（含 libraries、assets）与你想测的模组
+- 本项目**不包含**任何 Mojang 代码、模组 jar 或反编译产物
+
+### 配置路径
+
+不想改脚本就设环境变量：
+
+```powershell
+$env:MCBRIDGE_MC_DIR     = "D:\mc\.minecraft"   # 默认 E:\Minecraft\.minecraft
+$env:MCBRIDGE_MC_VERSION = "26.3"
+$env:MCBRIDGE_JDK_BIN    = "C:\jdk26\bin"       # 默认 E:\java26\bin
+$env:MCBRIDGE_PYTHON     = "python"
+```
+
+### 构建
+
+```powershell
+pwsh -NoProfile -File .\build.ps1
+```
+
+产物：`out\jars\mcbridge-agent.jar`（139 个类）、`out\jars\mcbridge-stubs.jar`（25 个类）。默认会同步一份到 `$MCBRIDGE_MC_DIR\mcbridge\`；加 `-SkipDeploy` 只构建。
+
+### 启动
+
+```powershell
+python .\launcher\crossloader.py launch 26.3 `
+  --game-dir "$env:MCBRIDGE_MC_DIR" --username Steve --java "$env:MCBRIDGE_JDK_BIN\java.exe" `
+  --jvm-arg=-javaagent:<repo>\out\jars\mcbridge-agent.jar=<mods 目录>
+```
+
+`<mods 目录>` 是本次要加载的模组目录，三种加载器的 jar 可以混在一起。平台默认 `auto`，也可显式：
+
+```powershell
+--jvm-arg=-Dmcbridge.platform=fabric|forge|neoforge|auto
+```
+
+进入游戏后：
+
+- `-Dmcbridge.openworld=1` 自动建/进测试世界
+- `-Dmcbridge.screenshot=1` 进世界后截图
+- `-Dmcbridge.normalworld=1` 用普通世界而不是超平坦测试台
+
+## 仓库结构
+
+```
+src/
+  agent/         premain、转换器、Hook、ModLoader、注解注入、资源包桥
+  bridgemap/     ClassFile：常量池/方法体/分支/StackMap 的字节码手术
+  fabricstub/    net.fabricmc.* 桩
+  mixinstub/     org.spongepowered.asm.* 桩
+  forgeapi/      net.minecraftforge.* / FML 最小运行期 API
+  fabricapi/     最小 Fabric API 运行期桩
+  hello/         测试模组：真实注册、进世界、截图、行走、传送门
+  ...            各类加载器/元数据/Mixin/jar-in-jar 的最小复现样本
+launcher/        配套启动器（装版本、拼 classpath、隔离进程日志）
+*.ps1            构建、验收、兼容性矩阵脚本
+docs/            架构与实测记录
+```
+
+`src` 里的 `moda/modb/loaderA/...` 不是玩具：每一个都是某个具体兼容问题的**最小复现**，矩阵脚本靠它们回归。
+
+## 测试
+
+```powershell
+pwsh -NoProfile -File .\verify.ps1          # 主菜单 + 资源/注册基线
+pwsh -NoProfile -File .\verify-world.ps1    # 进世界 + 服务端断言 + 截图
+pwsh -NoProfile -File .\test-known10.ps1    # Fabric 10 Mod 矩阵
+pwsh -NoProfile -File .\test-forge10.ps1 -Loader forge
+pwsh -NoProfile -File .\test-forge10.ps1 -Loader neoforge
+pwsh -NoProfile -File .\test-mixed3.ps1     # 三加载器混加
+pwsh -NoProfile -File .\test-twilight.ps1   # 暮色森林；-Reload 复用存档
+```
+
+脚本会真实启动游戏、等待日志断言、杀进程、写 `results\<场景>\summary.json`。不要并行跑多个实例，它们会抢同一个日志和存档。
+
+## 已知限制
+
+- **研究原型**，不是生产级加载器。Windows 脚本、固定 26.3、路径假设都还在。
+- Mixin 只覆盖 `@Inject(HEAD/TAIL/RETURN/INVOKE/FIELD)`、`@Redirect`、`@ModifyArg`、`@Shadow`、`@Accessor/@Invoker`；`@ModifyVariable`、`@ModifyConstant`、`@ModifyArgs` 会跳过并记日志。
+- Forge 能力系统只做了 TF 等模组实际用到的子集（例如 `ICapabilitySerializable` 仍未补全）。
+- Fabric attachment 只桥了 `getAttached/setAttached/hasAttached`，没有 NBT 持久化与同步。
+- 暮色森林的首次建门做了性能裁剪（`loadSurroundingArea` 1×1、落点扫描 16→4），极端地形会更早走 fallback。
+- Lithium 在混加场景是降级运行：区块锁、tick、实体导航等优化被跳过。
+- 不提供盗版/离线账号支持以外的东西；请自备正版游戏与合法模组。
+
+## 为什么做这个
+
+三家加载器各自都很成熟，但它们的存在方式决定了"混装"不是配置问题：入口、转换链、元数据、模块系统四层都冲突。现实里的方案通常是"选一家，另一家模组用 Connector 转"。这个项目想验证另一条路：**不改模组、不搬加载器，只在类加载这一层把缺的接口和方法补齐**，到底能走多远。
+
+目前走到：常用优化/信息类模组可以同日而语，暮色森林这种带 Access Widener、Attachment、自定义传送门的大型内容模组也能真实进出。再往上（Forge 能力系统全量、复杂 Mixin、跨加载器事件总线）还没打穿。
+
+## License
+
+MIT，见 [LICENSE](LICENSE)。仓库不含 Minecraft、Fabric、Forge、NeoForge 或任何第三方模组的代码与资源；运行需要你自行拥有的游戏与模组。
+
+---
+
+### English
+
+ModWeft is a research prototype that loads Fabric, Forge and NeoForge mods inside a single Minecraft 26.3 process by rewriting bytecode at class-load time via `-javaagent`. It ships no game or mod code, only a transformer, minimal API stubs, and a test harness. Verified: 10/10 Fabric mods, 10/10 Forge mods, 10/10 NeoForge mods, 9/9 mixed, and Twilight Forest with real portals, walking, screenshots and world reload. Expect a prototype: Windows-first scripts, partial Mixin/capability coverage, and known performance trade-offs documented in `docs/`.

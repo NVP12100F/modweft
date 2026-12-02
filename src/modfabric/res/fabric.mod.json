@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "fabric_demo",
+  "version": "1.0.3",
+  "name": "Fabric Demo Mod",
+  "description": "用于验证元数据桥接的模组，故意依赖 fabric-api",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["mcbridge.modfabric.FabricDemoMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": ">=1.20.1",
+    "fabric-api": "*"
+  }
+}

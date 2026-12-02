@@ -1,0 +1,13 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "example",
+        "artifact": "nested-lib",
+        "version": "1.0"
+      },
+      "path": "META-INF/jarjar/nested-lib.jar",
+      "isObfuscated": false
+    }
+  ]
+}

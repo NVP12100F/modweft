@@ -1,0 +1,125 @@
+# 架构
+
+ModWeft 的全部工作发生在**类加载**这一层。它不启动 Fabric 的 `Knot`，也不启动 Forge 的 `ModLauncher`；它把自己挂在 `-javaagent` 上，抢在 `net.minecraft.client.main.Main` 之前接管，然后按需改写随后加载的类。
+
+## 为什么不能"装三家加载器"
+
+| 冲突点 | Fabric | Forge / NeoForge |
+|---|---|---|
+| 主类入口 | `KnotClient` 在 `Main` 之前接管 | `BootstrapLauncher` 在 `Main` 之前接管 |
+| 类转换 | Mixin + 自定义 `ClassLoader` | `ModLauncher` 的 `ITransformationService` |
+| 模组发现 | `fabric.mod.json` + entrypoint | `mods.toml` / `neoforge.mods.toml` + `@Mod` |
+| 模块系统 | 不用 JPMS | 1.17+ 走 `--module-path` |
+
+三者都在抢同一个"最先接管"的位置。可行的做法只有两种：**分进程/分实例**（各跑各的），或者**只保留一个接管者，自己补齐另外两家期望的运行时契约**。ModWeft 是后者。
+
+## 启动时序
+
+```text
+java -javaagent:mcbridge-agent.jar=<modsDir> ...
+  │
+  ├─ premain
+  │   ├─ appendToBootstrapClassLoaderSearch(mcbridge-stubs.jar)
+  │   │     net.fabricmc.* / org.spongepowered.asm.* 对任何 loader 可见
+  │   ├─ appendToSystemClassLoaderSearch(asm-*.jar, libs/*.jar)
+  │   └─ addTransformer(MainTransformer)   ← 必须先装转换器，再扫模组
+  │
+  ├─ ModLoader.scan(modsDir)
+  │   ├─ 识别每个 jar 的归属（fabric / forge / neoforge）
+  │   ├─ 解析元数据、依赖、mixins.json、accesswidener
+  │   └─ 建子加载器，读入口类（此时会触发类加载 → 转换器已经在位）
+  │
+  └─ Main.main
+      ├─ 注册窗口：BuiltInRegistries.bootStrap
+      ├─ 模组初始化：onInitialize / @Mod 构造器 / entrypoint
+      └─ 客户端入口：Minecraft 构造器尾部
+```
+
+顺序不是风格问题。先扫模组后装转换器会出事：扫模组要加载处理类，类校验会顺手把 `MinecraftServer` 之类的目标类提前载进来，那时钩子还没登记，注入直接落空，后面只能拿到缓存过的原始类。
+
+## 转换器改写哪些类
+
+转换器按类名分派，命中才改，未命中直接放行。主要靶点：
+
+| 目标 | 做什么 |
+|---|---|
+| `net/minecraft/client/main/Main` | 接管入口，先跑加载器初始化再进原逻辑 |
+| `net/minecraft/core/registries/BuiltInRegistries` | 在 `bootStrap()` 里插入注册窗口：注册表已建好、尚未 freeze，是模组注册唯一安全的位置 |
+| `net/minecraft/client/Minecraft` | 构造器偏移 578 处插入客户端入口（`options` 已赋值、`DebugScreenEntryList` 尚未构造）；纯客户端模组不能放在注册窗口跑，那时 `getWindow()` 还是 null |
+| `net/minecraft/world/entity/Entity` | 补 Fabric `AttachmentTarget` 的 `getAttached/setAttached/hasAttached`；把 `dimensions` 放宽为 public |
+| `net/minecraft/world/level/block/entity/BlockEntity` | 补 `getRenderData()` 一类 Fabric 侧 default 方法 |
+| `net/minecraft/world/level/levelgen/structure/StructureStart` | Access Widener：在类被解析成 final 之前放宽 |
+| 各模组自己的 Mixin 处理类 | 解析注解，把 handler 注入目标方法 |
+| 各模组入口类 | 按加载器类型补构造器/静态初始化调用 |
+
+## 字节码工具：`bridgemap.ClassFile`
+
+不依赖 ASM 做核心改写（ASM 只在运行期给 Sodium 之类自生成序列化的模组备用）。`ClassFile` 自己做常量池、方法体、分支偏移、异常表、LineNumberTable、StackMapTable 的解析与重写。
+
+关键能力：
+
+- `injectHead` / `injectTail` / `injectAtOffsets`：在方法头、尾、指定偏移插入调用
+- `redirectInvoke`：把一条 `invokevirtual/static` 换成同描述符的静态桥，**字节数不变**，调用点偏移一个都不用动
+- `redirectFieldGet/Put`：字段读写的桥接
+- `addHookDelegateMethodIfMissing`：给类补一个转调 `Hook` 的新方法（用于 Fabric 的"加方法"型 Mixin）
+- `overrideMethodBodyWithStaticCall`：整方法体替换成静态调用（用于暮色森林的区块预加载）
+- `makeFieldPublic` / `patchBipush`：字段可见性、单个常量收窄
+- `rewriteShadowMethod`：`@Shadow` 成员的访问改写
+
+`@Redirect` 的桥必须和原调用同描述符：调用点只有 3 字节，直接把 `invoke` 换成 `invokestatic 桥`，参数打包全在桥里做。多一个字节都要重算整个方法的跳转和 StackMap。
+
+## Mixin 子集
+
+解析 `mixins.json` 与 `@Mixin` 注解，按 priority 顺序应用：
+
+| 支持 | 说明 |
+|---|---|
+| `@Inject` at `HEAD` / `TAIL` / `RETURN` / `INVOKE` / `FIELD` | `RETURN` 会插到每条 return 之前 |
+| `@Redirect` | 方法调用与字段读写 |
+| `@ModifyArg` | 改一个参数后调原方法 |
+| `@Shadow` / `@Accessor` / `@Invoker` | 字段/方法访问改写 |
+| `@Inject` 的 `cancellable` + `CallbackInfo` | 仅 HEAD 支持取消 |
+
+明确跳过并记日志：`@ModifyVariable`、`@ModifyConstant`、`@ModifyArgs`、`@Overwrite`。这些不是"以后再说"的占位，而是当前实现里**没有把握改对**的部分——宁可少改，不要在字节码里猜。
+
+## 三家的运行时契约怎么补
+
+### Fabric
+
+- `fabric.mod.json` 的 `entrypoints`（`main` / `client`）分别映射到注册窗口和客户端入口
+- `net.fabricmc.api.ModInitializer`、`ClientModInitializer` 由 `fabricstub` 提供
+- `accessWidener` 规则在类加载时应用（字段/方法可见性、类继承）
+- `AttachmentTargetsMixin` 属于"加方法"型多目标 Mixin，注解管线不会合并新方法，所以在 `Entity` 上直接补方法，值存在 `Hook` 的弱引用表里
+- `META-INF/jars/*.jar` 解包进模组自己的 classpath
+
+### Forge
+
+- `META-INF/mods.toml` + `@Mod` 注解定位入口；构造器参数按类型注入（`IEventBus`、`ModContainer`、`FMLModContainer` 等）
+- `net.minecraftforge.*` 由 `forgeapi` 提供最小实现：`ForgeConfigSpec`（含 `ConfigValue.set`、`defineListAllowEmpty`）、事件总线、`FMLPaths`、能力接口子集
+- `META-INF/jarjar/metadata.json` 的内层 jar 同样解包
+
+### NeoForge
+
+- `META-INF/neoforge.mods.toml` 走同一套解析，`modLoader="javafml"` 靠依赖里的 `modid="neoforge"` 区分
+- 入口仍是 `@Mod`，事件总线按 NeoForge 的包名单独桩一套
+
+## 桩（stubs）的边界
+
+桩只提供**链接所需的最小表面**：类、方法签名、常量。它们不实现真实行为，行为由 `Hook` 在运行期补。
+
+这条边界是刻意的：桩越多，越容易让模组"编译/加载通过但行为错"，而这类错误比 `NoClassDefFoundError` 难查得多。判断标准是——桩只做到"类能通过校验、方法能链接"，语义必须落到 `Hook` 或真实 Minecraft 调用上。
+
+反面案例：给 `collective` 补一个空的 `BlockEvent$PortalSpawnEvent`，加载是过了，但事件对象没有真实 Forge 事件 ABI，运行到监听器时直接 `VerifyError: Bad type on operand stack`。空壳事件类不是兼容，是延迟爆炸。
+
+## 资源与语言文件
+
+`ResourcePackBridge` 把各模组的 `assets/`、`data/` 挂成虚拟资源包，在客户端资源仓库 reload 时注入。配方、模型、语言文件因此能走原版管线，而不是每个模组自己解析一遍。
+
+## 这套设计的代价
+
+- **只对跑通过的组合负责**。字节码改写是逐类、逐方法的，没跑到的路径就是没验证的路径。
+- **版本绑定**。偏移（如 `Minecraft` 构造器的 578）和内部方法签名会随版本变，换版本要重新定位。
+- **能力系统不完整**。Forge 的 `ICapabilitySerializable`、完整事件 ABI 仍是缺口。
+- **性能裁剪会改变原版行为**。暮色森林的 1×1 预加载、落点扫描 16→4 是明确的取舍，不是等价实现。
+
+这些限制写在 [COMPATIBILITY.md](COMPATIBILITY.md) 里，按模组逐项记录。

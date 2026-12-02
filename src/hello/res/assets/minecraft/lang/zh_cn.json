@@ -1,0 +1,10 @@
+{
+  "item.hello.init_item": "初始物品",
+  "item.hello.test_item": "测试物品",
+  "itemGroup.hello.tab": "Hello",
+  "block.hello.init_block": "初始方块",
+  "item.hello.init_block": "初始方块",
+  "item.forgeish.gold_item": "金物品",
+  "item.standard.star_item": "星物品",
+  "item.neoforgeish.emerald_item": "绿宝石物品"
+}

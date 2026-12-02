@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="forgeish"
+version="1.0.0"
+displayName="Forge-style Mod"
+description="Forge metadata with no entrypoint key: the loader finds the @Mod class by annotation."

@@ -1,0 +1,10 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="forgenested"
+version="1.0.0"
+displayName="Forge JarJar Probe"
+description="Forge-style metadata whose entrypoint only works if jarjar metadata is honoured."
+entrypoint="mcbridge.forgenested.ForgeNestedMod::onInitialize"

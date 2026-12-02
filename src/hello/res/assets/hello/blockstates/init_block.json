@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "hello:block/init_block"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="neoforgeish"
+version="1.0.0"
+displayName="NeoForge-style Mod"
+description="Carries NeoForge metadata (neoforge.mods.toml), loaded by the same loader."
+entrypoint="mcbridge.neoforgeish.NeoForgeMod::onInitialize"
+
+[[dependencies.neoforgeish]]
+modId="neoforge"
+type="required"
+versionRange="[1,)"
+
+[[dependencies.neoforgeish]]
+modId="standard"
+type="required"
+versionRange="[1.0.0,)"

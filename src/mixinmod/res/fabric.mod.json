@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "mixinmod",
+  "version": "0.2.0",
+  "name": "Real Mixin Probe",
+  "description": "用真 @Mixin / mixins.json 写法验证加载器",
+  "entrypoints": {
+    "main": [
+      "example.mixinmod.MixinMod::onInitialize"
+    ]
+  },
+  "mixins": [
+    "mixinmod.mixins.json"
+  ],
+  "depends": {}
+}

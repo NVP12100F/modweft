@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "hello",
+  "version": "1.0.0",
+  "name": "Hello Mod",
+  "description": "A minimal fabric mod used to prove the loader works.",
+  "entrypoints": {
+    "main": [
+      "example.HelloMod::onInitialize"
+    ]
+  },
+  "mcbridge:mixins": [
+    {
+      "target": "net.minecraft.client.Minecraft",
+      "method": "run",
+      "desc": "()V",
+      "at": "HEAD",
+      "handler": "example.mixin.ScreenMixin::onScreen"
+    },
+    {
+      "target": "net.minecraft.core.registries.BuiltInRegistries",
+      "method": "bootStrap",
+      "desc": "()V",
+      "at": "HEAD",
+      "handler": "example.mixin.BootstrapMixin::beforeRegistryBootstrap"
+    },
+    {
+      "target": "net.minecraft.core.registries.BuiltInRegistries",
+      "method": "createContents",
+      "desc": "()V",
+      "at": "TAIL",
+      "handler": "example.mixin.BootstrapMixin::afterRegistryContents"
+    },
+    {
+      "target": "net.minecraft.client.resources.language.LanguageManager",
+      "method": "onResourceManagerReload",
+      "desc": "(Lnet/minecraft/server/packs/resources/ResourceManager;)V",
+      "at": "TAIL",
+      "handler": "example.mixin.LangMixin::afterLanguageReload"
+    },
+    {
+      "target": "net.minecraft.client.gui.screens.TitleScreen",
+      "method": "init",
+      "desc": "()V",
+      "at": "TAIL",
+      "handler": "example.mixin.WorldEntryMixin::onTitleScreenInit"
+    },
+    {
+      "target": "net.minecraft.server.MinecraftServer",
+      "method": "loadLevel",
+      "desc": "()V",
+      "at": "TAIL",
+      "handler": "example.mixin.ServerMixin::afterLevelLoaded"
+    }
+  ]
+}

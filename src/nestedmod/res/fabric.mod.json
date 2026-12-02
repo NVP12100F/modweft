@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "nestedmod",
+  "version": "1.0.0",
+  "name": "Nested Jar Probe",
+  "description": "入口类只引用 META-INF/jars 里那个库",
+  "entrypoints": {
+    "main": [
+      "example.nested.NestedMod::onInitialize"
+    ]
+  },
+  "jars": [
+    {
+      "file": "META-INF/jars/nested-lib.jar"
+    }
+  ],
+  "depends": {}
+}

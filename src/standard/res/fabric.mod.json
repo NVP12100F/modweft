@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "standard",
+  "version": "1.0.0",
+  "name": "Standard Style Mod",
+  "description": "Implements net.fabricmc.api.ModInitializer instead of using a string entrypoint.",
+  "entrypoints": {
+    "main": [
+      "mcbridge.standard.StandardMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": "*",
+    "hello": "*"
+  }
+}

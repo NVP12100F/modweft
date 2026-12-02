@@ -1,0 +1,25 @@
+# 构建产物
+out/
+out-stale-*/
+*.class
+*.jar
+
+# 测试结果与日志
+results/
+*.log
+build-*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+*.iml
+.vs/
+*.user
+.vscode/
+
+# 系统
+Thumbs.db
+desktop.ini
