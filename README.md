@@ -36,6 +36,8 @@
 
 ## 快速开始
 
+不想自己构建的话，直接下 [Releases v0.1.0](https://github.com/NVP12100F/modweft/releases/tag/v0.1.0) 里的 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar`，然后跳到[启动](#启动)。
+
 ### 前置
 
 - Windows（脚本是 PowerShell；核心 agent 本身是纯 Java，可移植）
