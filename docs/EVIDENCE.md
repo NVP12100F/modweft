@@ -1,4 +1,59 @@
-# 发布证据：v0.1.1
+# 发布证据
+
+## v0.1.2 — 纯客户端 Fabric 模组与 CLIENT_STARTED（2026-12-03）
+
+这一轮修的是 Fabric 客户端模组的初始化链：Sodium 这类**只有 `client` 入口、没有 `main`** 的模组此前既不会被执行顺序收录，也收不到 `fabric-api` 的 `ClientLifecycleEvents.CLIENT_STARTED`，结果主菜单正常、进世界必崩。
+
+### 被测产物
+
+| 附件 | 大小 | 类数 | SHA256 |
+|---|---:|---:|---|
+| `mcbridge-agent.jar` | 230,621 B | 140 | `50CFB53B33019C78B469EE9FA24109687B873D63197233E876762BAF93A1C30E` |
+| `mcbridge-stubs.jar` | 14,630 B | 25 | `0FB5AFCC90067C639B0025ECDDA310E6C70607872DBD2C042A0C3E8D5F862A5E` |
+
+- 对应提交：`699ddce523caac4aab084c43c26afce933e8b021`
+- 构建：`pwsh -NoProfile -File .\build.ps1 -SkipDeploy`
+- 环境：Windows 11 10.0 amd64，JDK 26.0.2.1，Minecraft 26.3
+
+### 改了什么
+
+1. `ModLoader.order()` 现在会把 `CLIENT_ENTRIES` 里的纯客户端模组一并纳入执行顺序。之前只遍历 `ENTRIES`（有 `main` 入口的模组），Sodium 的 `onInitializeClient` 从来没有被执行。
+2. 客户端入口全部跑完后，手动派发一次 `net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED`。ModWeft 不执行 `fabric-api` 各模块的初始化，也没有它的客户端生命周期 mixin，这个事件不会自己触发；Sodium 的配置和渲染器就挂在它上面。
+
+### 回归结果
+
+| 场景 | 结果 | 说明 |
+|---|---|---|
+| Fabric 10 Mod（known10） | **10/10 PASS** | 每个都进世界 + 截图，无崩溃；摘要 `docs/evidence/known10-summary-v012.json` |
+| Forge 冒烟（GeckoLib / Cherished Worlds） | **2/2 PASS** | Cherished Worlds 首跑因 `out/jars/libs` 缺失 FAIL，补 `libs` 后 PASS；摘要 `docs/evidence/forge-smoke-summary.json` |
+| NeoForge 冒烟（AppleSkin / Cloth Config） | **2/2 PASS** | 摘要 `docs/evidence/neoforge-smoke-summary.json` |
+| 三加载器混加 9 Mod（mixed3） | **9/9 PASS** | World=True、Screenshot=True、重复类 0；摘要 `docs/evidence/mixed3-summary-v012.json` |
+| 进世界基线（verify-world） | **87 项通过 / 0 失败** | 含 2 张截图落盘 |
+
+### Sodium Fabric 实测（PCL 实例）
+
+实例：`E:\Minecraft\.minecraft\versions\26.3`，`mods` 里是 `sodium-fabric-0.9.4-beta.2+mc26.3.jar` + `fabric-api-0.167.0+26.3.jar`，版本 JSON 带 `-javaagent`、`-Dmcbridge.gameDir` 和两条 `-XX:CompileCommand`。
+
+```
+[loader] starting 2 client entrypoint set(s)
+[loader] all client entrypoints started
+[loader] fabric CLIENT_STARTED dispatched
+[hello] world loaded -> Bridge Test (IntegratedServer)
+[loader] Sodium renderer.reload() done on SodiumWorldRenderer level=ClientLevel
+[hello] showcase taking screenshot
+```
+
+修复前同一套配置的失败链：`Sodium mod config not found` → `Config not yet available` → 进世界 `NullPointerException: ... uniformBufferManager is null`。现在 Sodium 的区块渲染器真正接管，进世界、行走、截图均正常。
+
+- 截图：`docs/evidence/sodium-world.png`（157,818 B，F2 落盘）
+- 过滤后的运行日志：`docs/evidence/sodium-run.txt`
+- 启动器输出：`docs/evidence/sodium-stdout.txt`
+
+Iris 仍是不可用状态，见 `docs/COMPATIBILITY.md` 的「客户端渲染模组」。
+
+---
+
+# 发布证据：v0.1.1（历史）
 
 这一页记录 **v0.1.1 发布产物本身**跑出来的结果，不是开发树里的旧结论。所有启动都是真实 Minecraft 26.3 进程，串行执行，同一时间只有一个实例。
 
