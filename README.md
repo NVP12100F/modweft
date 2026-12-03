@@ -19,6 +19,7 @@
 | NeoForge 10 个常用 Mod | **10/10** 进世界并截图 |
 | 三加载器混加 9 个 Mod（Fabric + Forge + NeoForge 同目录、同进程） | **9/9** 进世界并截图 |
 | 暮色森林 Re26（Twilight Forest 4.8.4216） | 真实传送门双向、连续行走、截图、退出重开；首次建门 23 秒，同门复用 2 秒 |
+| Sodium Fabric 0.9.4（+ fabric-api） | 进世界、Sodium 区块渲染器接管、截图；Iris 仍不可用 |
 | 主基线 / 进世界基线断言 | 106 项 / 87 项，全部通过 |
 
 "进世界"不是加载到主菜单就算：测试会创建世界、在服务端线程断言注册表/方块状态/配方/实体，再由客户端截图取证。
@@ -36,7 +37,7 @@
 
 ## 快速开始
 
-不想自己构建的话，直接下 [Releases v0.1.0](https://github.com/NVP12100F/modweft/releases/tag/v0.1.0) 里的 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar`，然后跳到[启动](#启动)。
+不想自己构建的话，直接下 [Releases v0.1.2](https://github.com/NVP12100F/modweft/releases/tag/v0.1.2) 里的 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar`，然后跳到[启动](#启动)。
 
 ### 前置
 

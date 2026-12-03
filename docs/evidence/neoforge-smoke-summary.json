@@ -1,0 +1,24 @@
+[
+  {
+    "Mod": "appleskin",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(5)"
+  },
+  {
+    "Mod": "cloth_config",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(5)"
+  }
+]

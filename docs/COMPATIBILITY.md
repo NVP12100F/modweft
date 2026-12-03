@@ -1,6 +1,7 @@
 # 实测记录
 
-测试环境：Windows，Minecraft 26.3，JDK 26，Agent 139 个类 / Stub 25 个类。  
+测试环境：Windows，Minecraft 26.3，JDK 26，Agent 140 个类 / Stub 25 个类。
+
 判定标准：**进世界**（不是停在主菜单）+ **客户端截图落盘** + **无崩溃**。每项都是真实启动一次游戏。
 
 ## 一、矩阵
@@ -47,6 +48,22 @@ AppleSkin、Cloth Config、Clumps、Controlling、EntityCulling、FerriteCore、
 
 - `verify.ps1`：**106 项通过 / 0 失败**（主菜单、注册表、语言、图标、资源）
 - `verify-world.ps1`：**87 项通过 / 0 失败**（进世界、方块状态、配方、实体、截图）
+
+### 客户端渲染模组（PCL 实例实测）
+
+| 模组 | 结果 | 说明 |
+|---|---|---|
+| Sodium Fabric 0.9.4-beta.2 | ✅ 进世界、渲染、截图 | 需要 `fabric-api`；修复前进世界必崩 `uniformBufferManager is null` |
+| Iris Fabric / NeoForge 1.11.7 | ❌ 不可用 | 大面积 mixin 失败；表现为标题文字重叠、右半屏全黑 |
+
+Sodium 之前失败是两个问题叠加：它是**纯客户端模组**（只有 `client` 入口、没有 `main`），而执行顺序只遍历 `ENTRIES`，入口从未跑过；即使跑入口，`fabric-api` 的 `ClientLifecycleEvents.CLIENT_STARTED` 也没有任何代码派发，配置和渲染器仍然不会建立。两处都修好后 Sodium 才真正接管区块渲染。
+
+另外，PCL 或手动启动必须带下面两条 JVM 参数，否则 C2 编译 `mcbridge.agent.Hook::logInjected` 时可能 `EXCEPTION_ACCESS_VIOLATION`：
+
+```
+-XX:CompileCommand=quiet
+-XX:CompileCommand=exclude,mcbridge/agent/*.*
+```
 
 ## 二、暮色森林 Re26（4.8.4216）
 

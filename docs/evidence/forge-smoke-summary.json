@@ -1,0 +1,11 @@
+{
+  "Mod": "cherishedworlds",
+  "Status": "PASS",
+  "Loaded": true,
+  "Ctor": true,
+  "World": true,
+  "Shot": true,
+  "Crash": false,
+  "Issues": 1,
+  "Reason": "partial(9)"
+}

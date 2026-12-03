@@ -2818,6 +2818,7 @@ public final class ModLoader {
         }
         clientStarted = true;
         if (CLIENT_ENTRIES.isEmpty()) {
+            fireFabricClientStarted();
             return;
         }
         System.out.println("[loader] starting " + CLIENT_ENTRIES.size() + " client entrypoint set(s)");
@@ -2835,6 +2836,48 @@ public final class ModLoader {
             }
         }
         System.out.println("[loader] all client entrypoints started");
+        fireFabricClientStarted();
+    }
+
+    private static boolean fabricClientStartedFired;
+
+    /**
+     * Fabric API 的 CLIENT_STARTED 事件。ModWeft 不执行 fabric-api 各模块的初始化，
+     * 也没有它的客户端生命周期 mixin，所以这个事件永远不会自己触发；Sodium 这类
+     * 把配置和渲染器初始化挂在 CLIENT_STARTED 上的模组会“入口跑了但配置全空”，
+     * 表现为主菜单正常、进世界 NPE。这里在客户端入口跑完后手动派发一次。
+     */
+    private static void fireFabricClientStarted() {
+        if (fabricClientStartedFired) {
+            return;
+        }
+        fabricClientStartedFired = true;
+        try {
+            Class<?> events = Class.forName(
+                    "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents");
+            Object event = events.getField("CLIENT_STARTED").get(null);
+            Object invoker = event.getClass().getMethod("invoker").invoke(event);
+            Class<?> mcClass = Class.forName("net.minecraft.client.Minecraft");
+            Object mc = mcClass.getMethod("getInstance").invoke(null);
+            if (mc == null) {
+                System.out.println("[loader] fabric CLIENT_STARTED skipped: no Minecraft instance");
+                return;
+            }
+            for (java.lang.reflect.Method m : invoker.getClass().getMethods()) {
+                if (m.getName().equals("onClientStarted") && m.getParameterCount() == 1) {
+                    // Lambda 生成的实现类本身不是 public，直接 invoke 会 IllegalAccessException。
+                    m.setAccessible(true);
+                    m.invoke(invoker, mc);
+                    System.out.println("[loader] fabric CLIENT_STARTED dispatched");
+                    return;
+                }
+            }
+            System.out.println("[loader] fabric CLIENT_STARTED: invoker method not found");
+        } catch (ClassNotFoundException e) {
+            // 没有安装 fabric-api：正常情况，不是错误。
+        } catch (Throwable t) {
+            System.out.println("[loader] fabric CLIENT_STARTED failed: " + t);
+        }
     }
 
     private static void runEntries(boolean clientPhase, String label) {
@@ -2868,6 +2911,14 @@ public final class ModLoader {
      */
     private static List<String> order() {
         List<String> ids = new ArrayList<>(ENTRIES.keySet());
+        // 纯客户端模组（只有 client 入口、没有 main）不在 ENTRIES 里，但它们的
+        // 客户端入口同样需要排序执行；Sodium 就是这种形态，漏掉会导致它永远
+        // 不初始化（配置全空，进世界 NPE）。
+        for (String id : CLIENT_ENTRIES.keySet()) {
+            if (!ids.contains(id)) {
+                ids.add(id);
+            }
+        }
         Map<String, List<String>> edges = new LinkedHashMap<>();
         for (String id : ids) {
             List<String> present = new ArrayList<>();
