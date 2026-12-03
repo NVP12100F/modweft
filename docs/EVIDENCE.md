@@ -8,8 +8,8 @@
 
 | 附件 | 大小 | 类数 | SHA256 |
 |---|---:|---:|---|
-| `mcbridge-agent.jar` | 230,621 B | 140 | `50CFB53B33019C78B469EE9FA24109687B873D63197233E876762BAF93A1C30E` |
-| `mcbridge-stubs.jar` | 14,630 B | 25 | `0FB5AFCC90067C639B0025ECDDA310E6C70607872DBD2C042A0C3E8D5F862A5E` |
+| `mcbridge-agent.jar` | 230,621 B | 140 | `C1F2CC2C1DB24D495C38C3DC93E0135BC85EA897E463AF483913940A3B9F8C05` |
+| `mcbridge-stubs.jar` | 14,630 B | 25 | `B0E873B420E13450DF540A20D166D79A0D220AA4CEFFC7C47A5803E42CCE0F91` |
 
 - 对应提交：`699ddce523caac4aab084c43c26afce933e8b021`
 - 构建：`pwsh -NoProfile -File .\build.ps1 -SkipDeploy`
@@ -45,7 +45,7 @@
 
 修复前同一套配置的失败链：`Sodium mod config not found` → `Config not yet available` → 进世界 `NullPointerException: ... uniformBufferManager is null`。现在 Sodium 的区块渲染器真正接管，进世界、行走、截图均正常。
 
-- 截图：`docs/evidence/sodium-world.png`（157,818 B，F2 落盘）
+- 截图：`docs/evidence/sodium-world.png`（204,396 B，F2 落盘）
 - 过滤后的运行日志：`docs/evidence/sodium-run.txt`
 - 启动器输出：`docs/evidence/sodium-stdout.txt`
 

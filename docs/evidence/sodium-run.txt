@@ -1,42 +1,34 @@
-[23:39:37] [Render thread/INFO]: [STDOUT]: [loader] starting 2 client entrypoint set(s)
-[23:39:37] [Render thread/INFO]: [STDOUT]: [loader] all client entrypoints started
-[23:39:37] [Render thread/INFO]: [STDOUT]: [loader] fabric CLIENT_STARTED dispatched
-[23:39:41] [Render thread/INFO]: [STDOUT]: [hello] mixin fired: run() started
-[23:39:41] [Render thread/INFO]: [STDOUT]: [hello] tab strip UNSELECTED_TOP_TABS -> 9 (unsafe)
-[23:39:41] [Render thread/INFO]: [STDOUT]: [hello] tab strip SELECTED_TOP_TABS -> 9 (unsafe)
-[23:39:41] [Render thread/INFO]: [STDOUT]: [hello] tab strip UNSELECTED_BOTTOM_TABS -> 9 (unsafe)
-[23:39:41] [Render thread/INFO]: [STDOUT]: [hello] tab strip SELECTED_BOTTOM_TABS -> 9 (unsafe)
-[23:39:41] [Render thread/INFO]: [STDOUT]: [hello] texture  hello:textures/item/init_item.png -> true
-[23:39:41] [Render thread/INFO]: [STDOUT]: [hello] model    hello:models/item/init_item.json -> true
-[23:39:41] [Render thread/INFO]: [STDOUT]: [hello] block    hello:blockstates/init_block.json -> true / model true / texture true
-[23:39:42] [Render thread/INFO]: [STDOUT]: [hello] datapack selected packs = 1
-[23:39:42] [Render thread/INFO]: [STDOUT]: [hello] datapack loot_table hello:loot_table/blocks/init_block.json -> true
-[23:39:42] [Render thread/INFO]: [STDOUT]: [hello] items from mods = 3 -> [hello:test_item, hello:init_item, hello:init_block]
-[23:39:42] [Render thread/INFO]: [STDOUT]: [hello] tab missing
-[23:39:44] [Render thread/INFO]: [STDOUT]: [hello] lang instance after reload = net.minecraft.client.resources.language.ClientLanguage
-[23:39:44] [Render thread/INFO]: [STDOUT]: [hello] lang     stone -> stone
-[23:39:44] [Render thread/INFO]: [STDOUT]: [hello] lang     item.hello.init_item -> true (初始物品)
-[23:39:44] [Render thread/INFO]: [STDOUT]: [hello] lang     item.hello.test_item -> true (测试物品)
-[23:39:44] [Render thread/INFO]: [STDOUT]: [hello] lang     item.forgeish.gold_item -> true (金物品)
-[23:39:44] [Render thread/INFO]: [STDOUT]: [hello] lang     item.standard.star_item -> true (星物品)
-[23:39:44] [Render thread/INFO]: [STDOUT]: [hello] lang     block.hello.init_block -> true (初始方块)
-[23:39:44] [Render thread/INFO]: [STDOUT]: [hello] lang     itemGroup.hello.tab -> true (Hello)
-[23:39:45] [Render thread/INFO]: [STDOUT]: [hello] title screen ready -> creating 'bridge-world'
-[23:40:00] [Server thread/INFO]: [STDOUT]: [hello] world loaded -> Bridge Test (IntegratedServer)
-[23:40:00] [Server thread/INFO]: [STDOUT]: [hello] server packs = [vanilla, mcbridge_mods_data]
-[23:40:00] [Server thread/INFO]: [STDOUT]: [hello] server datapack mounted -> true
-[23:40:00] [Server thread/INFO]: [STDOUT]: [hello] server loot table hello:blocks/init_block -> true
-[23:40:00] [Server thread/INFO]: [STDOUT]: [hello] block drops -> 1 [初始方块 x1]
-[23:40:00] [Server thread/INFO]: [STDOUT]: [hello] stack hello:test_item -> name '测试物品'
-[23:40:00] [Server thread/INFO]: [STDOUT]: [hello] stack hello:init_block -> name '初始方块'
-[23:40:00] [Server thread/INFO]: [STDOUT]: [hello] stack hello:init_item -> name '初始物品'
-[23:40:00] [Server thread/INFO]: [STDOUT]: [hello] stacks built after world load = 3
-[23:40:43] [Server thread/INFO]: [STDOUT]: [hello] showcase placed 172 hello:init_block, player at BlockPos{x=-9, y=4, z=-6}
-[23:40:43] [Server thread/INFO]: [STDOUT]: [hello] showcase readback BlockPos{x=-7, y=5, z=-6} -> Block{hello:init_block} | player dim minecraft:overworld | server dim minecraft:overworld
-[23:40:43] [Server thread/INFO]: [STDOUT]: [hello] showcase our blocks around player = 2
-[23:40:43] [Server thread/INFO]: [STDOUT]: [hello] showcase stone control at BlockPos{x=-6, y=4, z=-9} -> Block{minecraft:stone}
-[23:40:43] [Server thread/INFO]: [STDOUT]: [hello] inventory filled -> [测试物品, 初始物品, 初始方块]
-[23:40:44] [Render thread/INFO]: [STDOUT]: [loader] Sodium renderer.reload() done on SodiumWorldRenderer level=ClientLevel
-[23:41:19] [Render thread/INFO]: [STDOUT]: [hello] client readback BlockPos{x=-7, y=5, z=-6} -> Block{hello:init_block} | chunk loaded true | client player BlockPos{x=-9, y=4, z=-6} | xrot 0.0 viewXRot 0.0 | client dim minecraft:overworld
-[23:41:19] [Render thread/INFO]: [STDOUT]: [hello] showcase taking screenshot
-[23:41:20] [Render thread/INFO]: [STDOUT]: [hello] tab showcase skipped: tab is null
+[23:45:22] [Render thread/INFO]: [STDOUT]: [loader] starting 2 client entrypoint set(s)
+[23:45:22] [Render thread/INFO]: [STDOUT]: [loader] all client entrypoints started
+[23:45:22] [Render thread/INFO]: [STDOUT]: [loader] fabric CLIENT_STARTED dispatched
+[23:45:26] [Render thread/INFO]: [STDOUT]: [hello] mixin fired: run() started
+[23:45:26] [Render thread/INFO]: [STDOUT]: [hello] tab strip UNSELECTED_TOP_TABS -> 9 (unsafe)
+[23:45:26] [Render thread/INFO]: [STDOUT]: [hello] tab strip SELECTED_TOP_TABS -> 9 (unsafe)
+[23:45:26] [Render thread/INFO]: [STDOUT]: [hello] tab strip UNSELECTED_BOTTOM_TABS -> 9 (unsafe)
+[23:45:26] [Render thread/INFO]: [STDOUT]: [hello] tab strip SELECTED_BOTTOM_TABS -> 9 (unsafe)
+[23:45:26] [Render thread/INFO]: [STDOUT]: [hello] texture  hello:textures/item/init_item.png -> true
+[23:45:26] [Render thread/INFO]: [STDOUT]: [hello] model    hello:models/item/init_item.json -> true
+[23:45:26] [Render thread/INFO]: [STDOUT]: [hello] block    hello:blockstates/init_block.json -> true / model true / texture true
+[23:45:28] [Render thread/INFO]: [STDOUT]: [hello] datapack selected packs = 1
+[23:45:28] [Render thread/INFO]: [STDOUT]: [hello] datapack loot_table hello:loot_table/blocks/init_block.json -> true
+[23:45:28] [Render thread/INFO]: [STDOUT]: [hello] items from mods = 3 -> [hello:init_block, hello:init_item, hello:test_item]
+[23:45:28] [Render thread/INFO]: [STDOUT]: [hello] tab missing
+[23:45:29] [Render thread/INFO]: [STDOUT]: [hello] lang instance after reload = net.minecraft.client.resources.language.ClientLanguage
+[23:45:29] [Render thread/INFO]: [STDOUT]: [hello] lang     stone -> stone
+[23:45:29] [Render thread/INFO]: [STDOUT]: [hello] lang     item.hello.init_item -> true (初始物品)
+[23:45:29] [Render thread/INFO]: [STDOUT]: [hello] lang     item.hello.test_item -> true (测试物品)
+[23:45:29] [Render thread/INFO]: [STDOUT]: [hello] lang     item.forgeish.gold_item -> true (金物品)
+[23:45:29] [Render thread/INFO]: [STDOUT]: [hello] lang     item.standard.star_item -> true (星物品)
+[23:45:29] [Render thread/INFO]: [STDOUT]: [hello] lang     block.hello.init_block -> true (初始方块)
+[23:45:29] [Render thread/INFO]: [STDOUT]: [hello] lang     itemGroup.hello.tab -> true (Hello)
+[23:45:30] [Render thread/INFO]: [STDOUT]: [hello] title screen ready -> creating 'bridge-world'
+[23:45:45] [Server thread/INFO]: [STDOUT]: [hello] world loaded -> Bridge Test (IntegratedServer)
+[23:45:45] [Server thread/INFO]: [STDOUT]: [hello] server packs = [vanilla, mcbridge_mods_data]
+[23:45:45] [Server thread/INFO]: [STDOUT]: [hello] server datapack mounted -> true
+[23:45:45] [Server thread/INFO]: [STDOUT]: [hello] server loot table hello:blocks/init_block -> true
+[23:45:45] [Server thread/INFO]: [STDOUT]: [hello] block drops -> 1 [初始方块 x1]
+[23:45:45] [Server thread/INFO]: [STDOUT]: [hello] stack hello:test_item -> name '测试物品'
+[23:45:45] [Server thread/INFO]: [STDOUT]: [hello] stack hello:init_block -> name '初始方块'
+[23:45:45] [Server thread/INFO]: [STDOUT]: [hello] stack hello:init_item -> name '初始物品'
+[23:45:45] [Server thread/INFO]: [STDOUT]: [hello] stacks built after world load = 3
+[23:46:28] [Render thread/INFO]: [STDOUT]: [loader] Sodium renderer.reload() done on SodiumWorldRenderer level=ClientLevel

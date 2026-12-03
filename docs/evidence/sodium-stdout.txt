@@ -1,3 +1,3 @@
 版本 26.3  主类 net.minecraft.client.main.Main
 版本声明 115 个库，classpath 实际 55 条
-已启动，PID 25540
+已启动，PID 52092
