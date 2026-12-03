@@ -1,0 +1,5 @@
+[loader] system classpath += brokenmod-1.0.0.jar
+[agent][missing] net/fabricmc/api/DoesNotExist  <- com/example/BrokenMod (mods-broken/brokenmod-1.0.0.jar)  [not on classpath; add a stub or ship the dependency]
+[loader] entrypoint failed: brokenmod -> com.example.BrokenMod.onInitialize: java.lang.ClassNotFoundException: net.fabricmc.api.DoesNotExist
+[loader] registered mixin-only brokenmod from brokenmod-1.0.0.jar
+[loader] skipped brokenmod -> com.example.BrokenMod.onInitialize: java.lang.ClassNotFoundException: net.fabricmc.api.DoesNotExist

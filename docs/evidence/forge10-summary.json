@@ -1,0 +1,112 @@
+[
+  {
+    "Mod": "cherishedworlds",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(9)"
+  },
+  {
+    "Mod": "fastipping",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(5)"
+  },
+  {
+    "Mod": "forgeconfigapiport",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(5)"
+  },
+  {
+    "Mod": "geckolib",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(10)"
+  },
+  {
+    "Mod": "iceberg",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(14)"
+  },
+  {
+    "Mod": "mousetweaks",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(5)"
+  },
+  {
+    "Mod": "nochatreports",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 4,
+    "Reason": "partial(20)"
+  },
+  {
+    "Mod": "spark",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(5)"
+  },
+  {
+    "Mod": "terrablender",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(9)"
+  },
+  {
+    "Mod": "xaerominimap",
+    "Status": "PASS",
+    "Loaded": true,
+    "Ctor": true,
+    "World": true,
+    "Shot": true,
+    "Crash": false,
+    "Issues": 1,
+    "Reason": "partial(10)"
+  }
+]

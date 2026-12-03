@@ -1,0 +1,15 @@
+{
+  "Mod": "twilightforest",
+  "Version": "4.8.4216",
+  "Platform": "fabric",
+  "Status": "PASS",
+  "Loaded": true,
+  "EntryThrew": false,
+  "World": true,
+  "Screenshot": true,
+  "Crash": false,
+  "Duplicates": 0,
+  "ClassLoaderErrors": 2,
+  "Elapsed": 358.1045608,
+  "Log": "C:\\Users\\朱洪毅\\Doubao\\chats\\2026-11-22\\new-chat-1\\modweft\\results\\twilight\\twilight.log"
+}

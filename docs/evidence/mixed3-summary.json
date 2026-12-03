@@ -1,0 +1,102 @@
+{
+  "Mods": [
+    {
+      "Loader": "fabric",
+      "Mod": "lithium",
+      "Loaded": true,
+      "Entry": true,
+      "Ctor": false,
+      "MixinOnly": false,
+      "CtorFailed": false,
+      "EntryThrew": false
+    },
+    {
+      "Loader": "fabric",
+      "Mod": "ferritecore",
+      "Loaded": true,
+      "Entry": true,
+      "Ctor": false,
+      "MixinOnly": true,
+      "CtorFailed": false,
+      "EntryThrew": false
+    },
+    {
+      "Loader": "fabric",
+      "Mod": "continuity",
+      "Loaded": true,
+      "Entry": true,
+      "Ctor": false,
+      "MixinOnly": true,
+      "CtorFailed": false,
+      "EntryThrew": false
+    },
+    {
+      "Loader": "forge",
+      "Mod": "iceberg",
+      "Loaded": true,
+      "Entry": true,
+      "Ctor": true,
+      "MixinOnly": false,
+      "CtorFailed": false,
+      "EntryThrew": false
+    },
+    {
+      "Loader": "forge",
+      "Mod": "terrablender",
+      "Loaded": true,
+      "Entry": true,
+      "Ctor": true,
+      "MixinOnly": false,
+      "CtorFailed": false,
+      "EntryThrew": false
+    },
+    {
+      "Loader": "forge",
+      "Mod": "cherishedworlds",
+      "Loaded": true,
+      "Entry": true,
+      "Ctor": true,
+      "MixinOnly": false,
+      "CtorFailed": false,
+      "EntryThrew": false
+    },
+    {
+      "Loader": "neoforge",
+      "Mod": "clumps",
+      "Loaded": true,
+      "Entry": true,
+      "Ctor": true,
+      "MixinOnly": false,
+      "CtorFailed": false,
+      "EntryThrew": false
+    },
+    {
+      "Loader": "neoforge",
+      "Mod": "controlling",
+      "Loaded": true,
+      "Entry": true,
+      "Ctor": true,
+      "MixinOnly": false,
+      "CtorFailed": false,
+      "EntryThrew": false
+    },
+    {
+      "Loader": "neoforge",
+      "Mod": "cloth_config",
+      "Loaded": true,
+      "Entry": true,
+      "Ctor": true,
+      "MixinOnly": false,
+      "CtorFailed": false,
+      "EntryThrew": false
+    }
+  ],
+  "World": true,
+  "Screenshot": true,
+  "Crash": false,
+  "Duplicates": 0,
+  "ClassLoaderErrors": 3,
+  "Status": "PASS",
+  "Elapsed": 182.274436,
+  "Log": "C:\\Users\\朱洪毅\\Doubao\\chats\\2026-11-22\\new-chat-1\\modweft\\results\\mixed3\\mixed.log"
+}

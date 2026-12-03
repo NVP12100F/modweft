@@ -119,6 +119,8 @@ pwsh -NoProfile -File .\test-twilight.ps1   # 暮色森林；-Reload 复用存�
 
 脚本会真实启动游戏、等待日志断言、杀进程、写 `results\<场景>\summary.json`。不要并行跑多个实例，它们会抢同一个日志和存档。
 
+每个发布产物的实测结果记在 [docs/EVIDENCE.md](docs/EVIDENCE.md)：矩阵、暮色、87 项进世界断言、诊断输出，以及当轮踩到的环境问题。
+
 ## 排障与诊断
 
 类路径出问题时，不要只盯着一行 `NoClassDefFoundError`。某个类第一次引用到缺失的桩时，agent 会直接打印它和引用者：

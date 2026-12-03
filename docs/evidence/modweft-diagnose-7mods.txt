@@ -1,0 +1,44 @@
+ModWeft diagnose report
+time      : 2026-12-03T19:02:48
+java      : 26.0.2.1 (Oracle Corporation)
+os        : Windows 11 10.0 amd64
+game dir  : E:\Minecraft\.minecraft
+classes   : 12651 seen, 17 patched, 5945 bytes net change
+
+== mods ==
+  [fabric]
+    hello 1.0.0  -> mods/hello-1.0.0.jar
+    mixinmod 0.2.0  -> mods/mixinmod-0.2.0.jar
+    nestedmod 1.0.0  -> mods/nestedmod-1.0.0.jar
+    standard 1.0.0  -> mods/standard-1.0.0.jar
+  [forge]
+    forgeish  -> mods/forgeish-1.0.0.jar
+    forgenested  -> mods/forgenested-1.0.0.jar
+  [neoforge]
+    neoforgeish  -> mods/neoforgeish-1.0.0.jar
+
+== patches ==
+  example/mixinmod/mixin/ProbeTarget  x1  +3611 bytes
+  example/mixinmod/mixin/ShadowMixin  x1  +443 bytes
+  net/minecraft/client/Minecraft  x1  +249 bytes
+  net/minecraft/client/gui/screens/TitleScreen  x1  +234 bytes
+  net/minecraft/client/main/Main  x1  +75 bytes
+  net/minecraft/client/renderer/LevelRenderer  x1  +129 bytes
+  net/minecraft/client/resources/language/LanguageManager  x1  +8 bytes
+  net/minecraft/core/Holder$Reference  x1  +124 bytes
+  net/minecraft/core/MappedRegistry  x1  +414 bytes
+  net/minecraft/core/registries/BuiltInRegistries  x1  +235 bytes
+  net/minecraft/server/MinecraftServer  x1  +65 bytes
+  net/minecraft/server/packs/repository/PackRepository  x1  +121 bytes
+  net/minecraft/world/entity/Entity  x1  +77 bytes
+  net/minecraft/world/entity/ai/attributes/AttributeInstance  x1  +53 bytes
+  net/minecraft/world/inventory/MenuType$MenuSupplier  x1  +0 bytes
+  net/minecraft/world/item/crafting/Ingredient  x1  +107 bytes
+  net/minecraft/world/level/material/Fluid  x1  +0 bytes
+
+== mixins ==
+  8 target class(es), 27 hook(s), 3 redirect site(s), 2 modifyarg site(s), 0 interface bridge(s)
+  problems: 0
+
+== missing classes ==
+  (none)
