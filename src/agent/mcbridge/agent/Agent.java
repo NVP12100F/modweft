@@ -57,6 +57,7 @@ public final class Agent {
     public static void premain(String args, Instrumentation inst) {
         instrumentation = inst;
         System.out.println("[agent] loaded, args=" + args);
+        Diagnostics.boot(inst);
         // 桩 jar 单独进 bootstrap：net.fabricmc.* 对任何 loader 都可见。
         // 注意只有桩进去 —— agent 自己留在 app，否则内部类会跨 loader 分裂。
         try {
@@ -64,6 +65,7 @@ public final class Agent {
                     .getCodeSource().getLocation().toURI());
             java.io.File stub = new java.io.File(self.getParentFile(), "mcbridge-stubs.jar");
             inst.appendToBootstrapClassLoaderSearch(new java.util.jar.JarFile(stub));
+            Diagnostics.registerStubJar(stub.toPath());
             System.out.println("[agent] bootstrap path += " + stub.getName());
             // Sodium 的 VertexSerializerFactory 运行时自己生成 serializer，需要 ASM。
             // 26.3 的 classpath 里没有 ASM，模组的子加载器也看不到 libraries，
@@ -119,6 +121,28 @@ public final class Agent {
         public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,
                                 ProtectionDomain domain, byte[] bytes) {
             if (className == null) {
+                return null;
+            }
+            // 旁路观察：来源归属 + 缺类探测，然后才是真正的改写。
+            Diagnostics.noteClass(className, domain);
+            Diagnostics.scanReferences(loader, className, bytes, domain);
+            byte[] out = transformClass(loader, className, beingRedefined, domain, bytes);
+            if (out != null && !java.util.Arrays.equals(out, bytes)) {
+                Diagnostics.notePatch(className, bytes.length, out.length);
+            }
+            return out;
+        }
+
+        private byte[] transformClass(ClassLoader loader, String className, Class<?> beingRedefined,
+                                      ProtectionDomain domain, byte[] bytes) {
+            if (className == null) {
+                return null;
+            }
+            // agent 自己的类永远不需要改写。更要紧的是：transform 里会调
+            // ModLoader.awRulesFor，若此时正在定义的正是 ModLoader 本身，
+            // 就会在同一线程里递归触发它的定义，抛
+            // LinkageError: attempted duplicate class definition。
+            if (className.startsWith("mcbridge/")) {
                 return null;
             }
             if ("net/fabricmc/fabric/impl/object/builder/FabricEntityDataRegistryImpl"

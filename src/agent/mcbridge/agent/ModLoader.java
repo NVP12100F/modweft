@@ -233,6 +233,8 @@ public final class ModLoader {
     private static final Map<String, String> VERSIONS = new LinkedHashMap<>();
     /** modid -> 它声明的依赖（fabric.mod.json 的 depends / mods.toml 的 [[dependencies]]）。 */
     private static final Map<String, List<String>> DEPENDS = new LinkedHashMap<>();
+    /** modid -> fabric / forge / neoforge；诊断报告按加载器分组用。 */
+    private static final Map<String, String> PLATFORMS = new LinkedHashMap<>();
     /** 这些不是"模组"，是平台自报的名字，依赖表里出现它们直接忽略，不算缺失。 */
     private static final List<String> PLATFORM_IDS = List.of(
             "fabricloader", "fabric", "minecraft", "java", "forge", "neoforge", "minecraftforge");
@@ -430,6 +432,51 @@ public final class ModLoader {
         }
     }
 
+    /** 诊断报告用：每个 mod 的 {加载器, id, 版本, jar}，按加载器/id 排序。 */
+    public static List<String[]> modSnapshot() {
+        List<String[]> out = new ArrayList<>();
+        for (Map.Entry<String, URLClassLoader> e : LOADERS.entrySet()) {
+            String id = e.getKey();
+            String jar = "?";
+            try {
+                URL[] urls = e.getValue() == null ? new URL[0] : e.getValue().getURLs();
+                if (urls.length > 0) {
+                    Path p = Path.of(urls[0].toURI());
+                    Path parent = p.getParent();
+                    jar = (parent == null ? "" : parent.getFileName() + "/") + p.getFileName();
+                }
+            } catch (Throwable ignored) {
+            }
+            String version = VERSIONS.get(id);
+            out.add(new String[]{
+                    PLATFORMS.getOrDefault(id, "?"), id,
+                    version == null ? "" : version, jar});
+        }
+        out.sort((a, b) -> {
+            int c = a[0].compareTo(b[0]);
+            return c != 0 ? c : a[1].compareTo(b[1]);
+        });
+        return out;
+    }
+
+    /** 扫描期的全部问题（mixin 跳过、入口构造失败、清单缺失……）。 */
+    public static List<String> problemSnapshot() {
+        return new ArrayList<>(PROBLEMS);
+    }
+
+    /** {mixin 目标类, hook 数, redirect 站点, modifyarg 站点, 接口桥}。 */
+    public static int[] mixinStats() {
+        int redirects = 0;
+        for (List<String[]> v : REDIRECTS.values()) {
+            redirects += v.size();
+        }
+        int modifyargs = 0;
+        for (List<String[]> v : MODIFYARGS.values()) {
+            modifyargs += v.size();
+        }
+        return new int[]{SPECS.size(), HOOKS.size(), redirects, modifyargs, INTERFACE_BRIDGES.size()};
+    }
+
     /**
      * Forge / NeoForge 格式：元数据在 META-INF/mods.toml。
      * 真 Forge 靠 @Mod 注解找入口，这里读 toml 里的 entrypoint 字段 ——
@@ -469,6 +516,7 @@ public final class ModLoader {
             if (modClass == null) {
                 if (!mixinConfigs.isEmpty()) {
                     LOADERS.put(id, loader);
+                    PLATFORMS.put(id, label.contains("neoforge") ? "neoforge" : "forge");
                     DEPENDS.put(id, tomlDepends(toml, id));
                     registerRealMixins(id, loader, jar, mixinJson(mixinConfigs));
                     System.out.println("[loader] registered mixin-only " + id
@@ -492,6 +540,7 @@ public final class ModLoader {
                 }
             }));
             LOADERS.put(id, loader);
+            PLATFORMS.put(id, label.contains("neoforge") ? "neoforge" : "forge");
             DEPENDS.put(id, tomlDepends(toml, id));
             if (!mixinConfigs.isEmpty()) {
                 registerRealMixins(id, loader, jar, mixinJson(mixinConfigs));
@@ -521,6 +570,7 @@ public final class ModLoader {
                 }
             }));
             LOADERS.put(id, loader);
+            PLATFORMS.put(id, label.contains("neoforge") ? "neoforge" : "forge");
             DEPENDS.put(id, tomlDepends(toml, id));
             System.out.println("[loader] loaded " + id + " (" + label + ") from " + jar.getFileName());
         } catch (Exception e) {
@@ -772,6 +822,7 @@ public final class ModLoader {
         registerAccessWidener(jar, json);
         String version = scalar(json, "version");
         VERSIONS.put(id, version == null ? "0" : version);
+        PLATFORMS.put(id, "fabric");
         List<String> eps = entrypointArray(json, "\"main\"");
         List<String> clientEps = entrypointArray(json, "\"client\"");
         boolean mixinOnly = eps.isEmpty() && clientEps.isEmpty();

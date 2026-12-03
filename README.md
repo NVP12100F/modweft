@@ -63,7 +63,7 @@ $env:MCBRIDGE_PYTHON     = "python"
 pwsh -NoProfile -File .\build.ps1
 ```
 
-产物：`out\jars\mcbridge-agent.jar`（139 个类）、`out\jars\mcbridge-stubs.jar`（25 个类）。默认会同步一份到 `$MCBRIDGE_MC_DIR\mcbridge\`；加 `-SkipDeploy` 只构建。
+产物：`out\jars\mcbridge-agent.jar`（140 个类）、`out\jars\mcbridge-stubs.jar`（25 个类）。默认会同步一份到 `$MCBRIDGE_MC_DIR\mcbridge\`；加 `-SkipDeploy` 只构建。
 
 ### 启动
 
@@ -84,6 +84,7 @@ python .\launcher\crossloader.py launch 26.3 `
 - `-Dmcbridge.openworld=1` 自动建/进测试世界
 - `-Dmcbridge.screenshot=1` 进世界后截图
 - `-Dmcbridge.normalworld=1` 用普通世界而不是超平坦测试台
+- `-Dmcbridge.diagnose=1` 把诊断报告写到 `<gameDir>\logs\modweft-diagnose.txt`（见下）
 
 ## 仓库结构
 
@@ -117,6 +118,27 @@ pwsh -NoProfile -File .\test-twilight.ps1   # 暮色森林；-Reload 复用存�
 ```
 
 脚本会真实启动游戏、等待日志断言、杀进程、写 `results\<场景>\summary.json`。不要并行跑多个实例，它们会抢同一个日志和存档。
+
+## 排障与诊断
+
+类路径出问题时，不要只盯着一行 `NoClassDefFoundError`。某个类第一次引用到缺失的桩时，agent 会直接打印它和引用者：
+
+```
+[agent][missing] net/fabricmc/api/DoesNotExist  <- com/example/BrokenMod (mods/brokenmod-1.0.0.jar)  [not on classpath; add a stub or ship the dependency]
+```
+
+读法是：`BrokenMod` 引用了桩 `DoesNotExist`，而它不在 classpath 上。默认最多打印 40 条，之后折叠。
+
+启动加 `-Dmcbridge.diagnose=1` 会每 10 秒（以及退出时）把快照写到 `<gameDir>\logs\modweft-diagnose.txt`，包含：
+
+- 每个加载器认了哪些 mod：`[fabric]` / `[forge]` / `[neoforge]` 分组，含 id、版本、jar
+- 每个被改写的类打了几次补丁、字节数净增减
+- Mixin 统计（目标类 / hook / redirect / modifyarg / 接口桥）与扫描期问题清单
+- 缺类清单，每条带引用者和所属 jar
+
+运行期未捕获的 `NoClassDefFoundError`、`NoSuchMethodError`、`IllegalAccessError` 等也会被翻译成"缺什么 + 声明在哪个 jar + 被谁引用"，并打印前 5 个非 JDK 栈帧，不用再对着混淆栈猜。
+
+代价：常态启动多做一遍 11k 类的单趟扫描，实测约 0.3–0.75 秒；落盘只在诊断模式开启时发生。
 
 ## 已知限制
 
