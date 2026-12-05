@@ -491,6 +491,7 @@ public final class ModLoader {
     public static void scan(Path modsDir) {
         if (modsDir == null || !Files.isDirectory(modsDir)) {
             System.out.println("[loader] no mods directory: " + modsDir);
+            LoadingScreen.update(48, "No mods directory", String.valueOf(modsDir));
             return;
         }
         modsRoot = modsDir;
@@ -504,9 +505,16 @@ public final class ModLoader {
             System.out.println("[loader] cannot list " + modsDir + ": " + e);
             return;
         }
+        int jarIndex = 0;
         for (Path jar : jars) {
+            jarIndex++;
+            LoadingScreen.update(38 + (jars.isEmpty() ? 0 : 10 * jarIndex / jars.size()),
+                    "Scanning mods", jarIndex + "/" + jars.size() + "  " + jar.getFileName());
+            LoadingScreen.log("scan " + jar.getFileName());
             loadJar(jar);
         }
+        LoadingScreen.update(48, "Mods scanned", jars.size() + " jar(s), "
+                + ENTRIES.size() + " mod(s), " + PROBLEMS.size() + " problem(s)");
         // Fabric API 的粒子模块负责把自定义 ParticleOptions 的 sprite set
         // 挂到 ParticleResources 上；不载入它，TF 树叶粒子会在 sprites=null 处崩。
         loadEmbeddedParticlesModule(modsDir);
@@ -2925,9 +2933,13 @@ public final class ModLoader {
         Hook.initFabricRecipe();
         LATE_WINDOW = true;
         started = true;
+        LoadingScreen.update(55, "Starting mods",
+                (ENTRIES.size() - CLIENT_ONLY.size()) + " main entr(y/ies)");
+        LoadingScreen.log("registry window open");
         runEntries(false, "[loader] starting "
                 + (ENTRIES.size() - CLIENT_ONLY.size()) + " main mod(s)");
         System.out.println("[loader] all main mods started");
+        LoadingScreen.update(76, "Main mods started", "waiting for client window");
         if (ENTRIES.containsKey("twilightforest")) {
             Hook.installFabricDynamicRegistries();
             Hook.fixCreativeTabPositions();
@@ -2951,16 +2963,24 @@ public final class ModLoader {
             return;
         }
         clientStarted = true;
+        LoadingScreen.update(82, "Starting client", "Minecraft window is ready");
         if (CLIENT_ENTRIES.isEmpty()) {
+            LoadingScreen.update(96, "Client ready", "no client entrypoints");
             fireFabricClientStarted();
+            LoadingScreen.finishAndClose("Minecraft is starting");
             return;
         }
         System.out.println("[loader] starting " + CLIENT_ENTRIES.size() + " client entrypoint set(s)");
+        LoadingScreen.log("starting " + CLIENT_ENTRIES.size() + " client entrypoint set(s)");
+        int done = 0;
         for (String id : order()) {
             List<Runnable> actions = CLIENT_ENTRIES.get(id);
             if (actions == null) {
                 continue;
             }
+            done++;
+            LoadingScreen.update(82 + 13 * done / Math.max(1, CLIENT_ENTRIES.size()),
+                    "Starting client", id);
             for (Runnable r : actions) {
                 try {
                     r.run();
@@ -2970,7 +2990,9 @@ public final class ModLoader {
             }
         }
         System.out.println("[loader] all client entrypoints started");
+        LoadingScreen.update(96, "Client entrypoints started", "dispatching Fabric CLIENT_STARTED");
         fireFabricClientStarted();
+        LoadingScreen.finishAndClose("Minecraft is starting");
     }
 
     private static boolean fabricClientStartedFired;
@@ -3016,6 +3038,13 @@ public final class ModLoader {
 
     private static void runEntries(boolean clientPhase, String label) {
         System.out.println(label);
+        int total = 0;
+        for (String id : order()) {
+            if (clientPhase == CLIENT_ONLY.contains(id) && ENTRIES.get(id) != null) {
+                total++;
+            }
+        }
+        int done = 0;
         for (String id : order()) {
             if (clientPhase != CLIENT_ONLY.contains(id)) {
                 continue;
@@ -3024,11 +3053,19 @@ public final class ModLoader {
             if (actions == null) {
                 continue;
             }
+            done++;
+            int base = clientPhase ? 82 : 55;
+            int span = clientPhase ? 13 : 20;
+            LoadingScreen.update(base + span * done / Math.max(1, total),
+                    clientPhase ? "Starting client mods" : "Starting mods",
+                    "[" + done + "/" + total + "] " + id);
+            LoadingScreen.log("start " + id);
             for (Runnable r : actions) {
                 try {
                     r.run();
                 } catch (Throwable t) {
                     System.out.println("[loader] " + id + " failed: " + t);
+                    LoadingScreen.log(id + " failed: " + t);
                 }
             }
         }

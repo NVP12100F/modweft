@@ -1,5 +1,59 @@
 # 发布证据
 
+## v0.1.4 — Forge 风格早期加载页（2026-12-05）
+
+这一版在 `premain` 阶段拉起一个独立的 Swing `JWindow`，在 Minecraft 主窗口出现之前显示 ModWeft 品牌、启动阶段、百分比进度、模组数量、堆内存和最近加载日志。标题界面（`TitleScreen.init`）构造完成后自动退场；直接 quick-play 进世界时轮询 `Minecraft.level != null` 退场。
+
+### 被测产物
+
+| 附件 | 大小 | 类数 | SHA256 |
+|---|---:|---:|---|
+| `mcbridge-agent.jar` | 2,901,329 B | 158 + 7 个依赖 jar | `CA2E3023D9063F72856EEEA2F26F57A15968D25B3F0100FECBD7E478E808DC8E` |
+| `mcbridge-stubs.jar` | 8,463 B | 14 | `1E8E31879A8442CDEAFF87880212CDDE3463C895DE4D5CDC0BF8FE3A1660FC4F` |
+
+- 构建：`pwsh -NoProfile -File .\build.ps1 -SkipDeploy`
+- 对应标签：`v0.1.4`
+- 环境：Windows 11 10.0 amd64，JDK 26.0.2.1，Minecraft 26.3
+- 测试实例：`26.3-modweft-test`；mods：`hello-1.0.0.jar`、`mixinmod-0.2.0.jar`、`standard-1.0.0.jar`
+- 启动方式：`crossloader.py launch ... -javaagent:mcbridge-agent.jar=<mods>`；证据运行额外加了 `-Dmcbridge.splash.hold=15000`（标题就绪后停留 15 秒，便于截图），正式默认是 1200 ms。
+
+### 实测日志
+
+```text
+[splash] shown 760x460
+[loader] scanned 3 jar(s), 3 mod(s), 0 problem(s)
+[agent] mixin backend = real
+[injected] agent:title-init
+[splash] title screen ready
+[21:30:35] [ModWeft-Splash-Close/INFO]: [STDOUT]: [splash] closed
+```
+
+直接 quick-play `bridge-sodium-world` 的最终产物运行：
+
+```text
+[splash] shown 760x460
+[21:33:22] [ModWeft-Splash-Close/INFO]: [STDOUT]: [splash] closed
+进程主窗口标题：Minecraft 26.3 - 单人游戏
+```
+
+完整 stdout（300,367 B）：`docs/evidence/splash-v014-stdout.txt`；stderr 为空：`docs/evidence/splash-v014-stderr.txt`。quick-play 世界运行单独留档：`docs/evidence/splash-v014-world-stdout.txt`（343,686 B）、`docs/evidence/splash-v014-world-stderr.txt`。
+
+### 截图
+
+- 52%：`docs/evidence/splash-final-6s.png`（阶段 `Waiting for Minecraft`，3 mods 已扫描）
+- 100%：`docs/evidence/splash-ready-v014-final.png`（`READY`、`100%`、内存与日志）
+- 退场后标题界面：`docs/evidence/splash-title-v014-final.png`
+- 退场后真实世界：`docs/evidence/splash-world-v014-final.png`（`Minecraft 26.3 - 单人游戏`，Sodium 世界，HUD 与快捷栏）
+
+### 行为与开关
+
+- `-Dmcbridge.splash=0`：完全关闭加载页。
+- `-Dmcbridge.splash.hold=<ms>`：标题/世界就绪后的停留时间，默认 1200。
+- 加载页不依赖 GLFW 或 Minecraft 类；AWT 不可用（headless / 初始化失败）时只打印 `[splash] unavailable`，不阻断启动。
+- 退场条件：`TitleScreen.init` 尾部标记，或 `Minecraft.level != null`；90 秒兜底。
+
+---
+
 ## v0.1.3 — 真实 SpongePowered Mixin + MixinExtras（2026-12-05）
 
 这一版把自研 Mixin 子集换成了**真实的 SpongePowered Mixin 0.8.7**。Mixin 不再由 ModWeft 自己解析注解、拼字节码，而是作为第二级 `ClassFileTransformer` 接入 JVM；`IMixinService` 负责把 Mixin 的配置、处理类、目标类字节码接回 per-mod `URLClassLoader`。

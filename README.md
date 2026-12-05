@@ -21,6 +21,7 @@
 | 暮色森林 Re26（Twilight Forest 4.8.4216） | 真实传送门双向、连续行走、截图、退出重开；首次建门 23 秒，同门复用 2 秒 |
 | Sodium Fabric 0.9.4（+ fabric-api） | 进世界、Sodium 区块渲染器接管、截图；Iris 仍不可用 |
 | 主基线 / 进世界基线断言 | 106 项 / 87 项，全部通过 |
+| Forge 风格加载页 | 主窗口出现前显示阶段、进度、模组数、内存与日志；标题界面就绪后自动退场 |
 
 "进世界"不是加载到主菜单就算：测试会创建世界、在服务端线程断言注册表/方块状态/配方/实体，再由客户端截图取证。
 
@@ -37,7 +38,7 @@
 
 ## 快速开始
 
-不想自己构建的话，直接下 [Releases v0.1.3](https://github.com/NVP12100F/modweft/releases/tag/v0.1.3) 里的 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar`，然后跳到[启动](#启动)。
+不想自己构建的话，直接下 [Releases v0.1.4](https://github.com/NVP12100F/modweft/releases/tag/v0.1.4) 里的 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar`，然后跳到[启动](#启动)。
 
 ### 前置
 
@@ -64,7 +65,7 @@ $env:MCBRIDGE_PYTHON     = "python"
 pwsh -NoProfile -File .\build.ps1
 ```
 
-产物：`out\jars\mcbridge-agent.jar`（140 个类）、`out\jars\mcbridge-stubs.jar`（25 个类）。默认会同步一份到 `$MCBRIDGE_MC_DIR\mcbridge\`；加 `-SkipDeploy` 只构建。
+产物：`out\jars\mcbridge-agent.jar`（158 个类）、`out\jars\mcbridge-stubs.jar`（14 个类）。默认会同步一份到 `$MCBRIDGE_MC_DIR\mcbridge\`；加 `-SkipDeploy` 只构建。
 
 ### 启动
 
@@ -86,6 +87,8 @@ python .\launcher\crossloader.py launch 26.3 `
 - `-Dmcbridge.screenshot=1` 进世界后截图
 - `-Dmcbridge.normalworld=1` 用普通世界而不是超平坦测试台
 - `-Dmcbridge.diagnose=1` 把诊断报告写到 `<gameDir>\logs\modweft-diagnose.txt`（见下）
+- `-Dmcbridge.splash=0` 关闭 Forge 风格早期加载页
+- `-Dmcbridge.splash.hold=1200` 标题界面就绪后加载页再保留的毫秒数
 
 ## 仓库结构
 

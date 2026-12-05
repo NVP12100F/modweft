@@ -71,7 +71,11 @@ public final class Agent {
     public static void premain(String args, Instrumentation inst) {
         instrumentation = inst;
         System.out.println("[agent] loaded, args=" + args);
+        // Forge 风格早期加载页：Minecraft 窗口出现前也能看到进度。
+        LoadingScreen.start();
+        LoadingScreen.update(3, "Starting ModWeft", "agent loaded");
         Diagnostics.boot(inst);
+        LoadingScreen.update(8, "Installing bootstrap stubs", "net.fabricmc / forge annotations");
         // 桩 jar 单独进 bootstrap：net.fabricmc.* 对任何 loader 都可见。
         // 注意只有桩进去 —— agent 自己留在 app，否则内部类会跨 loader 分裂。
         try {
@@ -109,12 +113,15 @@ public final class Agent {
             }
         } catch (Throwable t) {
             System.out.println("[agent] cannot join bootstrap: " + t);
+            LoadingScreen.log("bootstrap warning: " + t);
         }
+        LoadingScreen.update(16, "Starting Mixin", "SpongePowered Mixin 0.8.7");
         // 真实 SpongePowered Mixin 先初始化；它必须作为第一级 transformer
         // 先看到原始类字节，ModWeft 自己的补丁在它之后再改。
         // 配置要等 ModLoader.scan() 读取 mods 后才注册，Mixin 在第一次
         // transform 时再 selectConfigs，所以这里先创建 transformer 不会漏配置。
         MixinBridge.prepare();
+        LoadingScreen.update(26, "Mixin ready", MixinBridge.status());
         inst.addTransformer(new MixinBridge.Transformer(), false);
         // 转换器必须先装好，再扫模组。
         // 反过来会出事：扫模组时要加载处理类，类校验会顺手把 MinecraftServer 之类的
@@ -123,7 +130,9 @@ public final class Agent {
         // 参数是 mods 目录的绝对路径；不传就等于没有模组。
         java.nio.file.Path mods = args == null || args.isBlank() ? null : java.nio.file.Path.of(args);
         ModLoader.appendToSystem(inst, mods);
+        LoadingScreen.update(38, "Scanning mods", mods == null ? "no mods directory" : mods.toString());
         ModLoader.scan(mods);
+        LoadingScreen.update(52, "Waiting for Minecraft", "mods loaded, registry window pending");
         System.out.println("[agent] mixin backend = " + MixinBridge.status());
     }
 
@@ -165,6 +174,23 @@ public final class Agent {
             // LinkageError: attempted duplicate class definition。
             if (className.startsWith("mcbridge/")) {
                 return null;
+            }
+            // 加载页要等真正的标题界面构造完再收；直接用 TitleScreen.init 作为
+            // “主菜单已就绪”的信号，不依赖 Minecraft 内部私有字段。
+            if ("net/minecraft/client/gui/screens/TitleScreen".equals(className)) {
+                try {
+                    byte[] out = ClassFile.parse(bytes).injectTail(
+                            "init", "()V",
+                            "agent:title-init",
+                            "mcbridge/agent/Hook", "record", "(Ljava/lang/String;)V");
+                    if (out != null) {
+                        System.out.println("[agent] injected TitleScreen.init TAIL  "
+                                + bytes.length + " -> " + out.length);
+                        return out;
+                    }
+                } catch (Throwable t) {
+                    System.out.println("[agent] TitleScreen.init splash hook failed: " + t);
+                }
             }
             if ("net/fabricmc/fabric/impl/object/builder/FabricEntityDataRegistryImpl"
                     .equals(className)) {

@@ -156,6 +156,10 @@ public final class Hook {
             // Minecraft 构造器尾部：Minecraft.getInstance() 和 Window 都已可用。
             ModLoader.startClientAll();
         }
+        if ("agent:title-init".equals(marker)) {
+            // 主菜单构造完成，加载页可以退场了。
+            LoadingScreen.titleReady();
+        }
         Runnable hook = ModLoader.hookFor(marker);
         if (hook != null) {
             try {
