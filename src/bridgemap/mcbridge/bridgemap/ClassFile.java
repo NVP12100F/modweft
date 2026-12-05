@@ -2721,31 +2721,21 @@ public final class ClassFile {
 
         String retDesc = methodDescriptor.substring(methodDescriptor.indexOf(')') + 1);
         byte[] defaultReturn = defaultReturn(retDesc);
-        int baseLen = 3 + (withThis ? 1 : 0) + 3 + 1 + 3 + 3 + 3 + defaultReturn.length;
+        int baseLen = 3 + (withThis ? 1 : 0) + 3 + 3 + defaultReturn.length;
         int prefixLen = ((baseLen + 3) / 4) * 4;
         byte[] prefix = new byte[prefixLen];
         int q = 0;
-        prefix[q++] = (byte) LDC_W;
-        writeU2(prefix, q, addString(marker));
-        q += 2;
         if (withThis) {
             prefix[q++] = (byte) ALOAD_0;
         }
-        prefix[q++] = (byte) 0xBB;                    // new CallbackInfo
-        writeU2(prefix, q, addClass("org/spongepowered/asm/mixin/injection/callback/CallbackInfo"));
+        prefix[q++] = (byte) LDC_W;
+        writeU2(prefix, q, addString(marker));
         q += 2;
-        prefix[q++] = 0x59;                           // dup
-        prefix[q++] = (byte) 0xB7;                    // invokespecial CallbackInfo.<init>()V
-        writeU2(prefix, q, addMethodRef(
-                addClass("org/spongepowered/asm/mixin/injection/callback/CallbackInfo"),
-                addNameAndType("<init>", "()V")));
-        q += 2;
-        prefix[q++] = (byte) INVOKESTATIC;
-        int hookDescIdx = addUtf8(withThis
-                ? "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Z"
-                : "(Ljava/lang/String;Ljava/lang/Object;)Z");
+        prefix[q++] = (byte) INVOKESTATIC;            // Hook.newCallbackInfoAndRecord...
         writeU2(prefix, q, addMethodRef(addClass("mcbridge/agent/Hook"),
-                addNameAndType(withThis ? "recordCallInfo" : "recordInfo", utf8(hookDescIdx))));
+                addNameAndType(withThis ? "newCallbackInfoAndRecordWithThis" : "newCallbackInfoAndRecord",
+                        withThis ? "(Ljava/lang/String;Ljava/lang/Object;)Z"
+                                : "(Ljava/lang/String;)Z")));
         q += 2;
         // padding 必须放在 ifeq 之前：放在 return 之后会留下"return 后面还有一条
         // 死指令"的形态，JVM 的校验器仍会要求那个位置有栈帧。
@@ -2875,14 +2865,8 @@ public final class ClassFile {
             }
             c.writeByte(0x53);                        // aastore
         }
-        int infoClass = addClass("org/spongepowered/asm/mixin/injection/callback/CallbackInfo");
-        c.writeByte(0xBB);                            // new CallbackInfo
-        c.writeShort(infoClass);
-        c.writeByte(0x59);                            // dup
-        c.writeByte(0xB7);                            // invokespecial <init>()V
-        c.writeShort(addMethodRef(infoClass, addNameAndType("<init>", "()V")));
         c.writeByte(INVOKESTATIC);
-        int hookDescIdx = addUtf8("(Ljava/lang/String;Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/Object;)Z");
+        int hookDescIdx = addUtf8("(Ljava/lang/String;Ljava/lang/Object;[Ljava/lang/Object;)Z");
         c.writeShort(addMethodRef(addClass("mcbridge/agent/Hook"),
                 addNameAndType("recordCallInfoArgs", utf8(hookDescIdx))));
         c.flush();
@@ -2987,30 +2971,22 @@ public final class ClassFile {
         String takeDesc = takeReturnDesc(retDesc);
         boolean reference = retDesc.charAt(0) == 'L' || retDesc.charAt(0) == '[';
         int valueBytes = 3 + 3 + (reference ? 3 : 0) + 1;   // ldc + invokestatic + [checkcast] + xreturn
-        int baseLen = 3 + (withThis ? 1 : 0) + 7 + 3 + 3 + valueBytes;
+        int baseLen = 3 + (withThis ? 1 : 0) + 3 + 3 + valueBytes;
         int prefixLen = ((baseLen + 3) / 4) * 4;
         byte[] prefix = new byte[prefixLen];
         int q = 0;
-        prefix[q++] = (byte) LDC_W;
-        writeU2(prefix, q, addString(marker));
-        q += 2;
         if (withThis) {
             prefix[q++] = (byte) ALOAD_0;
         }
-        int infoClass = addClass("org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable");
-        prefix[q++] = (byte) 0xBB;                    // new CallbackInfoReturnable
-        writeU2(prefix, q, infoClass);
+        prefix[q++] = (byte) LDC_W;
+        writeU2(prefix, q, addString(marker));
         q += 2;
-        prefix[q++] = 0x59;                           // dup
-        prefix[q++] = (byte) 0xB7;                    // invokespecial <init>()V
-        writeU2(prefix, q, addMethodRef(infoClass, addNameAndType("<init>", "()V")));
-        q += 2;
-        prefix[q++] = (byte) INVOKESTATIC;
-        int hookDescIdx = addUtf8(withThis
-                ? "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Z"
-                : "(Ljava/lang/String;Ljava/lang/Object;)Z");
+        prefix[q++] = (byte) INVOKESTATIC;            // Hook.newCallbackInfoReturnableAndRecord...
         writeU2(prefix, q, addMethodRef(addClass("mcbridge/agent/Hook"),
-                addNameAndType(withThis ? "recordCallInfo" : "recordInfo", utf8(hookDescIdx))));
+                addNameAndType(withThis ? "newCallbackInfoReturnableAndRecordWithThis"
+                                : "newCallbackInfoReturnableAndRecord",
+                        withThis ? "(Ljava/lang/String;Ljava/lang/Object;)Z"
+                                : "(Ljava/lang/String;)Z")));
         q += 2;
         // padding 在 ifeq 之前：放在 return 之后会让校验器要求死代码位置也有帧。
         while (q < prefixLen - 3 - valueBytes) {

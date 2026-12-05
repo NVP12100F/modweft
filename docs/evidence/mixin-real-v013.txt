@@ -1,0 +1,57 @@
+v0.1.3 真实 Mixin 实测摘要
+=========================
+
+环境：Windows 11 amd64 / JDK 26.0.2.1 / Minecraft 26.3
+后端：SpongePowered Mixin 0.8.7 (sponge-mixin 0.17.5+mixin.0.8.7)
+      ASM 9.10.1
+      MixinExtras 0.5.4
+测试目录：E:\Minecraft\.minecraft\mods-modweft-test
+测试版本：26.3-modweft-test
+
+启动关键行
+----------
+[mixin] MixinExtras initialized
+[mixin] real SpongePowered Mixin active, version=0.8.7, compatibility=JAVA_17
+[mixin] config registered: mixinmod.mixins.json
+
+真实转换与注入
+--------------
+[mixin] apply mixinmod.mixins.json:ShadowMixin from ... from example.mixinmod.ProbeTarget
+[mixin] apply mixinmod.mixins.json:AdvancedMixin from ... from example.mixinmod.AdvancedTarget
+[mixin] apply mixinmod.mixins.json:AdvancedAccessor from ... from example.mixinmod.AdvancedTarget
+[mixin] apply mixinmod.mixins.json:ExtrasMixin from ... from example.mixinmod.AdvancedTarget
+[mixin] apply mixinmod.mixins.json:RunMixin from ... from net.minecraft.client.Minecraft
+[mixin] apply mixinmod.mixins.json:TitleMixin from ... from net.minecraft.client.gui.screens.TitleScreen
+[mixin] apply mixinmod.mixins.json:FabricEventMixin from ... from net.minecraft.server.level.ServerPlayerGameMode
+[mixin] synthetic class defined: org.spongepowered.asm.synthetic.args.Args$1 (1408 bytes)
+
+语义断言（日志实测值）
+----------------------
+@Inject HEAD/TAIL/RETURN/INVOKE/FIELD         probe target after bump = 101
+@Inject cancellable + cancel()                probe target cancelable = 0
+@Inject CallbackInfoReturnable.cancel()       probe target returnable = 777
+@Inject returnable String / boolean           returnableString = bridge / returnableBool = false
+@Redirect 方法调用/静态调用/字段读写           composed = 42 / sum = 99 / staticSum = 77 / rawValue = 555
+@ModifyArg 实例/静态                          adjusted = 17 / staticAdjusted = 120
+@Shadow 字段/实例方法/静态方法                 read at HEAD = 7 / plain = 7 / plainAdd(4) = 5 / plainStatic = 11
+@Inject <init> TAIL                           advanced after ctor = 1005
+@Overwrite                                    advanced overwritten = 99
+@ModifyConstant(intValue=5)                   advanced constantUser = 1055
+@ModifyVariable(index=2)                      advanced localUser(4) = 14
+@ModifyArgs                                   advanced maxUser = 200
+@Accessor get/set                             getSecret = 7 / setSecret -> 42
+@Invoker                                      hidden(4) = 12
+MixinExtras @WrapOperation                     min(8,3) = 3 -> advanced minUser = 30
+
+真实游戏链路
+------------
+[mixinmod] real @Mixin fired: Minecraft#run HEAD (descriptor form)
+[mixinmod] real @Mixin fired: Minecraft#run HEAD (name-only form)
+[mixinmod] real @Mixin fired: Minecraft#run HEAD (CallbackInfo form)
+[mixinmod] real @Mixin fired: TitleScreen#init HEAD (name-only lookup)
+[mixinmod] real @Mixin fired: TitleScreen#init TAIL
+MixinTest[local:E:50fddc86] logged in with entity id 1 at (3.5, 4.0, -2.5)
+
+无 ClassCastException、无 MixinTransformerError、无 InjectionError。
+截图：docs/evidence/mixin-real-world-v013.png（235,995 B，F2 落盘）
+完整 stdout：docs/evidence/mixin-real-stdout-v013.txt（320,571 B）

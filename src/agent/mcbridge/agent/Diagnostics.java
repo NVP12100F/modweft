@@ -216,6 +216,11 @@ public final class Diagnostics {
                 if (ref.startsWith("[")) {
                     continue;
                 }
+                // Mixin 的 @ModifyArgs / lambda 合成类在目标类转换后才动态定义，
+                // 不能按“jar 里没有”判成缺失依赖。
+                if (ref.startsWith("org/spongepowered/asm/synthetic/")) {
+                    continue;
+                }
                 String prefix = stubPrefixOf(ref);
                 if (prefix == null) {
                     continue;

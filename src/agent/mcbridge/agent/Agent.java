@@ -20,6 +20,20 @@ public final class Agent {
 
     private static volatile Instrumentation instrumentation;
 
+    /** 给 MixinService 的 IClassTracker 用：类是否已经被 JVM 加载。 */
+    public static boolean isClassLoaded(String name) {
+        Instrumentation inst = instrumentation;
+        if (inst == null || name == null) {
+            return false;
+        }
+        for (Class<?> c : inst.getAllLoadedClasses()) {
+            if (name.equals(c.getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void refreshLoadedClasses() {
         Instrumentation inst = instrumentation;
         if (inst == null) {
@@ -96,6 +110,12 @@ public final class Agent {
         } catch (Throwable t) {
             System.out.println("[agent] cannot join bootstrap: " + t);
         }
+        // 真实 SpongePowered Mixin 先初始化；它必须作为第一级 transformer
+        // 先看到原始类字节，ModWeft 自己的补丁在它之后再改。
+        // 配置要等 ModLoader.scan() 读取 mods 后才注册，Mixin 在第一次
+        // transform 时再 selectConfigs，所以这里先创建 transformer 不会漏配置。
+        MixinBridge.prepare();
+        inst.addTransformer(new MixinBridge.Transformer(), false);
         // 转换器必须先装好，再扫模组。
         // 反过来会出事：扫模组时要加载处理类，类校验会顺手把 MinecraftServer 之类的
         // 目标类提前载进来 —— 那时钩子还没登记全，注入直接落空，后面加载只会拿缓存。
@@ -104,6 +124,7 @@ public final class Agent {
         java.nio.file.Path mods = args == null || args.isBlank() ? null : java.nio.file.Path.of(args);
         ModLoader.appendToSystem(inst, mods);
         ModLoader.scan(mods);
+        System.out.println("[agent] mixin backend = " + MixinBridge.status());
     }
 
     /** 注意：transform 里抛出的异常会被 JVM 吞掉，所以自己全接住并打印。 */

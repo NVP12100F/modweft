@@ -79,6 +79,12 @@ public final class ModLoader {
     /** appendToSystemClassLoaderSearch 之后必须把 JarFile 留住，否则 JVM 可能提前关掉。 */
     private static final List<JarFile> SYSTEM_JARS = new ArrayList<>();
 
+    /** 真实 Mixin 的配置名 -> 拥有该配置的 mod 类加载器。 */
+    private static final Map<String, URLClassLoader> MIXIN_CONFIG_LOADERS = new LinkedHashMap<>();
+    /** 真实 Mixin 处理类名（点号） -> 拥有该类的 mod 类加载器。 */
+    private static final Map<String, URLClassLoader> MIXIN_CLASS_LOADERS = new LinkedHashMap<>();
+    private static final Map<String, Path> MIXIN_CONFIG_JARS = new LinkedHashMap<>();
+
     /**
      * 当前平台。auto 保持 Fabric 优先的老行为；forge / neoforge 时，
      * 同时带 fabric.mod.json 和 Forge 清单的多加载器 jar 会走 Forge 入口。
@@ -102,6 +108,126 @@ public final class ModLoader {
             }
         }
         return false;
+    }
+
+    /**
+     * 把一份真实 Mixin 配置交给 ModWeftMixinService：
+     * 记下配置属于哪个 mod 的类加载器，并预扫描 package / mixins / plugin，
+     * 让 Mixin 的 IClassProvider 能在正确的 URLClassLoader 里找处理类。
+     */
+    public static void registerMixinConfig(String id, String cfg, URLClassLoader loader, Path jar) {
+        if (cfg == null || cfg.isBlank()) {
+            return;
+        }
+        if (MIXIN_CONFIG_LOADERS.containsKey(cfg)) {
+            System.out.println("[mixin] duplicate config " + cfg + " from " + id + ", keeping first");
+            return;
+        }
+        MIXIN_CONFIG_LOADERS.put(cfg, loader);
+        MIXIN_CONFIG_JARS.put(cfg, jar);
+        try (ZipFile zf = new ZipFile(jar.toFile())) {
+            ZipEntry ce = zf.getEntry(cfg);
+            if (ce == null) {
+                PROBLEMS.add(id + ": mixin config missing " + cfg);
+                System.out.println("[mixin] " + id + ": config missing " + cfg);
+                return;
+            }
+            String text = new String(zf.getInputStream(ce).readAllBytes(), StandardCharsets.UTF_8);
+            String pkg = scalar(text, "package");
+            if (pkg == null || pkg.isBlank()) {
+                PROBLEMS.add(id + ": " + cfg + " has no package");
+                System.out.println("[mixin] " + id + ": " + cfg + " has no package");
+                return;
+            }
+            List<String> classes = new ArrayList<>();
+            classes.addAll(jsonStringArray(text, "mixins"));
+            classes.addAll(jsonStringArray(text, "client"));
+            classes.addAll(jsonStringArray(text, "server"));
+            for (String simple : classes) {
+                if (simple != null && !simple.isBlank()) {
+                    MIXIN_CLASS_LOADERS.put(pkg + "." + simple, loader);
+                }
+            }
+            String plugin = scalar(text, "plugin");
+            if (plugin != null && !plugin.isBlank()) {
+                MIXIN_CLASS_LOADERS.put(plugin.indexOf('.') >= 0 ? plugin : pkg + "." + plugin, loader);
+            }
+            System.out.println("[mixin] " + id + " -> " + cfg + " (" + classes.size()
+                    + " class(es), package " + pkg + ")");
+        } catch (Throwable t) {
+            PROBLEMS.add(id + ": mixin config " + cfg + " -> " + t);
+            System.out.println("[mixin] " + id + ": cannot read " + cfg + ": " + t);
+            return;
+        }
+        MixinBridge.addConfiguration(cfg);
+    }
+
+    /** MixinService 读配置/refmap 时用：先在配置所属 jar 找，再扫所有 mod jar。 */
+    public static InputStream openMixinResource(String name) {
+        URLClassLoader owner = MIXIN_CONFIG_LOADERS.get(name);
+        if (owner != null) {
+            InputStream in = owner.getResourceAsStream(name);
+            if (in != null) {
+                return in;
+            }
+        }
+        for (URLClassLoader loader : MIXIN_CONFIG_LOADERS.values()) {
+            InputStream in = loader.getResourceAsStream(name);
+            if (in != null) {
+                return in;
+            }
+        }
+        for (URLClassLoader loader : LOADERS.values()) {
+            InputStream in = loader.getResourceAsStream(name);
+            if (in != null) {
+                return in;
+            }
+        }
+        return null;
+    }
+
+    /** Mixin 处理类属于哪个 mod 的类加载器；找不到返回 null。 */
+    public static URLClassLoader mixinClassLoader(String dottedName) {
+        return MIXIN_CLASS_LOADERS.get(dottedName);
+    }
+
+    public static boolean isMixinClass(String dottedName) {
+        return MIXIN_CLASS_LOADERS.containsKey(dottedName);
+    }
+
+    /** 读某个 mixin 处理类的原始字节，供 MixinService 的 IClassBytecodeProvider 使用。 */
+    public static byte[] mixinClassBytes(String dottedName) {
+        String path = dottedName.replace('.', '/') + ".class";
+        URLClassLoader owner = MIXIN_CLASS_LOADERS.get(dottedName);
+        if (owner != null) {
+            try (InputStream in = owner.getResourceAsStream(path)) {
+                if (in != null) {
+                    return in.readAllBytes();
+                }
+            } catch (IOException ignored) {
+            }
+        }
+        for (URLClassLoader loader : LOADERS.values()) {
+            try (InputStream in = loader.getResourceAsStream(path)) {
+                if (in != null) {
+                    return in.readAllBytes();
+                }
+            } catch (IOException ignored) {
+            }
+        }
+        return null;
+    }
+
+    public static List<URLClassLoader> mixinLoaders() {
+        return new ArrayList<>(new java.util.LinkedHashSet<>(MIXIN_CLASS_LOADERS.values()));
+    }
+
+    public static List<URL> mixinClassPath() {
+        List<URL> out = new ArrayList<>();
+        for (URLClassLoader loader : mixinLoaders()) {
+            out.addAll(java.util.Arrays.asList(loader.getURLs()));
+        }
+        return out;
     }
 
     /**
@@ -1025,6 +1151,14 @@ public final class ModLoader {
     private static void registerRealMixins(String id, URLClassLoader loader, Path jar, String json) {
         List<String> configs = jsonStringArray(json, "mixins");
         if (configs.isEmpty()) {
+            return;
+        }
+        if (MixinBridge.isReal()) {
+            // 真实 SpongePowered Mixin 接管：不再走下面那套自研子集。
+            // ModWeft 只负责把“配置属于哪个 mod / 哪个类加载器”告诉 MixinService。
+            for (String cfg : configs) {
+                registerMixinConfig(id, cfg, loader, jar);
+            }
             return;
         }
         for (String cfg : configs) {

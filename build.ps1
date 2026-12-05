@@ -27,6 +27,18 @@ $jspecifyJar = Join-Path $libs "org\jspecify\jspecify\1.0.0\jspecify-1.0.0.jar"
 $fastutilJar = Join-Path $libs "it\unimi\dsi\fastutil\8.5.18\fastutil-8.5.18.jar"
 # StateDefinition.getPossibleStates() 返回 Guava 的 ImmutableList，遍历它就得在编译期看见 Guava
 $guavaJar = Join-Path $libs "com\google\guava\guava\33.6.0-jre\guava-33.6.0-jre.jar"
+# 真实 SpongePowered Mixin：agent 需要编译/运行在它上面。26.3 的 libraries 里
+# 用的是 Fabric 的 sponge-mixin 0.17.5 + Mixin 0.8.7。
+$mixinJar = Join-Path $libs "net\fabricmc\sponge-mixin\0.17.5+mixin.0.8.7\sponge-mixin-0.17.5+mixin.0.8.7.jar"
+$mixinExtrasJar = Join-Path $libs "io\github\llamalad7\mixinextras-fabric\0.5.4\mixinextras-fabric-0.5.4.jar"
+$asmVersion = "9.10.1"
+$asmJars = @(
+    (Join-Path $libs "org\ow2\asm\asm\$asmVersion\asm-$asmVersion.jar"),
+    (Join-Path $libs "org\ow2\asm\asm-tree\$asmVersion\asm-tree-$asmVersion.jar"),
+    (Join-Path $libs "org\ow2\asm\asm-commons\$asmVersion\asm-commons-$asmVersion.jar"),
+    (Join-Path $libs "org\ow2\asm\asm-util\$asmVersion\asm-util-$asmVersion.jar"),
+    (Join-Path $libs "org\ow2\asm\asm-analysis\$asmVersion\asm-analysis-$asmVersion.jar")
+)
 
 # Windows 上 Remove-Item 偶尔会报"目录不是空的"（资源管理器/索引器还握着句柄），
 # 但 .NET 的递归删除能成功；两者都失败时才真的报错。
@@ -71,7 +83,7 @@ $modules = @(
     # 离线验注入：对 Bootstrap.class 注完立刻 defineClass，不用起游戏
     @{ Name = "bootprobe";  Cp = @("shared", "bridgemap") },
     # -javaagent：靠 bridgemap 的 ClassFile 在真实启动时改 Main，并顺手加载 mods
-    @{ Name = "agent";      Cp = @("bridgemap") },
+    @{ Name = "agent";      Cp = @("bridgemap", $mixinJar, $mixinExtrasJar) + $asmJars },
     # 真 Mixin / Forge @Mod 的编译期注解桩：先编译，后面的模组才能拿它当 classpath
     @{ Name = "mixinstub";  Cp = @() },
     # Forge / NeoForge 运行期最小 API 桩：@Mod 构造器注入、事件总线、FML 环境
@@ -174,8 +186,10 @@ New-Item -ItemType Directory -Force -Path $jars | Out-Null
 Copy-Item (Join-Path $root "src\bridgemap\res\intermediary.tiny") `
     (Join-Path $out "intermediary.tiny") -Force
 
-# -javaagent 用的 jar：带 Premain-Class，里面塞 agent 和 bridgemap 两组 class
-& $Python (Join-Path $root "pack_agent.py") $root (Join-Path $jars "mcbridge-agent.jar")
+# -javaagent 用的 jar：带 Premain-Class，里面塞 agent 和 bridgemap 两组 class，
+# 再把真实 Mixin / ASM / MixinExtras 合并进去，避免运行时还要额外拼 classpath。
+$agentDeps = (@($mixinJar, $mixinExtrasJar) + $asmJars) -join ";"
+& $Python (Join-Path $root "pack_agent.py") $root (Join-Path $jars "mcbridge-agent.jar") $agentDeps
 
 # 顺手同步一份到游戏目录下的固定位置：启动器/JVM 参数指向那里，
 # 这样重新构建不会把正在被引用的路径删掉（out 目录每次构建都会清空）。

@@ -1,0 +1,12 @@
+# 2026-12-04 Sodium 单 agent 复现（PCL 重复 agent 修复后）
+
+启动方式：crossloader launch 26.3，game-dir=E:\Minecraft\.minecraft，Java 25.0.1，
+仅版本 JSON 自带的一条 -javaagent（指向 versions\26.3\mods）。
+
+关键日志：
+[22:38:01] [respack] extracted 256 assets/ file(s) from 2 jar(s)
+[22:38:02] [agent] LevelRenderer#prepareChunkRenders -> Sodium renderer
+[22:38:19] [loader] Sodium renderer.reload() done on SodiumWorldRenderer level=ClientLevel
+无 Failed to find or load pipeline / FileNotFoundException / crash report。
+
+截图：sodium-single-agent-20261204.png（E:\Minecraft\.minecraft\screenshots\2026-12-04_22.38.45.png）

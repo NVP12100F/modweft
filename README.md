@@ -37,7 +37,7 @@
 
 ## 快速开始
 
-不想自己构建的话，直接下 [Releases v0.1.2](https://github.com/NVP12100F/modweft/releases/tag/v0.1.2) 里的 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar`，然后跳到[启动](#启动)。
+不想自己构建的话，直接下 [Releases v0.1.3](https://github.com/NVP12100F/modweft/releases/tag/v0.1.3) 里的 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar`，然后跳到[启动](#启动)。
 
 ### 前置
 
@@ -146,7 +146,8 @@ pwsh -NoProfile -File .\test-twilight.ps1   # 暮色森林；-Reload 复用存�
 ## 已知限制
 
 - **研究原型**，不是生产级加载器。Windows 脚本、固定 26.3、路径假设都还在。
-- Mixin 只覆盖 `@Inject(HEAD/TAIL/RETURN/INVOKE/FIELD)`、`@Redirect`、`@ModifyArg`、`@Shadow`、`@Accessor/@Invoker`；`@ModifyVariable`、`@ModifyConstant`、`@ModifyArgs` 会跳过并记日志。
+- **Mixin 已换成真实 SpongePowered Mixin 0.8.7**：`@Inject`（HEAD/TAIL/RETURN/INVOKE/FIELD、cancellable、CallbackInfoReturnable）、`@Redirect`（方法/静态/字段）、`@ModifyArg`、`@ModifyVariable`、`@ModifyConstant`、`@ModifyArgs`、`@Shadow`、`@Accessor`、`@Invoker`、`@Overwrite`、构造器注入都已在真实启动中实测；MixinExtras 0.5.4 的 `@WrapOperation` 也已跑通。`-Dmcbridge.mixin=legacy` 可回退旧路径。
+- MixinExtras 的 `@ModifyArgs` 等合成类由 ModWeft 在目标类转换后主动定义；极少数依赖自定义 `IClassGenerator` 的 Mixin 扩展仍可能不兼容。
 - Forge 能力系统只做了 TF 等模组实际用到的子集（例如 `ICapabilitySerializable` 仍未补全）。
 - Fabric attachment 只桥了 `getAttached/setAttached/hasAttached`，没有 NBT 持久化与同步。
 - 暮色森林的首次建门做了性能裁剪（`loadSurroundingArea` 1×1、落点扫描 16→4），极端地形会更早走 fallback。
@@ -157,7 +158,7 @@ pwsh -NoProfile -File .\test-twilight.ps1   # 暮色森林；-Reload 复用存�
 
 三家加载器各自都很成熟，但它们的存在方式决定了"混装"不是配置问题：入口、转换链、元数据、模块系统四层都冲突。现实里的方案通常是"选一家，另一家模组用 Connector 转"。这个项目想验证另一条路：**不改模组、不搬加载器，只在类加载这一层把缺的接口和方法补齐**，到底能走多远。
 
-目前走到：常用优化/信息类模组可以同日而语，暮色森林这种带 Access Widener、Attachment、自定义传送门的大型内容模组也能真实进出。再往上（Forge 能力系统全量、复杂 Mixin、跨加载器事件总线）还没打穿。
+目前走到：常用优化/信息类模组可以同日而语，暮色森林这种带 Access Widener、Attachment、自定义传送门的大型内容模组也能真实进出；Mixin 已由真实 SpongePowered Mixin 接管，标准注入族和 MixinExtras 都跑通。再往上（Forge 能力系统全量、Iris 的完整渲染管线、跨加载器事件总线）还没打穿。
 
 ## License
 

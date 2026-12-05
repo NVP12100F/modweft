@@ -68,19 +68,51 @@ java -javaagent:mcbridge-agent.jar=<modsDir> ...
 
 `@Redirect` 的桥必须和原调用同描述符：调用点只有 3 字节，直接把 `invoke` 换成 `invokestatic 桥`，参数打包全在桥里做。多一个字节都要重算整个方法的跳转和 StackMap。
 
-## Mixin 子集
+## 真实 Mixin 接入
 
-解析 `mixins.json` 与 `@Mixin` 注解，按 priority 顺序应用：
+v0.1.3 起不再使用自研 Mixin 子集。`MixinBridge` 把真实 SpongePowered Mixin 0.8.7 作为**第二级 `ClassFileTransformer`** 接到 JVM：
 
-| 支持 | 说明 |
-|---|---|
-| `@Inject` at `HEAD` / `TAIL` / `RETURN` / `INVOKE` / `FIELD` | `RETURN` 会插到每条 return 之前 |
-| `@Redirect` | 方法调用与字段读写 |
-| `@ModifyArg` | 改一个参数后调原方法 |
-| `@Shadow` / `@Accessor` / `@Invoker` | 字段/方法访问改写 |
-| `@Inject` 的 `cancellable` + `CallbackInfo` | 仅 HEAD 支持取消 |
+```text
+Agent.premain
+  ├─ MixinBridge.Transformer 注册（先）
+  ├─ MainTransformer 注册（后）
+  └─ ModLoader.scan
 
-明确跳过并记日志：`@ModifyVariable`、`@ModifyConstant`、`@ModifyArgs`、`@Overwrite`。这些不是"以后再说"的占位，而是当前实现里**没有把握改对**的部分——宁可少改，不要在字节码里猜。
+MixinBridge.prepare()
+  ├─ System.setProperty("mixin.service", ModWeftMixinService)
+  ├─ System.setProperty("mixin.env.side", "CLIENT")
+  ├─ MixinBootstrap.init()
+  ├─ service.createTransformer() -> setActiveTransformer
+  ├─ MixinExtrasBootstrap.init()
+  ├─ MixinAnnotationCompatExtension 注册（priority 最高）
+  └─ gotoPhase(DEFAULT)
+```
+
+每个模组的 `mixins.json` 由 `ModLoader` 解析后通过 `Mixins.addConfiguration` 注册；Mixin 处理类、目标类字节码由 `ModWeftMixinService` 接回 per-mod `URLClassLoader`。真实 Mixin 模式下 `ModLoader.registerRealMixins()` 不再执行旧的自研注入，避免重复注入。
+
+### `ModWeftMixinService`
+
+实现 `IClassProvider` / `IClassBytecodeProvider` / `IClassTracker` / `ITransformerProvider` / `IMixinAuditTrail`：
+
+- `findClass`：优先 `ModLoader.mixinClassLoader(name)`，再上下文 loader、所有 mod loader、system；
+- `getClassNode`：从 `ModLoader.mixinClassBytes` 或上下文 loader 读字节；
+- `pushContextLoader/popContextLoader`：ThreadLocal 记录当前被 transform 的类加载器；
+- `getClassRestrictions` 返回空串，避免合法包名被当成受限包；
+- `registerInvalidClass` 静默，Mixin 准备阶段登记未加载 mixin 类属于正常行为。
+
+### 兼容层
+
+- `ModWeftGlobalPropertyService`：Mixin 自带的 `Blackboard` 依赖 LaunchWrapper / ModLauncher，ModWeft 都没有；用 `ConcurrentHashMap` 实现 `IGlobalPropertyService`，并通过 agent 的 `META-INF/services` 注册。
+- ASM 版本：Mixin 通过 `org.objectweb.asm` 包的 `Implementation-Version` 探测版本；`pack_agent.py` 在 manifest 写入 `9.10.1`，否则合并后的 ASM 会被误判成 9.0 并拒绝 `JAVA_21`。
+- `MixinAnnotationCompatExtension`：Mixin 0.8.7 的 `@Redirect.at()` / `@ModifyArg.at()` 是数组，ASM 把单元素数组读成 `List`；MixinExtras 0.5.4 的 factory wrapper 仍按单个 `AnnotationNode` 读取。扩展在 MixinExtras 的 preApply 之前把单元素数组折叠成单值，Mixin 自己读取时会再包回 List。
+- 合成类：`@ModifyArgs` 生成 `org.spongepowered.asm.synthetic.args.Args$N`。JVM 不会为“找不到字节码”的类调用 transformer，因此 `MixinBridge` 在目标类转换后扫描 synthetic 引用，调用活动 transformer 的 `generateClass`，再用同包锚点 `SyntheticAnchor` 定义到 app loader。
+- `CallbackInfo` 构造器：真实 Mixin 的构造器是 `(String, boolean)`，旧硬编码注入统一改走 `Hook.newCallbackInfo*` 工厂，避免 `NoSuchMethodError` 和栈帧顺序错误。
+
+### 已实测语义
+
+`@Inject`（HEAD/TAIL/RETURN/INVOKE/FIELD、cancellable、CallbackInfoReturnable）、`@Redirect`（方法/静态/字段）、`@ModifyArg`、`@ModifyVariable`、`@ModifyConstant`、`@ModifyArgs`、`@Shadow`、`@Accessor`、`@Invoker`、`@Overwrite`、构造器注入，以及 MixinExtras 0.5.4 的 `@WrapOperation`。证据见 `docs/EVIDENCE.md` 的 v0.1.3 一节。
+
+回退开关：`-Dmcbridge.mixin=legacy` 回到旧自研路径；`-Dmcbridge.mixinextras=0` 关闭 MixinExtras 初始化。
 
 ## 三家的运行时契约怎么补
 

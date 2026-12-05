@@ -2141,9 +2141,41 @@ public final class Hook {
     }
 
     // ---- 可取消的 HEAD 注入 -------------------------------------------
-    // 注入序列在方法头 new 一个 CallbackInfo，交给处理代码；这里返回它是否被 cancel。
+    // 注入序列在方法头创建一个 CallbackInfo，交给处理代码；这里返回它是否被 cancel。
     // 返回 true 时，注入点后面的 ifeq 会直接跳到"返回零值"，原方法体不再执行。
     // 参数类型用 Object 而不是 CallbackInfo，是为了让 Hook 对桩类零依赖。
+    //
+    // 真实 Mixin 的 CallbackInfo 没有无参构造器，只有 (String, boolean)；
+    // 所以由 Hook 统一创建，注入字节码只调这两个工厂，避免依赖构造器签名。
+    public static Object newCallbackInfo(String marker) {
+        return new org.spongepowered.asm.mixin.injection.callback.CallbackInfo(marker, true);
+    }
+
+    public static Object newCallbackInfoReturnable(String marker) {
+        return new org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<>(marker, true);
+    }
+
+    /** 注入点用：创建 CallbackInfo 并立即记录，返回是否 cancel。 */
+    public static boolean newCallbackInfoAndRecord(String marker) {
+        return recordInfo(marker, newCallbackInfo(marker));
+    }
+
+    public static boolean newCallbackInfoAndRecordWithThis(String marker, Object target) {
+        return recordCallInfo(marker, target, newCallbackInfo(marker));
+    }
+
+    public static boolean newCallbackInfoReturnableAndRecord(String marker) {
+        return recordInfo(marker, newCallbackInfoReturnable(marker));
+    }
+
+    public static boolean newCallbackInfoReturnableAndRecordWithThis(String marker, Object target) {
+        return recordCallInfo(marker, target, newCallbackInfoReturnable(marker));
+    }
+
+    /** 注入点用：创建 CallbackInfo 并连同原始参数一起记录。 */
+    public static boolean recordCallInfoArgs(String marker, Object target, Object[] args) {
+        return recordCallInfoArgs(marker, target, args, newCallbackInfo(marker));
+    }
 
     private static final ThreadLocal<Object> INFO_OVERRIDE = new ThreadLocal<>();
 

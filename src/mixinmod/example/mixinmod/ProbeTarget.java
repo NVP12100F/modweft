@@ -1,4 +1,4 @@
-package example.mixinmod.mixin;
+package example.mixinmod;
 
 /**
  * 一个平凡的目标类，专门给 @Shadow / @At("RETURN") 当靶子。
@@ -108,11 +108,11 @@ public class ProbeTarget {
     }
 
     /** static @Shadow 方法的目标：没有实例，只能按类名转发。 */
-    public static int plainStatic() {
+    private static int plainStatic() {
         return 11;
     }
 
-    public static int plainStaticAdd(int x) {
+    private static int plainStaticAdd(int x) {
         return x + 2;
     }
 }

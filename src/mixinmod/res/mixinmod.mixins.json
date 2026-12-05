@@ -3,7 +3,10 @@
   "package": "example.mixinmod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "FabricEventMixin"
+    "FabricEventMixin",
+    "AdvancedMixin",
+    "AdvancedAccessor",
+    "ExtrasMixin"
   ],
   "client": [
     "RunMixin",

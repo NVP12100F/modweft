@@ -1,6 +1,7 @@
 package example.mixinmod;
 
-import example.mixinmod.mixin.ProbeTarget;
+import example.mixinmod.ProbeTarget;
+import example.mixinmod.mixin.AdvancedAccessor;
 
 /** 一个按"真 Fabric 模组"写的入口，用来证明 mixins.json 这条路和入口点是分开的。 */
 public final class MixinMod {
@@ -37,5 +38,20 @@ public final class MixinMod {
         target.set(5);
         System.out.println("[mixinmod] probe target value after set = " + target.value);
         System.out.println("[mixinmod] probe target rawValue = " + target.rawValue());
+
+        // 真实 Mixin 进阶语义
+        AdvancedTarget advanced = new AdvancedTarget(5);
+        System.out.println("[mixinmod] advanced after ctor = " + advanced.value);
+        System.out.println("[mixinmod] advanced overwritten = " + advanced.overwritten());
+        System.out.println("[mixinmod] advanced constantUser = " + advanced.constantUser());
+        System.out.println("[mixinmod] advanced localUser(4) = " + advanced.localUser(4));
+        System.out.println("[mixinmod] advanced join = " + advanced.join("a", "b"));
+        System.out.println("[mixinmod] advanced maxUser = " + advanced.maxUser());
+        System.out.println("[mixinmod] advanced minUser (MixinExtras) = " + advanced.minUser());
+        AdvancedAccessor accessor = (AdvancedAccessor) (Object) advanced;
+        System.out.println("[mixinmod] @Accessor getSecret = " + accessor.getSecret());
+        accessor.setSecret(42);
+        System.out.println("[mixinmod] @Accessor setSecret -> " + accessor.getSecret());
+        System.out.println("[mixinmod] @Invoker hidden(4) = " + accessor.callHidden(4));
     }
 }

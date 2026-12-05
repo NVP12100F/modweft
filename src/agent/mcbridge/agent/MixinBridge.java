@@ -1,0 +1,242 @@
+package mcbridge.agent;
+
+import java.lang.instrument.ClassFileTransformer;
+import java.lang.reflect.Method;
+import java.security.ProtectionDomain;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import mcbridge.agent.mixin.MixinAnnotationCompatExtension;
+import mcbridge.agent.mixin.ModWeftMixinService;
+import org.spongepowered.asm.launch.MixinBootstrap;
+import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.mixin.Mixins;
+import org.spongepowered.asm.mixin.extensibility.IMixinConfigSource;
+import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
+import org.spongepowered.asm.service.MixinService;
+
+/**
+ * 真实 SpongePowered Mixin 的接入点。
+ *
+ * 旧的 {@code ModLoader.registerRealMixins()} 只实现了 @Inject/@Redirect 等一个子集；
+ * 这里把真正的 Mixin 0.8.7 作为第二级 ClassFileTransformer 接到 JVM 上：
+ *   premain  -> prepare() 初始化 MixinService / MixinTransformer
+ *   scan     -> ModLoader.registerMixinConfig() 逐个 Mixins.addConfiguration()
+ *   transform-> MixinTransformer.transformClassBytes() 先于 ModWeft 自己的补丁执行
+ *
+ * 保留 {@code -Dmcbridge.mixin=legacy} 可以退回原来的子集，方便做 A/B 对照。
+ */
+public final class MixinBridge {
+
+    private static final boolean REQUESTED =
+            !"legacy".equalsIgnoreCase(System.getProperty("mcbridge.mixin", "real"));
+    private static volatile boolean available = REQUESTED;
+    private static volatile boolean prepared;
+    private static volatile IMixinTransformer transformer;
+    private static final Set<String> ERRORS = ConcurrentHashMap.newKeySet();
+
+    private static final IMixinConfigSource SOURCE = new IMixinConfigSource() {
+        @Override
+        public String getId() {
+            return "modweft";
+        }
+
+        @Override
+        public String getDescription() {
+            return "ModWeft in-process Mixin service";
+        }
+    };
+
+    private MixinBridge() {}
+
+    public static boolean isReal() {
+        return available;
+    }
+
+    public static void prepare() {
+        if (!available || prepared) {
+            return;
+        }
+        prepared = true;
+        try {
+            // 让 MixinService 直接实例化我们的服务，而不是去 ServiceLoader 里
+            // 撞上 Fabric/Forge 的 MixinServiceKnot / ModLauncher。
+            System.setProperty("mixin.service", ModWeftMixinService.class.getName());
+            System.setProperty("mixin.env.side", "CLIENT");
+
+            // MixinExtras 必须在 MixinBootstrap.init() 之后初始化：它要往已经
+            // 创建的 MixinEnvironment 里注册自己的注入点，顺序反了会报
+            // "Environment conflict, mismatched versions or you didn't call MixinBootstrap.init()"。
+            MixinBootstrap.init();
+            MixinEnvironment.getDefaultEnvironment().setSide(MixinEnvironment.Side.CLIENT);
+            ModWeftMixinService service = (ModWeftMixinService) MixinService.getService();
+            transformer = service.createTransformer();
+            MixinEnvironment.getDefaultEnvironment().setActiveTransformer(transformer);
+
+            try {
+                if (!"0".equals(System.getProperty("mcbridge.mixinextras"))) {
+                    com.llamalad7.mixinextras.MixinExtrasBootstrap.init();
+                    // Mixin 0.8.7 把 @Redirect.at()/@ModifyArg.at() 改成了数组，
+                    // MixinExtras 0.5.4 的 factory wrapper 仍按单值读取。把单元素
+                    // 数组折叠成单值，Mixin 自己会再包回 List，两边都兼容。
+                    com.llamalad7.mixinextras.utils.MixinInternals.registerExtension(
+                            new MixinAnnotationCompatExtension(), true);
+                    System.out.println("[mixin] MixinExtras initialized");
+                }
+            } catch (Throwable t) {
+                System.out.println("[mixin] MixinExtras unavailable: " + t);
+                t.printStackTrace(System.out);
+            }
+
+            gotoPhase(MixinEnvironment.Phase.DEFAULT);
+            System.out.println("[mixin] real SpongePowered Mixin active, version="
+                    + MixinEnvironment.getDefaultEnvironment().getVersion()
+                    + ", compatibility=" + MixinEnvironment.getCompatibilityLevel());
+        } catch (Throwable t) {
+            available = false;
+            System.out.println("[mixin] real Mixin unavailable, falling back to legacy: " + t);
+            t.printStackTrace(System.out);
+        }
+    }
+
+    /**
+     * MixinBootstrap.init() 把环境停在 INIT；ModWeft 在 Main 之前完成扫描，
+     * 所以直接推进到 DEFAULT，避免第一波 Minecraft 类在 INIT 阶段被跳过。
+     */
+    private static void gotoPhase(MixinEnvironment.Phase phase) throws Exception {
+        Method m = MixinEnvironment.class.getDeclaredMethod("gotoPhase", MixinEnvironment.Phase.class);
+        m.setAccessible(true);
+        m.invoke(null, phase);
+    }
+
+    public static void addConfiguration(String configName) {
+        if (!available || configName == null || configName.isBlank()) {
+            return;
+        }
+        try {
+            Mixins.addConfiguration(configName, SOURCE);
+            System.out.println("[mixin] config registered: " + configName);
+        } catch (Throwable t) {
+            System.out.println("[mixin] config failed: " + configName + " -> " + t);
+            Throwable c = t;
+            for (int i = 0; i < 6 && c.getCause() != null && c.getCause() != c; i++) {
+                c = c.getCause();
+                System.out.println("[mixin]   caused by: " + c);
+            }
+            t.printStackTrace(System.out);
+        }
+    }
+
+    /** 记录已经 define 过的 Mixin 合成类，避免重复定义。 */
+    private static final Set<String> SYNTHETIC_DEFINED = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Mixin 的 @ModifyArgs / lambda 注入会生成
+     * org.spongepowered.asm.synthetic.* 合成类。JVM 不会为“找不到字节码”的类
+     * 调用 ClassFileTransformer，所以这里在目标类转换完成后，扫描它引用的
+     * 合成类，主动向 Mixin 要字节并用同包锚点定义到 app loader。
+     */
+    private static void defineSyntheticClasses(byte[] classBytes) {
+        Set<String> names = new java.util.HashSet<>();
+        try {
+            String text = new String(classBytes, java.nio.charset.StandardCharsets.ISO_8859_1);
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                    .compile("org/spongepowered/asm/synthetic/[A-Za-z0-9_$/]+")
+                    .matcher(text);
+            while (matcher.find()) {
+                names.add(matcher.group());
+            }
+        } catch (Throwable ignored) {
+            return;
+        }
+        for (String internal : names) {
+            if (!SYNTHETIC_DEFINED.add(internal)) {
+                continue;
+            }
+            try {
+                String dotted = internal.replace('/', '.');
+                byte[] generated = transformer.generateClass(MixinEnvironment.getCurrentEnvironment(), dotted);
+                if (generated != null) {
+                    Class<?> defined = org.spongepowered.asm.synthetic.args.SyntheticAnchor.define(dotted, generated);
+                    System.out.println("[mixin] synthetic class defined: " + defined.getName()
+                            + " (" + generated.length + " bytes)");
+                }
+            } catch (Throwable t) {
+                System.out.println("[mixin] synthetic class failed: " + internal + " -> " + t);
+            }
+        }
+    }
+
+    public static byte[] transform(ClassLoader loader, String internalName, byte[] bytes) {
+        if (!available || transformer == null || bytes == null) {
+            return bytes;
+        }
+        if (internalName == null
+                || internalName.startsWith("mcbridge/")
+                || internalName.startsWith("org/spongepowered/")
+                || internalName.startsWith("com/llamalad7/")
+                || internalName.startsWith("org/objectweb/asm/")) {
+            return bytes;
+        }
+        String dotted = internalName.replace('/', '.');
+        if (ModLoader.isMixinClass(dotted)) {
+            return bytes;
+        }
+        try {
+            ModWeftMixinService.pushContextLoader(loader);
+            byte[] out = transformer.transformClassBytes(dotted, dotted, bytes);
+            if (out != null && out != bytes) {
+                defineSyntheticClasses(out);
+                String dumpDir = System.getProperty("mcbridge.dumpDir");
+                if (dumpDir != null) {
+                    try {
+                        java.nio.file.Path dir = java.nio.file.Path.of(dumpDir, "mixin");
+                        java.nio.file.Files.createDirectories(dir);
+                        java.nio.file.Files.write(dir.resolve(dotted + ".class"), out);
+                    } catch (Throwable ignored) {
+                    }
+                }
+                return out;
+            }
+            return bytes;
+        } catch (Throwable t) {
+            if (ERRORS.add(dotted)) {
+                System.out.println("[mixin] transform failed: " + dotted + " -> " + t);
+                Throwable cause = t.getCause();
+                if (cause != null) {
+                    System.out.println("[mixin] cause: " + cause);
+                }
+                t.printStackTrace(System.out);
+            }
+            return bytes;
+        } finally {
+            ModWeftMixinService.popContextLoader();
+        }
+    }
+
+    /** 第二级 transformer：必须先于 Agent.MainTransformer 注册。 */
+    public static final class Transformer implements ClassFileTransformer {
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (className == null || !available) {
+                return null;
+            }
+            byte[] out = MixinBridge.transform(loader, className, classfileBuffer);
+            return out == classfileBuffer ? null : out;
+        }
+    }
+
+    /** 给诊断用：真实 Mixin 当前是否接管。 */
+    public static String status() {
+        return available
+                ? "real" + (transformer == null ? " (not created)" : "")
+                : "legacy/fallback";
+    }
+
+    public static Collection<String> errors() {
+        return Collections.unmodifiableSet(ERRORS);
+    }
+}

@@ -3,6 +3,7 @@ package example.mixinmod.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * 目标方法只写名字 "init"，描述符由加载器去 TitleScreen.class 里查。
@@ -12,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 public class TitleMixin {
 
     @Inject(method = "init", at = @At("HEAD"))
-    private void bridge$onTitleInitHead() {
+    private void bridge$onTitleInitHead(CallbackInfo ci) {
         System.out.println("[mixinmod] real @Mixin fired: TitleScreen#init HEAD (name-only lookup)");
     }
 
     @Inject(method = "init()V", at = @At("TAIL"))
-    private void bridge$onTitleInitTail() {
+    private void bridge$onTitleInitTail(CallbackInfo ci) {
         System.out.println("[mixinmod] real @Mixin fired: TitleScreen#init TAIL");
     }
 }

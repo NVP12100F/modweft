@@ -6,7 +6,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /** 编译期桩：@ModifyArg(method=..., at=@At(value="INVOKE", target="..."), index=0)。 */
-@Retention(RetentionPolicy.CLASS)
+@Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
 public @interface ModifyArg {
     String[] method();

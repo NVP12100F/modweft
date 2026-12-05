@@ -1,5 +1,81 @@
 # 发布证据
 
+## v0.1.3 — 真实 SpongePowered Mixin + MixinExtras（2026-12-05）
+
+这一版把自研 Mixin 子集换成了**真实的 SpongePowered Mixin 0.8.7**。Mixin 不再由 ModWeft 自己解析注解、拼字节码，而是作为第二级 `ClassFileTransformer` 接入 JVM；`IMixinService` 负责把 Mixin 的配置、处理类、目标类字节码接回 per-mod `URLClassLoader`。
+
+### 被测产物
+
+| 附件 | 大小 | 类数 | SHA256 |
+|---|---:|---:|---|
+| `mcbridge-agent.jar` | 2,890,906 B | 156 + 7 个依赖 jar | `F474F16C7634E85695450D7CF55CC1FCA220862020E6BF5838EE4E4BCC205B35` |
+| `mcbridge-stubs.jar` | 8,463 B | 14 | `2C97F4DBFB438CE4597B30C590310FE700D6E126B85F6A195FAF821E9AEF8B1F` |
+
+- 构建：`pwsh -NoProfile -File .\build.ps1 -SkipDeploy`
+- 对应标签：`v0.1.3`
+- 环境：Windows 11 10.0 amd64，JDK 26.0.2.1，Minecraft 26.3
+- 后端版本：SpongePowered Mixin 0.8.7（`sponge-mixin 0.17.5+mixin.0.8.7`）、ASM 9.10.1、MixinExtras 0.5.4
+
+### 改了什么
+
+1. **真实 Mixin 初始化**：`MixinBridge.prepare()` 设置 `mixin.service` / `mixin.env.side=CLIENT`，调用 `MixinBootstrap.init()`，创建 `ModWeftMixinService` 的 transformer 并 `setActiveTransformer`，再初始化 MixinExtras，最后 `gotoPhase(DEFAULT)`。
+2. **自定义 MixinService**：实现 `IClassProvider`、`IClassBytecodeProvider`、`IClassTracker`、`ITransformerProvider`、`IMixinAuditTrail`。`findClass` / `getClassNode` 优先走 ModWeft 的 per-mod loader；`getClassRestrictions()` 返回空串，避免 Mixin 把合法包名当受限包。
+3. **全局属性服务**：Mixin 自带的 `Blackboard` 依赖 LaunchWrapper / ModLauncher，ModWeft 都没有。新增 `ModWeftGlobalPropertyService` 并在 agent 的 `META-INF/services` 中注册，真实 Mixin 才不再退到 `legacy/fallback`。
+4. **ASM 版本探测**：Mixin 0.8.7 会把合并后的 ASM 误判成 9.0，从而拒绝 `JAVA_21`。`pack_agent.py` 在 manifest 写入 `org/objectweb/asm/` 包级 `Implementation-Version: 9.10.1` 后解决。
+5. **CallbackInfo 构造器**：真实 Mixin 的 `CallbackInfo` 构造器是 `(String, boolean)`，旧硬编码注入生成的 `new CallbackInfo()` 会 `NoSuchMethodError`。改为统一走 `Hook.newCallbackInfo*` 工厂，避免栈帧顺序错误。
+6. **MixinExtras 注解兼容**：Mixin 0.8.7 的 `@Redirect.at()` / `@ModifyArg.at()` 是数组，ASM 把单元素数组读成 `List`，MixinExtras 0.5.4 的 `FactoryRedirectWrapperMixinTransformer` 仍按单个 `AnnotationNode` 读取，抛 `ClassCastException: ArrayList cannot be cast to AnnotationNode`。新增 `MixinAnnotationCompatExtension`，在 MixinExtras 的 preApply 之前把单元素数组折叠成单值；Mixin 自己读取时会再包回 List。
+7. **合成类定义**：`@ModifyArgs` 会生成 `org.spongepowered.asm.synthetic.args.Args$N`。JVM 不会为“找不到字节码”的类调用 transformer，所以 `MixinBridge` 在目标类转换后扫描它引用的 synthetic 类，调用活动 transformer 的 `generateClass`，再用同包锚点 `SyntheticAnchor` 定义到 app loader。
+
+### 语义实测矩阵
+
+测试 mod：`mixinmod-0.2.0.jar`，目标类 `ProbeTarget` / `AdvancedTarget`，真实 Minecraft 目标 `Minecraft` / `TitleScreen` / `ServerPlayerGameMode`。
+
+| 语义 | 实测日志 |
+|---|---|
+| `@Inject` HEAD/TAIL/RETURN/INVOKE/FIELD | `probe target after bump = 101`、`shadow read at RETURN = 101`、`@Inject before read() call` |
+| `@Inject(cancellable=true)` + `ci.cancel()` | `probe target cancelable = 0`、`value after cancel = 101` |
+| `CallbackInfoReturnable.cancel()` / `setReturnValue` | `returnable = 777`、`returnableString = bridge`、`returnableBool = false` |
+| `@Redirect` 方法/静态/字段 | `composed = 42`、`sum = 99`、`staticSum = 77`、`rawValue = 555` |
+| `@ModifyArg` 实例/静态 | `adjusted = 17`、`staticAdjusted = 120` |
+| `@Shadow` 字段/实例方法/静态方法 | `read at HEAD = 7`、`plain = 7`、`plainAdd(4) = 5`、`plainStatic = 11` |
+| 构造器 `@Inject(<init>, TAIL)` | `advanced after ctor = 1005` |
+| `@Overwrite` | `advanced overwritten = 99` |
+| `@ModifyConstant(intValue=5)` | `advanced constantUser = 1055` |
+| `@ModifyVariable(index=2)` | `advanced localUser(4) = 14` |
+| `@ModifyArgs` | `advanced maxUser = 200` |
+| `@Accessor` get/set | `getSecret = 7`、`setSecret -> 42` |
+| `@Invoker` | `hidden(4) = 12` |
+| MixinExtras `@WrapOperation` | `min(8,3) = 3`、`advanced minUser = 30` |
+
+### 真实游戏链路
+
+```text
+[mixin] MixinExtras initialized
+[mixin] real SpongePowered Mixin active, version=0.8.7, compatibility=JAVA_17
+[mixin] apply mixinmod.mixins.json:RunMixin from ... from net.minecraft.client.Minecraft
+[mixinmod] real @Mixin fired: Minecraft#run HEAD (descriptor form)
+[mixinmod] real @Mixin fired: Minecraft#run HEAD (name-only form)
+[mixinmod] real @Mixin fired: Minecraft#run HEAD (CallbackInfo form)
+[mixin] apply mixinmod.mixins.json:TitleMixin from ... from net.minecraft.client.gui.screens.TitleScreen
+[mixinmod] real @Mixin fired: TitleScreen#init HEAD (name-only lookup)
+[mixinmod] real @Mixin fired: TitleScreen#init TAIL
+[mixin] apply mixinmod.mixins.json:FabricEventMixin from ... from net.minecraft.server.level.ServerPlayerGameMode
+MixinTest[local:E:50fddc86] logged in with entity id 1 at (3.5, 4.0, -2.5)
+```
+
+无 `ClassCastException`、无 `MixinTransformerError`、无 `InjectionError`。
+
+- 截图：`docs/evidence/mixin-real-world-v013.png`（235,995 B，F2 落盘）
+- 完整 stdout：`docs/evidence/mixin-real-stdout-v013.txt`（320,571 B）
+- 摘要：`docs/evidence/mixin-real-v013.txt`
+
+### 保留的回退开关
+
+- `-Dmcbridge.mixin=legacy`：回到旧自研注入路径。
+- `-Dmcbridge.mixinextras=0`：关闭 MixinExtras 初始化；核心 Mixin 仍工作。
+
+---
+
 ## v0.1.2 — 纯客户端 Fabric 模组与 CLIENT_STARTED（2026-12-03）
 
 这一轮修的是 Fabric 客户端模组的初始化链：Sodium 这类**只有 `client` 入口、没有 `main`** 的模组此前既不会被执行顺序收录，也收不到 `fabric-api` 的 `ClientLifecycleEvents.CLIENT_STARTED`，结果主菜单正常、进世界必崩。

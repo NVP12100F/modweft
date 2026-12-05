@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * 把 Fabric 的 PlayerBlockBreakEvents.BEFORE 接到真实 26.3 的服务端入口。
@@ -38,8 +39,8 @@ public class FabricEventMixin {
         return "1".equals(v) || Boolean.parseBoolean(v);
     }
 
-    @Inject(method = "destroyBlock(Lnet/minecraft/core/BlockPos;)Z", at = @At("HEAD"))
-    private void bridge$beforeBlockBreak(ServerPlayerGameMode self, BlockPos pos, CallbackInfo ci) {
-        FabricEventBridge.fireBefore(self, pos, ci);
+    @Inject(method = "destroyBlock(Lnet/minecraft/core/BlockPos;)Z", at = @At("HEAD"), cancellable = true)
+    private void bridge$beforeBlockBreak(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        FabricEventBridge.fireBefore((ServerPlayerGameMode) (Object) this, pos, cir);
     }
 }

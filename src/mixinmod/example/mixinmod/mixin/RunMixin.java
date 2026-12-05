@@ -17,12 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class RunMixin {
 
     @Inject(method = "run()V", at = @At("HEAD"))
-    private void bridge$onRunHead() {
+    private void bridge$onRunHead(CallbackInfo ci) {
         System.out.println("[mixinmod] real @Mixin fired: Minecraft#run HEAD (descriptor form)");
     }
 
     @Inject(method = "run", at = @At("HEAD"))
-    private void bridge$onRunHeadByName() {
+    private void bridge$onRunHeadByName(CallbackInfo ci) {
         System.out.println("[mixinmod] real @Mixin fired: Minecraft#run HEAD (name-only form)");
     }
 
@@ -35,12 +35,12 @@ public class RunMixin {
     }
 
     @Inject(method = "run", at = @At("TAIL"))
-    private void bridge$onRunTail() {
+    private void bridge$onRunTail(CallbackInfo ci) {
         System.out.println("[mixinmod] real @Mixin fired: Minecraft#run TAIL");
     }
 
     @Inject(method = "run", at = @At("RETURN"))
-    private void bridge$onRunReturnPoint() {
+    private void bridge$onRunReturnPoint(CallbackInfo ci) {
         System.out.println("[mixinmod] real @Mixin fired: Minecraft#run RETURN");
     }
 }
