@@ -132,6 +132,12 @@ public final class Hook {
     private Hook() {}
 
     public static void record(String marker) {
+        // 标题界面每帧都会走这里；第一帧交给加载页后直接返回，
+        // 既不刷 [injected] 日志，也不让每帧都去碰计数 Map。
+        if ("agent:title-frame".equals(marker)) {
+            LoadingScreen.titleFrameReady();
+            return;
+        }
         // 这里绝不能整段加锁。曾经 record 是 synchronized，结果：
         // 渲染线程在 TitleScreen 钩子里调 createFreshLevel，然后等服务器线程建完世界；
         // 服务器线程走到 loadLevel 尾部又要进 record —— 同一把类锁，双向等待，直接死锁。

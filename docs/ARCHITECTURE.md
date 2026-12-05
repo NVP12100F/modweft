@@ -37,16 +37,16 @@ java -javaagent:mcbridge-agent.jar=<modsDir> ...
 
 顺序不是风格问题。先扫模组后装转换器会出事：扫模组要加载处理类，类校验会顺手把 `MinecraftServer` 之类的目标类提前载进来，那时钩子还没登记，注入直接落空，后面只能拿到缓存过的原始类。
 
-## 早期加载页
+## 原版加载画面字标
 
-Forge 的加载页属于游戏窗口本身；ModWeft 在 `Minecraft` 窗口创建之前就要显示进度，所以不能画在 GL 上。实现是一个独立的 Swing `JWindow`：
+正常启动不再创建独立窗口。ModWeft 直接画在 Minecraft 自己的 `LoadingOverlay` 上：
 
-- `Agent.premain` 第一步 `LoadingScreen.start()`，AWT 窗口不依赖 GLFW / Minecraft 类。
-- 进度由 `premain`（agent、stubs、Mixin）、`ModLoader.scan`（逐 jar）、`startAll`（main 入口）、`startClientAll`（client 入口）分段推进；窗口里同时显示当前阶段、模组数、堆内存和最近 4 行加载日志。
-- 退场不按固定秒数：`TitleScreen.init` 尾部注入 `agent:title-init`，标题界面构造完成后才收；直接 quick-play 进世界时则轮询 `Minecraft.level != null`。两者都有 90 秒兜底，避免服务端/异常路径永久遮挡。
-- `-Dmcbridge.splash=0` 关闭；`-Dmcbridge.splash.hold=<ms>` 控制就绪后的停留时间（默认 1200 ms）。
+- `mcbridge.agent.mixin.LoadingOverlayMixin` 由 agent 自己的 `modweft_agent.mixins.json` 注册，用真实 Mixin 注入 `LoadingOverlay.<init>` TAIL（绑定实例）和 `extractRenderState` TAIL（原版画完后补字标）。
+- 原版 `LoadingOverlay` 出现在资源重载完成前，`Minecraft.font` 还没有可用字形；直接 `text()` 会得到一排缺字方块。因此 `VanillaSplash` 从游戏 jar 的 `assets/minecraft/textures/font/ascii.png` 取 8×8 字模，按 6px 步进预生成 42×9 的 `ModWeft` PNG，再注册成 `modweft:early_wordmark` 动态纹理。
+- 绘制走 `GuiGraphicsExtractor.blit`，2 倍放大为 84×18，水平居中，纵向在 `guiHeight*0.72` 附近；关闭线性过滤，保持像素边缘。读取 `LoadingOverlay.fadeOutStart` 计算 alpha，让字标跟随原版加载页一起淡出。
+- 手改 `LoadingOverlay.extractRenderState` 的 StackMapTable 会把加载页整块变黑，这条路径已经删除；原版加载页只由 Mixin 处理。
 
-窗口只做展示，不参与类加载；所有 `update()` 都是 volatile 字段 + `repaint()`，加载线程不会被 UI 阻塞。
+旧的 Swing `JWindow` 代码仍保留在 `LoadingScreen`，默认关闭，用 `-Dmcbridge.splash=true` 可重新启用做对照调试；`-Dmcbridge.vanillaSplash=false` 可关闭原版字标。`-Dmcbridge.splash.hold=<ms>` / `-Dmcbridge.splash.fade=<ms>` 只影响旧 Swing 页。
 
 ## 转换器改写哪些类
 
@@ -57,7 +57,7 @@ Forge 的加载页属于游戏窗口本身；ModWeft 在 `Minecraft` 窗口创�
 | `net/minecraft/client/main/Main` | 接管入口，先跑加载器初始化再进原逻辑 |
 | `net/minecraft/core/registries/BuiltInRegistries` | 在 `bootStrap()` 里插入注册窗口：注册表已建好、尚未 freeze，是模组注册唯一安全的位置 |
 | `net/minecraft/client/Minecraft` | 构造器偏移 578 处插入客户端入口（`options` 已赋值、`DebugScreenEntryList` 尚未构造）；纯客户端模组不能放在注册窗口跑，那时 `getWindow()` 还是 null |
-| `net/minecraft/client/gui/screens/TitleScreen` | 在 `init()` 尾部打 `agent:title-init` 标记，作为早期加载页的退场信号 |
+| `net/minecraft/client/gui/screens/TitleScreen` | 旧 Swing 加载页的退场信号（`agent:title-init`）；默认原版 overlay 路径不再依赖它 |
 | `net/minecraft/world/entity/Entity` | 补 Fabric `AttachmentTarget` 的 `getAttached/setAttached/hasAttached`；把 `dimensions` 放宽为 public |
 | `net/minecraft/world/level/block/entity/BlockEntity` | 补 `getRenderData()` 一类 Fabric 侧 default 方法 |
 | `net/minecraft/world/level/levelgen/structure/StructureStart` | Access Widener：在类被解析成 final 之前放宽 |

@@ -83,7 +83,7 @@ $modules = @(
     # 离线验注入：对 Bootstrap.class 注完立刻 defineClass，不用起游戏
     @{ Name = "bootprobe";  Cp = @("shared", "bridgemap") },
     # -javaagent：靠 bridgemap 的 ClassFile 在真实启动时改 Main，并顺手加载 mods
-    @{ Name = "agent";      Cp = @("bridgemap", $mixinJar, $mixinExtrasJar) + $asmJars },
+    @{ Name = "agent";      Cp = @("bridgemap", $mixinJar, $mixinExtrasJar, $mcJar) + $asmJars },
     # 真 Mixin / Forge @Mod 的编译期注解桩：先编译，后面的模组才能拿它当 classpath
     @{ Name = "mixinstub";  Cp = @() },
     # Forge / NeoForge 运行期最小 API 桩：@Mod 构造器注入、事件总线、FML 环境

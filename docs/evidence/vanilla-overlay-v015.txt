@@ -1,0 +1,5 @@
+[23:52:47] [Render thread/INFO]: [STDOUT]: [mixin] apply modweft_agent.mixins.json:LoadingOverlayMixin from mod (unknown) from net.minecraft.client.gui.screens.LoadingOverlay
+[23:53:04] [Render thread/INFO]: [STDOUT]: [splash] drawing ModWeft wordmark in vanilla loading overlay 427x240
+[23:53:11] [Render thread/INFO]: [STDOUT]: [splash] title screen ready
+[23:53:11] [Render thread/INFO]: [STDOUT]: [splash] title screen ready
+[23:53:12] [Render thread/INFO]: [STDOUT]: [splash] title screen first frame

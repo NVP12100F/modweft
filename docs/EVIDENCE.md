@@ -1,5 +1,47 @@
 # 发布证据
 
+## v0.1.5 — 原版加载画面内嵌 ModWeft 字标（2026-12-05）
+
+这一版不再另开 Swing 窗口，而是在 Minecraft 自己的 `LoadingOverlay` 上用 Mixin 叠加 `ModWeft` 字标。字模直接取自原版 `assets/minecraft/textures/font/ascii.png`，所以字形与游戏内字体一致；白字、居中、无边框，跟随原版加载页一起淡出。
+
+### 被测产物
+
+| 附件 | 大小 | 类数 | SHA256 |
+|---|---:|---:|---|
+| `mcbridge-agent.jar` | 2,907,588 B | 161 + 7 个依赖 jar | `153D10475D9FFEE863902A56EDFD1596B121EA1B67DE25583C11353EE483649F` |
+| `mcbridge-stubs.jar` | 8,463 B | 14 | `EF1B4B757989A3D281D162F9565FCA3A72FCA9EDB885A997866F3D95DAF9D66A` |
+
+- 构建：`pwsh -NoProfile -File .\build.ps1`
+- 对应标签：`v0.1.5`
+- 环境：Windows 11 10.0 amd64，JDK 26.0.2.1，Minecraft 26.3
+- 测试实例：`26.3-modweft-test`；mods：`hello-1.0.0.jar`、`mixinmod-0.2.0.jar`、`standard-1.0.0.jar`
+- 启动方式：`crossloader.py launch ... -javaagent:mcbridge-agent.jar=<mods>`，无额外 `-D` 开关
+
+### 实现要点
+
+1. `LoadingOverlayMixin` 用真实 SpongePowered Mixin 注入 `LoadingOverlay.<init>` TAIL 和 `extractRenderState` TAIL；不再手改 `LoadingOverlay` 的 StackMapTable，避免加载页整块黑屏。
+2. 原版在资源重载前没有可用 `Font`，直接 `text()` 会把每个字符画成缺字方块（见 `vanilla-loading-2-crop.png`）。因此从游戏 jar 提取 `ascii.png` 的 8×8 字模，按 6px 步进预生成 42×9 的 `ModWeft` 字标。
+3. 运行时注册 `modweft:early_wordmark` 动态纹理，走 `GuiGraphicsExtractor.blit` 绘制，2 倍放大为 84×18，`x=(guiWidth-84)/2`、`y=guiHeight*0.72-9`；关闭线性过滤保持像素边缘。
+4. 读取 `LoadingOverlay.fadeOutStart`，按 1 秒淡出计算 alpha，字标随原版加载页一起消失。
+5. `-Dmcbridge.splash=true` 仍可启用旧的 Swing 调试页；默认 `false`，正常启动只走原版 overlay。
+
+### 实测日志
+
+```text
+[mixin] apply modweft_agent.mixins.json:LoadingOverlayMixin from mod (unknown) from net.minecraft.client.gui.screens.LoadingOverlay
+[splash] drawing ModWeft wordmark in vanilla loading overlay 427x240
+[splash] title screen ready
+[splash] title screen first frame
+```
+
+### 截图
+
+- `docs/evidence/vanilla-overlay-final.png` — 原版红色 Mojang 加载页，`ModWeft` 字标居中显示，Mojang 标志与进度条保持原样；F2 落盘，854×480，23,828 B，SHA256 `958C51427FF607DD6623930349F1B320AF1AAF79E66CEBE0CF70F37FBA4691BE`。
+- `docs/evidence/vanilla-overlay-wordmark-zoom.png` — 同一帧的局部 2 倍放大，检查字形与像素边缘。
+- `docs/evidence/vanilla-overlay-v015.txt` — 本次运行的 Mixin 命中与字标绘制日志（SHA256 `27F57AADDCA9CB786EA1E457FCEC566187B2E5542C850A1F4AACC882B3459A0F`）。
+
+---
+
 ## v0.1.4 — Forge 风格早期加载页（2026-12-05）
 
 这一版在 `premain` 阶段拉起一个独立的 Swing `JWindow`，在 Minecraft 主窗口出现之前显示 ModWeft 品牌、启动阶段、百分比进度、模组数量、堆内存和最近加载日志。标题界面（`TitleScreen.init`）构造完成后自动退场；直接 quick-play 进世界时轮询 `Minecraft.level != null` 退场。

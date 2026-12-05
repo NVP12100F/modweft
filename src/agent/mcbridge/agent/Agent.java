@@ -121,6 +121,7 @@ public final class Agent {
         // 配置要等 ModLoader.scan() 读取 mods 后才注册，Mixin 在第一次
         // transform 时再 selectConfigs，所以这里先创建 transformer 不会漏配置。
         MixinBridge.prepare();
+        MixinBridge.addConfiguration("modweft_agent.mixins.json");
         LoadingScreen.update(26, "Mixin ready", MixinBridge.status());
         inst.addTransformer(new MixinBridge.Transformer(), false);
         // 转换器必须先装好，再扫模组。
@@ -175,21 +176,36 @@ public final class Agent {
             if (className.startsWith("mcbridge/")) {
                 return null;
             }
-            // 加载页要等真正的标题界面构造完再收；直接用 TitleScreen.init 作为
-            // “主菜单已就绪”的信号，不依赖 Minecraft 内部私有字段。
+            // 原版加载画面由 LoadingOverlayMixin 在 TAIL 补字标；这里不再手改
+            // LoadingOverlay 的字节码，避免 StackMapTable 被破坏导致整块黑屏。
+            // 加载页要等真正的标题界面构造完、并且画出第一帧再收；直接用
+            // TitleScreen.init / extractRenderState 作为信号，不依赖私有字段。
             if ("net/minecraft/client/gui/screens/TitleScreen".equals(className)) {
                 try {
-                    byte[] out = ClassFile.parse(bytes).injectTail(
+                    byte[] cur = bytes;
+                    byte[] init = ClassFile.parse(cur).injectTail(
                             "init", "()V",
                             "agent:title-init",
                             "mcbridge/agent/Hook", "record", "(Ljava/lang/String;)V");
-                    if (out != null) {
+                    if (init != null) {
                         System.out.println("[agent] injected TitleScreen.init TAIL  "
-                                + bytes.length + " -> " + out.length);
-                        return out;
+                                + cur.length + " -> " + init.length);
+                        cur = init;
+                    }
+                    byte[] frame = ClassFile.parse(cur).injectHead(
+                            "extractRenderState", "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+                            "agent:title-frame",
+                            "mcbridge/agent/Hook", "record", "(Ljava/lang/String;)V");
+                    if (frame != null) {
+                        System.out.println("[agent] injected TitleScreen.extractRenderState HEAD  "
+                                + cur.length + " -> " + frame.length);
+                        cur = frame;
+                    }
+                    if (cur != bytes) {
+                        return cur;
                     }
                 } catch (Throwable t) {
-                    System.out.println("[agent] TitleScreen.init splash hook failed: " + t);
+                    System.out.println("[agent] TitleScreen splash hooks failed: " + t);
                 }
             }
             if ("net/fabricmc/fabric/impl/object/builder/FabricEntityDataRegistryImpl"

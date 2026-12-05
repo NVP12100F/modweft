@@ -5,6 +5,7 @@ import javax.swing.JWindow;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -40,6 +41,8 @@ public final class LoadingScreen {
     private static volatile boolean finishing;
     private static volatile boolean watcherStarted;
     private static volatile boolean titleReady;
+    private static volatile boolean titleFrameReady;
+    private static volatile long titleReadyAt;
 
     private final JWindow window;
     private final Panel panel;
@@ -58,9 +61,13 @@ public final class LoadingScreen {
         window.setContentPane(panel);
         window.setSize(760, 460);
         center(window);
+        boolean fade = setOpacity(window, 0f);
         window.setVisible(true);
         window.toFront();
-        System.out.println("[splash] shown 760x460");
+        if (fade) {
+            fadeTo(window, 0f, 1f, 240);
+        }
+        System.out.println("[splash] shown 760x460" + (fade ? " (fade-in)" : ""));
 
         timer = new Timer(60, e -> panel.repaint());
         timer.setCoalesce(true);
@@ -73,7 +80,7 @@ public final class LoadingScreen {
         if (instance != null || finishing) {
             return;
         }
-        if (!Boolean.parseBoolean(System.getProperty("mcbridge.splash", "true"))) {
+        if (!Boolean.parseBoolean(System.getProperty("mcbridge.splash", "false"))) {
             return;
         }
         if (GraphicsEnvironment.isHeadless()) {
@@ -91,6 +98,18 @@ public final class LoadingScreen {
         } catch (Throwable t) {
             System.out.println("[splash] unavailable: " + t);
         }
+    }
+
+    public static int progress() {
+        return progress;
+    }
+
+    public static String status() {
+        return status;
+    }
+
+    public static String detail() {
+        return detail;
     }
 
     public static void update(int percent, String newStatus, String newDetail) {
@@ -126,18 +145,20 @@ public final class LoadingScreen {
             return;
         }
         watcherStarted = true;
-        int hold = Integer.getInteger("mcbridge.splash.hold", 1200);
+        int hold = Integer.getInteger("mcbridge.splash.hold", 450);
         Thread t = new Thread(() -> {
             long deadline = System.currentTimeMillis() + 90_000L;
             while (System.currentTimeMillis() < deadline) {
                 if (gameReady()) {
                     break;
                 }
-                if (!titleReady) {
+                if (titleReady && !titleFrameReady) {
+                    update(100, "Starting Minecraft", "waiting for first frame");
+                } else if (!titleReady) {
                     update(100, "Waiting for Minecraft", "game window / title screen");
                 }
                 try {
-                    Thread.sleep(250L);
+                    Thread.sleep(120L);
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
                     break;
@@ -148,21 +169,35 @@ public final class LoadingScreen {
             } catch (InterruptedException ignored) {
                 Thread.currentThread().interrupt();
             }
-            local.dispose();
+            fadeOutAndDispose(local);
         }, "ModWeft-Splash-Close");
         t.setDaemon(true);
         t.start();
     }
 
-    /** TitleScreen.init 的钩子：标题界面已经构造完成，可以收掉加载页了。 */
+    /** TitleScreen.init 的钩子：标题界面已经构造完成。 */
     public static void titleReady() {
         titleReady = true;
+        titleReadyAt = System.currentTimeMillis();
         System.out.println("[splash] title screen ready");
         finishAndClose("Ready");
     }
 
+    /** TitleScreen.extractRenderState 的钩子：标题界面已经画出第一帧。 */
+    public static void titleFrameReady() {
+        if (!titleFrameReady) {
+            titleFrameReady = true;
+            update(100, "Minecraft ready", "title screen is live — fading into the game");
+            System.out.println("[splash] title screen first frame");
+        }
+    }
+
     private static boolean gameReady() {
-        if (titleReady) {
+        if (titleFrameReady) {
+            return true;
+        }
+        // 第一帧钩子没装上时，标题 init 后给 4 秒渲染窗口；不能让加载页无限等。
+        if (titleReady && System.currentTimeMillis() - titleReadyAt > 4000L) {
             return true;
         }
         try {
@@ -191,6 +226,41 @@ public final class LoadingScreen {
         if (local != null) {
             local.dispose();
         }
+    }
+
+    private static boolean setOpacity(java.awt.Window window, float opacity) {
+        try {
+            window.setOpacity(Math.max(0f, Math.min(1f, opacity)));
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** 20ms 一步的原生窗口透明度动画；不支持 PERPIXEL/TRANSLUCENT 时直接跳过。 */
+    private static void fadeTo(java.awt.Window window, float from, float to, int millis) {
+        int steps = Math.max(1, millis / 20);
+        for (int i = 1; i <= steps; i++) {
+            float value = from + (to - from) * i / steps;
+            if (!setOpacity(window, value)) {
+                return;
+            }
+            try {
+                Thread.sleep(20L);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+
+    private static void fadeOutAndDispose(LoadingScreen local) {
+        if (!local.disposed) {
+            System.out.println("[splash] fade-out");
+            int fade = Integer.getInteger("mcbridge.splash.fade", 420);
+            fadeTo(local.window, 1f, 0f, Math.max(0, fade));
+        }
+        local.dispose();
     }
 
     private static void repaintLater() {
@@ -261,10 +331,11 @@ public final class LoadingScreen {
                 g.setPaint(new GradientPaint(0, 0, BG_TOP, 0, h, BG_BOTTOM));
                 g.fillRect(0, 0, w, h);
 
-                // 斜向网格，让背景不像一块纯色
+                // 斜向网格，让背景不像一块纯色；缓慢移动制造“加载中”的生命感
                 g.setComposite(AlphaComposite.SrcOver.derive(0.06f));
                 g.setColor(new Color(0x9FC8FF));
-                for (int x = -h; x < w; x += 34) {
+                int shift = (int) ((System.currentTimeMillis() / 80L) % 34L);
+                for (int x = -h - shift; x < w + 34; x += 34) {
                     g.drawLine(x, 0, x + h, h);
                 }
                 g.setComposite(AlphaComposite.SrcOver);
@@ -289,6 +360,18 @@ public final class LoadingScreen {
             g.setColor(new Color(0x0E1420));
             g.setFont(new Font("Segoe UI", Font.BOLD, 25));
             drawCentered(g, "MW", x, y, size, size);
+
+            // 绕着 Logo 转的三段弧；不抢文字，只让静止页面持续有运动
+            long tick = System.currentTimeMillis();
+            g.setStroke(new BasicStroke(2f));
+            g.setComposite(AlphaComposite.SrcOver.derive(0.55f));
+            int ring = size + 14;
+            for (int i = 0; i < 3; i++) {
+                g.setColor(i == 0 ? ACCENT : ACCENT_2);
+                int angle = (int) ((tick / 5L + i * 120L) % 360L);
+                g.drawArc(x - 7, y - 7, ring, ring, angle, 62);
+            }
+            g.setComposite(AlphaComposite.SrcOver);
 
             g.setColor(TEXT);
             g.setFont(new Font("Segoe UI", Font.BOLD, 30));

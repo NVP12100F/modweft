@@ -82,6 +82,12 @@ def main() -> int:
                 seen.add(rel)
                 z.write(p, rel)
                 count += 1
+        # Agent 自己也有 Mixin 配置：原版 LoadingOverlay 的 TAIL 字标注入。
+        # 这份配置只对 agent 生效，不占模组的 META-INF 命名空间。
+        agent_cfg = root / "src" / "agent" / "res" / "modweft_agent.mixins.json"
+        if agent_cfg.is_file():
+            z.writestr("modweft_agent.mixins.json", agent_cfg.read_bytes())
+            seen.add("modweft_agent.mixins.json")
         # 真实 SpongePowered Mixin / ASM / MixinExtras。它们必须在 system loader，
         # 模组的 URLClassLoader 以 system 为 parent，才能看见 Mixin 注解和 transformer。
         for dep in deps:
