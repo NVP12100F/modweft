@@ -45,6 +45,19 @@
 - 退场后标题界面：`docs/evidence/splash-title-v014-final.png`
 - 退场后真实世界：`docs/evidence/splash-world-v014-final.png`（`Minecraft 26.3 - 单人游戏`，Sodium 世界，HUD 与快捷栏）
 
+### Release 资产复测
+
+从 `v0.1.4` Release 匿名下载两个资产，SHA256 与本地构建逐位一致；再用下载到临时目录的 `mcbridge-agent.jar`（旁边放同目录的 `mcbridge-stubs.jar`）直接启动 `bridge-sodium-world`：
+
+```text
+[agent] loaded, args=E:\Minecraft\.minecraft\mods-modweft-test
+[splash] shown 760x460
+[21:36:40] [ModWeft-Splash-Close/INFO]: [STDOUT]: [splash] closed
+进程主窗口标题：Minecraft 26.3 - 单人游戏
+```
+
+截图：`docs/evidence/release-v014-world.png`；完整 stdout：`docs/evidence/release-v014-stdout.txt`（339,406 B），stderr 为空：`docs/evidence/release-v014-stderr.txt`。
+
 ### 行为与开关
 
 - `-Dmcbridge.splash=0`：完全关闭加载页。
