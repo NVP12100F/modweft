@@ -42,6 +42,12 @@
 - `MixinBridge` 不再跳过 `*Accessor` / `*Invoker` 处理类，交给 Mixin 的 `MixinCoprocessorAccessor` 改写接口桩；`DebugScreenEntriesAccessor` 现在真正 apply 到 `DebugScreenEntries`。
 - `MixinBridge` 跳过 `java/`、`javax/`、`jdk/`、`sun/`、`com/sun/`、`org/apache/logging/`、`org/slf4j/`，避免 Java 25 的 `Common-Cleaner` 在 `ZipFile` 清理时进入 Mixin 配置加载并与主线程互锁。
 
+### Release 与资产核对
+
+- Release：`https://github.com/NVP12100F/modweft/releases/tag/v0.1.8`，release id `471022475`，prerelease
+- 资产 id：`ModWeftInstaller.exe` `840131839`；`mcbridge-agent.jar` `840132206`；`mcbridge-stubs.jar` `840132439`
+- 已用匿名 `releases/download/v0.1.8/...` 下载三件产物并复核：大小、SHA256 与本页表格一致，状态 `uploaded`
+
 ## v0.1.7 — 安装器直接修改原版 26.3（2026-12-06）
 
 这一版按“只改原版 26.3，不新增版本”重做安装器：安装时直接把 `-Dmcbridge.gameDir` 与 `-javaagent` 写进 `versions\26.3\26.3.json`，不创建 `<版本>-modweft` 配置，也不复制 `26.3.jar`；首次安装前自动备份原 JSON，卸载可移除安装项。
