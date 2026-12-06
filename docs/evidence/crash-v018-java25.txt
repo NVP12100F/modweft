@@ -1,0 +1,82 @@
+ModWeft v0.1.8 crash regression evidence
+========================================
+
+原始崩溃包
+----------
+C:\Users\朱洪毅\Desktop\错误报告-2026-12-6_15.47.51.zip
+解压副本：modweft\crash-repro
+崩溃时间：2026-12-06 15:47:45
+PCL 实际 Java：25.0.1 (Microsoft)
+原版版本：26.3
+
+原始启动命令中的两条 -javaagent
+--------------------------------
+-javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+-javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods
+-Dmcbridge.gameDir=E:\Minecraft\.minecraft
+-Dmcbridge.diagnose=1
+
+原始 latest.log 证据
+--------------------
+[mixin] apply 总数=36，唯一行=18（同一批 Sodium Mixin 被应用两遍）
+Caused by: org.spongepowered.asm.mixin.transformer.throwables.InvalidMixinException:
+  handler$zbc000$modweft$captureSeed(...) in sodium-common.mixins.json:core.world.biome.ClientLevelMixin
+  cannot overwrite method ... because @Overwrite is required by the parent configuration
+Caused by: java.lang.AssertionError
+  at net.caffeinemc.mods.sodium.mixin.features.gui.hooks.debug.DebugScreenEntriesAccessor.sodium$getEntries(...)
+
+原始崩溃报告
+------------
+java.lang.IllegalStateException: Config not yet available
+  at net.caffeinemc.mods.sodium.client.SodiumClientMod.options(SodiumClientMod.java:49)
+  at net.minecraft.client.Minecraft.handler$zzc000$modweft$setFullscreen(Minecraft.java:3237)
+  at net.minecraft.client.Minecraft.<init>(Minecraft.java:472)
+
+v0.1.8 修复内容
+----------------
+1. Agent 幂等：premain 读取系统属性 mcbridge.agent.active；第二次加载同一个
+   -javaagent 时只打印 duplicate javaagent ignored 并直接返回，不再安装第二套
+   transformer，也不再扫描第二套 mods。
+2. 静态 @Accessor / @Invoker 处理类放行：MixinBridge 不再跳过 *Accessor /
+   *Invoker 处理类，让 Mixin 的 MixinCoprocessorAccessor 改写接口桩方法。
+   DebugScreenEntriesAccessor 现在能真正应用到 DebugScreenEntries。
+3. Java 25 死锁规避：MixinBridge 跳过 java/、javax/、jdk/、sun/、com/sun/、
+   org/apache/logging/、org/slf4j/，避免 Common-Cleaner 在 ZipFile 清理时
+   进入 Mixin 配置加载并与主线程互锁。
+
+最终被测产物
+------------
+ModWeftInstaller.exe   2,944,512 B
+SHA256 8C8FD0DD738231B610EC70F96DA40D107052479BC443EE880426A7C8268ABCD6
+mcbridge-agent.jar     2,907,982 B
+SHA256 4762382A491F261CC2FE1E26F214A1B063DC978F67F5B62687FE9FBFF9CD902C
+mcbridge-stubs.jar     8,463 B
+SHA256 16D5E77F6090E4CD58A57F8C451713EC73806199F350613F60DCDAAC55DA7CED
+
+最终复测命令（故意保留 PCL 的第二条 -javaagent）
+------------------------------------------------
+python crossloader.py launch 26.3 ^
+  --game-dir E:\Minecraft\.minecraft ^
+  --username V018Final ^
+  --java C:\Users\朱洪毅\AppData\Roaming\.minecraft\runtime\java-runtime-epsilon\bin\java.exe ^
+  --jvm-arg=-javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods ^
+  --jvm-arg=-Dmcbridge.diagnose=1
+
+最终复测结果（2026-12-06 16:29）
+--------------------------------
+Java: 25.0.1 (Microsoft)
+窗口: Minecraft 26.3
+duplicate: [agent] duplicate javaagent ignored, first args=E:\Minecraft\.minecraft\versions\26.3\mods,
+           duplicate args=E:\Minecraft\.minecraft\mods
+mixin: total=74 unique=74
+accessor: [mixin] apply sodium-common.mixins.json:features.gui.hooks.debug.DebugScreenEntriesAccessor
+          from mod (unknown) from net.minecraft.client.gui.components.debug.DebugScreenEntries
+崩溃签名计数: 0
+  Config not yet available / sodium entrypoint threw / Minecraft Crash Report /
+  InvalidMixinException / MixinApplyError 均为 0
+标题界面日志: [splash] title screen first frame
+
+结论
+----
+PCL 追加的第二条 -javaagent 不再造成重复 Mixin；单 agent 下 Sodium 的静态
+DebugScreenEntriesAccessor 也能正确应用。原崩溃的两个根因均已被实测覆盖。

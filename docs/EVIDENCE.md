@@ -1,5 +1,47 @@
 # 发布证据
 
+## v0.1.8 — 修复双 javaagent 与静态 Accessor 崩溃（2026-12-06）
+
+这一版处理用户 15:47 提交的 `Initializing game` 崩溃。根因有两层：PCL 启动脚本在版本 JSON 的 `-javaagent` 之外又追加了一条同 jar 的 `-javaagent`，同一个 agent 把 Sodium 的 Mixin 应用了两遍；同时单 agent 下 `DebugScreenEntriesAccessor` 这类静态访问器没有被 Mixin 改写。修复后，在 **Java 25.0.1（PCL 实际使用的版本）** 上故意保留第二条 agent 启动，能到标题界面且没有原崩溃签名。
+
+### 被测产物
+
+| 附件 | 大小 | SHA256 |
+|---|---:|---|
+| `ModWeftInstaller.exe` | 2,944,512 B | `8C8FD0DD738231B610EC70F96DA40D107052479BC443EE880426A7C8268ABCD6` |
+| `mcbridge-agent.jar` | 2,907,982 B | `4762382A491F261CC2FE1E26F214A1B063DC978F67F5B62687FE9FBFF9CD902C` |
+| `mcbridge-stubs.jar` | 8,463 B | `16D5E77F6090E4CD58A57F8C451713EC73806199F350613F60DCDAAC55DA7CED` |
+
+- 环境：Windows 11，Java 25.0.1 (Microsoft)，Minecraft 26.3
+- 安装目标：`E:\Minecraft\.minecraft`
+- 最终命令故意保留两条 `-javaagent`，第一条指向 `versions\26.3\mods`，第二条指向全局 `mods`：
+
+```text
+-javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+-javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods
+```
+
+### 复测结果
+
+完整日志摘录见 `docs/evidence/crash-v018-java25.txt`，关键行：
+
+```text
+[agent] duplicate javaagent ignored, first args=E:\Minecraft\.minecraft\versions\26.3\mods, duplicate args=E:\Minecraft\.minecraft\mods
+[mixin] apply sodium-common.mixins.json:features.gui.hooks.debug.DebugScreenEntriesAccessor from mod (unknown) from net.minecraft.client.gui.components.debug.DebugScreenEntries
+[splash] title screen first frame
+```
+
+- `mixin apply`：74 条，去重后仍为 74 条（修复前是 36 条、去重 18 条）
+- `Config not yet available`、`sodium entrypoint threw`、`Minecraft Crash Report`、`InvalidMixinException`、`MixinApplyError`：0 条
+- 窗口标题：`Minecraft 26.3`
+- 诊断报告：`java : 25.0.1 (Microsoft)`，0 crash
+
+### 修复点
+
+- `Agent.premain` 用 `mcbridge.agent.active` 做幂等保护：第二个同 jar 的 `-javaagent` 只打印提示并返回，不安装 transformer、不扫描第二套 mods。
+- `MixinBridge` 不再跳过 `*Accessor` / `*Invoker` 处理类，交给 Mixin 的 `MixinCoprocessorAccessor` 改写接口桩；`DebugScreenEntriesAccessor` 现在真正 apply 到 `DebugScreenEntries`。
+- `MixinBridge` 跳过 `java/`、`javax/`、`jdk/`、`sun/`、`com/sun/`、`org/apache/logging/`、`org/slf4j/`，避免 Java 25 的 `Common-Cleaner` 在 `ZipFile` 清理时进入 Mixin 配置加载并与主线程互锁。
+
 ## v0.1.7 — 安装器直接修改原版 26.3（2026-12-06）
 
 这一版按“只改原版 26.3，不新增版本”重做安装器：安装时直接把 `-Dmcbridge.gameDir` 与 `-javaagent` 写进 `versions\26.3\26.3.json`，不创建 `<版本>-modweft` 配置，也不复制 `26.3.jar`；首次安装前自动备份原 JSON，卸载可移除安装项。

@@ -177,11 +177,18 @@ public final class MixinBridge {
                 || internalName.startsWith("mcbridge/")
                 || internalName.startsWith("org/spongepowered/")
                 || internalName.startsWith("com/llamalad7/")
-                || internalName.startsWith("org/objectweb/asm/")) {
+                || internalName.startsWith("org/objectweb/asm/")
+                || internalName.startsWith("java/")
+                || internalName.startsWith("javax/")
+                || internalName.startsWith("jdk/")
+                || internalName.startsWith("sun/")
+                || internalName.startsWith("com/sun/")
+                || internalName.startsWith("org/apache/logging/")
+                || internalName.startsWith("org/slf4j/")) {
             return bytes;
         }
         String dotted = internalName.replace('/', '.');
-        if (ModLoader.isMixinClass(dotted)) {
+        if (ModLoader.isMixinClass(dotted) && !ModLoader.isAccessorMixin(dotted)) {
             return bytes;
         }
         try {

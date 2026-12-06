@@ -69,6 +69,17 @@ public final class Agent {
     private Agent() {}
 
     public static void premain(String args, Instrumentation inst) {
+        // PCL 等启动器可能在版本 JSON 之外再追加同一条 -javaagent。
+        // 同一个 agent 加载两次会把 Mixin 应用两遍，第二个 agent 会把第一个
+        // 生成的 handler$... 当成普通方法并要求 @Overwrite。这里让第一个
+        // agent 独占，后续重复加载直接退出，避免整局游戏被重复变换毁掉。
+        String active = System.getProperty("mcbridge.agent.active");
+        if (active != null) {
+            System.out.println("[agent] duplicate javaagent ignored, first args=" + active
+                    + ", duplicate args=" + args);
+            return;
+        }
+        System.setProperty("mcbridge.agent.active", args == null ? "" : args);
         instrumentation = inst;
         System.out.println("[agent] loaded, args=" + args);
         // Forge 风格早期加载页：Minecraft 窗口出现前也能看到进度。

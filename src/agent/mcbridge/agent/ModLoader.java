@@ -195,6 +195,20 @@ public final class ModLoader {
         return MIXIN_CLASS_LOADERS.containsKey(dottedName);
     }
 
+    /**
+     * 静态 @Accessor/@Invoker 的处理类必须允许 Mixin 自己改写接口方法体。
+     * Mixin 0.8.7 的 MixinCoprocessorAccessor 会在访问器接口被加载时，把
+     * 抛 AssertionError 的桩方法替换成读取目标字段/调用目标方法的代理。
+     * 如果这里像普通 @Mixin 处理类一样跳过，访问器接口会保持桩实现。
+     */
+    public static boolean isAccessorMixin(String dottedName) {
+        if (dottedName == null) {
+            return false;
+        }
+        String simple = dottedName.substring(dottedName.lastIndexOf('.') + 1);
+        return simple.endsWith("Accessor") || simple.endsWith("Invoker");
+    }
+
     /** 读某个 mixin 处理类的原始字节，供 MixinService 的 IClassBytecodeProvider 使用。 */
     public static byte[] mixinClassBytes(String dottedName) {
         String path = dottedName.replace('.', '/') + ".class";
