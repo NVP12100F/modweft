@@ -90,6 +90,12 @@ python crossloader.py launch 26.3-modweft-installer --game-dir E:\Minecraft\.min
 - `docs/evidence/installer-cli-v016.txt` SHA256 `164A93243D37ACAF27320DC123E314AE89BEDFC4A2DE42B177DCF8C163614EE8`
 - `docs/evidence/installer-launch-v016.txt` SHA256 `DB7976CAECB4A8446B9D7FDEF43D8A2913D30408C7A0BB5B1CA0F6CEC0E94BA8`
 
+### 发布
+
+- Release：`https://github.com/NVP12100F/modweft/releases/tag/v0.1.6`，release id `470863374`，prerelease
+- 资产：`ModWeftInstaller.exe` 2,944,000 B / asset id `839298651`；`mcbridge-agent.jar` 2,907,588 B / asset id `839298868`；`mcbridge-stubs.jar` 8,463 B / asset id `839299091`
+- 匿名下载核对：三个资产的 API asset 端点下载大小与 SHA256 均与本地逐位一致
+
 ---
 
 ## v0.1.5 — 原版加载画面内嵌 ModWeft 字标（2026-12-05）
