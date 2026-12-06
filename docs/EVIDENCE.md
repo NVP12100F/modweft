@@ -1,5 +1,97 @@
 # 发布证据
 
+## v0.1.6 — Windows 单文件安装器（2026-12-06）
+
+这一版交付 `ModWeftInstaller.exe`：WinForms GUI + `--cli`，agent/stubs 作为嵌入资源打进 exe；安装时只新建 `<版本>-modweft` 配置，不改原版配置。
+
+### 被测产物
+
+| 附件 | 大小 | SHA256 |
+|---|---:|---|
+| `ModWeftInstaller.exe` | 2,944,000 B | `CC115F5DF535BC3099D93ED5E32571EAFA41462794AAEB50F9C1A40A2D8329E9` |
+| `mcbridge-agent.jar`（嵌入 exe） | 2,907,588 B | `153D10475D9FFEE863902A56EDFD1596B121EA1B67DE25583C11353EE483649F` |
+| `mcbridge-stubs.jar`（嵌入 exe） | 8,463 B | `EF1B4B757989A3D281D162F9565FCA3A72FCA9EDB885A997866F3D95DAF9D66A` |
+
+- 构建：`pwsh -NoProfile -File .\installer\build.ps1 -SkipAgentBuild`（.NET Framework 4.x `csc.exe`，不需要 `dotnet`）
+- 对应标签：`v0.1.6`
+- 环境：Windows 11 10.0 amd64，JDK 26.0.2.1，Minecraft 26.3
+- 安装目标：`E:\Minecraft\.minecraft`
+- 基础版本：`26.3`；新配置：`26.3-modweft-installer`；模组目录：`E:\Minecraft\.minecraft\mods-modweft-test`
+
+### 安装结果
+
+- 配置 JSON：`versions\26.3-modweft-installer\26.3-modweft-installer.json`，43,737 B，SHA256 `2AB941E1CB1AF426DA5E5CA68F6E17918FE53749C4348AAD440AE459435CBC11`
+- 配置 jar：`versions\26.3-modweft-installer\26.3-modweft-installer.jar`，41,483,720 B（从 `26.3\26.3.jar` 复制）
+- `arguments.jvm` 19 项，最后一项为：
+  `-javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods-modweft-test`
+- `mcbridge\install.json` 记录 `profileId`、`sourceVersion`、`gameDir`、`modsDir`、agent/stubs 路径和安装时间
+- 原版 `versions\26.3\26.3.json` 的 mtime 仍为 `2026-12-03 22:23:20`，本次安装没有写入它；安装器只读取它作为模板
+
+### 安装 / 检查 / 卸载
+
+`docs/evidence/installer-cli-v016.txt` 保存了完整控制台记录，关键结果：
+
+```text
+== install ==
+exit=0
+安装完成。
+  配置名  : 26.3-modweft-installer
+  基础版本: 26.3
+  游戏目录: E:\Minecraft\.minecraft
+  模组目录: E:\Minecraft\.minecraft\mods-modweft-test
+
+== verify ==
+exit=0
+检查配置: 26.3-modweft-installer
+  [OK]   配置 JSON  43737 B
+  [OK]   agent jar  2907588 B
+  [OK]   stubs jar  8463 B
+  [OK]   -javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods-modweft-test
+检查通过。
+
+== uninstall ==
+exit=0
+已从配置 26.3-modweft-installer 移除 -javaagent。
+已删除 ...\mcbridge\mcbridge-agent.jar
+已删除 ...\mcbridge\mcbridge-stubs.jar
+已删除 ...\mcbridge\install.json
+after.uninstall: jvmCount=18 agentEntries=0 agentFile=False
+
+== reinstall (leave installed) ==
+exit=0
+```
+
+### 启动验证
+
+用安装器创建的配置启动，没有额外传 `-javaagent`：
+
+```powershell
+python crossloader.py launch 26.3-modweft-installer --game-dir E:\Minecraft\.minecraft --username Installed --java E:\java26\bin\java.exe
+```
+
+日志：
+
+```text
+[agent] loaded, args=E:\Minecraft\.minecraft\mods-modweft-test
+[11:16:34] [Render thread/INFO]: [STDOUT]: [splash] drawing ModWeft wordmark in vanilla loading overlay 427x240
+[11:16:36] [Render thread/INFO]: [STDOUT]: [splash] title screen ready
+[11:16:37] [Render thread/INFO]: [STDOUT]: [splash] title screen first frame
+```
+
+截图 `docs/evidence/installer-launch-wordmark.png`：854×480，23,828 B，SHA256 `AE813877C662E0053DF6BACDA1D0171D958768F57FA7449F580BFFAEEEEF2057`；红色 Mojang 加载页中央显示白色 `ModWeft`。
+
+### 安装器界面
+
+`docs/evidence/installer-ui.png`：760×650，31,328 B，SHA256 `90A049D717A9A862C89739CCE7E875A19279F6B33D56CEBBB502B4AC52324DAF`。截图里的“检查安装”已经通过 GUI 实际点击，日志框显示 `[OK]`。
+
+- GUI 字段：游戏目录、版本、模组目录、新配置名
+- 按钮：安装、检查安装、卸载、打开版本目录
+- 默认游戏目录会读 `MCBRIDGE_MC_DIR`，否则探测 `%APPDATA%\.minecraft` / `E:\Minecraft\.minecraft` 等常见路径
+- `docs/evidence/installer-cli-v016.txt` SHA256 `164A93243D37ACAF27320DC123E314AE89BEDFC4A2DE42B177DCF8C163614EE8`
+- `docs/evidence/installer-launch-v016.txt` SHA256 `DB7976CAECB4A8446B9D7FDEF43D8A2913D30408C7A0BB5B1CA0F6CEC0E94BA8`
+
+---
+
 ## v0.1.5 — 原版加载画面内嵌 ModWeft 字标（2026-12-05）
 
 这一版不再另开 Swing 窗口，而是在 Minecraft 自己的 `LoadingOverlay` 上用 Mixin 叠加 `ModWeft` 字标。字模直接取自原版 `assets/minecraft/textures/font/ascii.png`，所以字形与游戏内字体一致；白字、居中、无边框，跟随原版加载页一起淡出。

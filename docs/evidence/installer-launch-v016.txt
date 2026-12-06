@@ -1,0 +1,15 @@
+== command ==
+python crossloader.py launch 26.3-modweft-installer --game-dir E:\Minecraft\.minecraft --username Installed --java E:\java26\bin\java.exe
+
+== agent / splash ==
+[agent] loaded, args=E:\Minecraft\.minecraft\mods-modweft-test
+[11:16:34] [Render thread/INFO]: [STDOUT]: [splash] drawing ModWeft wordmark in vanilla loading overlay 427x240
+[11:16:36] [Render thread/INFO]: [STDOUT]: [splash] title screen ready
+[11:16:36] [Render thread/INFO]: [STDOUT]: [splash] title screen ready
+[11:16:37] [Render thread/INFO]: [STDOUT]: [splash] title screen first frame
+
+== screenshot ==
+2026-12-06_11.16.36.png
+854x480
+23,828 B
+SHA256 AE813877C662E0053DF6BACDA1D0171D958768F57FA7449F580BFFAEEEEF2057

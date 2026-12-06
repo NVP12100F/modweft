@@ -1,0 +1,36 @@
+== install ==
+exit=0
+安装完成。
+  配置名  : 26.3-modweft-installer
+  基础版本: 26.3
+  游戏目录: E:\Minecraft\.minecraft
+  模组目录: E:\Minecraft\.minecraft\mods-modweft-test
+  配置 JSON: E:\Minecraft\.minecraft\versions\26.3-modweft-installer\26.3-modweft-installer.json
+  agent   : E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar
+  启动器里选择 “26.3-modweft-installer” 即可。原版 26.3 不会被改动。
+== verify ==
+exit=0
+检查配置: 26.3-modweft-installer
+  [OK]   配置 JSON  43737 B
+  [OK]   agent jar  2907588 B
+  [OK]   stubs jar  8463 B
+  [OK]   -javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods-modweft-test
+检查通过。
+== uninstall ==
+exit=0
+已从配置 26.3-modweft-installer 移除 -javaagent。
+已删除 E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar
+已删除 E:\Minecraft\.minecraft\mcbridge\mcbridge-stubs.jar
+已删除 E:\Minecraft\.minecraft\mcbridge\install.json
+已卸载 ModWeft。版本配置和模组目录保留。
+after.uninstall: jvmCount=18 agentEntries=0 agentFile=False
+== reinstall (leave installed) ==
+exit=0
+安装完成。
+  配置名  : 26.3-modweft-installer
+  基础版本: 26.3
+  游戏目录: E:\Minecraft\.minecraft
+  模组目录: E:\Minecraft\.minecraft\mods-modweft-test
+  配置 JSON: E:\Minecraft\.minecraft\versions\26.3-modweft-installer\26.3-modweft-installer.json
+  agent   : E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar
+  启动器里选择 “26.3-modweft-installer” 即可。原版 26.3 不会被改动。

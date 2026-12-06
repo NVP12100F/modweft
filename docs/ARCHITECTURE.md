@@ -37,6 +37,22 @@ java -javaagent:mcbridge-agent.jar=<modsDir> ...
 
 顺序不是风格问题。先扫模组后装转换器会出事：扫模组要加载处理类，类校验会顺手把 `MinecraftServer` 之类的目标类提前载进来，那时钩子还没登记，注入直接落空，后面只能拿到缓存过的原始类。
 
+## 安装器
+
+`installer/Program.cs` 是独立的 C# WinForms 程序，用 .NET Framework 4.x 的 `csc.exe` 编译成单个 `ModWeftInstaller.exe`。它不依赖 JDK、Python 或 `dotnet`，agent 和 stubs 以嵌入资源放在 exe 里。
+
+安装流程：
+
+1. 从 `<gameDir>\versions\*\*.json` 读取版本，默认选 `release` 或 `26.3`
+2. 复制基础版本 JSON，把 `id` 改成新配置名（默认 `<版本>-modweft`），不修改基础版本的 JSON
+3. 把基础版本的 jar 复制为 `<新配置名>.jar`
+4. 遍历 `arguments.jvm`，移除已有的 `mcbridge-agent` javaagent 项，再追加 `-javaagent:<gameDir>\mcbridge\mcbridge-agent.jar=<modsDir>`
+5. 把内嵌的 agent/stubs 解压到 `<gameDir>\mcbridge\`，写 `install.json` 清单
+
+`arguments.jvm` 的元素既可能是字符串，也可能是带 `rules`/`value` 的对象；安装器用 `JavaScriptSerializer` 反序列化后按 `object[]` 重新写回。`JavaScriptSerializer` 得到的数组是定长的，卸载时不能直接 `RemoveAt`，需要重建列表再赋值。
+
+卸载只做三件事：从目标配置里移除 ModWeft 的 javaagent、删除 `<gameDir>\mcbridge\` 下的 agent/stubs/清单；版本配置、复制的 jar 和模组目录都保留，避免误删用户数据。
+
 ## 原版加载画面字标
 
 正常启动不再创建独立窗口。ModWeft 直接画在 Minecraft 自己的 `LoadingOverlay` 上：
