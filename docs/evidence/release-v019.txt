@@ -1,0 +1,17 @@
+# v0.1.9 Release 验证
+
+- Release: https://github.com/NVP12100F/modweft/releases/tag/v0.1.9
+- release id: 471101191
+- prerelease: true
+- commit: 6aed311 Fix ModMenu title screen and Fabric API nested modules
+- tag: v0.1.9
+
+| asset | id | bytes | SHA256 |
+|---|---:|---:|---|
+| ModWeftInstaller.exe | 840520208 | 2,956,288 | E9D3FD5B560C401BFE9EF633A73C5FDEC95815AC97FDF65CD3509BABC26D2241 |
+| mcbridge-agent.jar | 840520921 | 2,912,793 | 3642B5A4243B31D85441C8C228A316BB769A114756F4BC445C2ECEF547359368 |
+| mcbridge-stubs.jar | 840521545 | 15,328 | 2DAD84AC6A33A9FF402307D4FA661861CC6541BA0EBF1809E816BAF6A8CF04AE |
+
+匿名下载 HEAD 均返回 200，Content-Length 与上表一致；GitHub API 的 `digest` 与本地 SHA256 一致。
+
+实测证据：`v019-final-stdout.txt`、`v019-title-modmenu-final.png`、`v019-modsscreen-final.png`。
