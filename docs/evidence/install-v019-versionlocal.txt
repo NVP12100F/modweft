@@ -1,0 +1,43 @@
+ModWeft v0.1.9 安装证据（版本 26.3，version-local）
+记录时间：2026-12-06 22:15（UTC+8）
+
+目标
+- 游戏根：E:\Minecraft\.minecraft
+- 版本目录：E:\Minecraft\.minecraft\versions\26.3
+- 活动配置：E:\Minecraft\.minecraft\versions\26.3\26.3.json
+- 版本本地 manifest：E:\Minecraft\.minecraft\versions\26.3\mcbridge\install.json
+
+实际加载路径
+- 26.3.json 中仅一条 javaagent：
+  -javaagent:E:\Minecraft\.minecraft\versions\26.3\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+- 版本本地 agent：mcbridge-agent.jar，2,912,793 B
+  SHA256 3642B5A4243B31D85441C8C228A316BB769A114756F4BC445C2ECEF547359368
+- 版本本地 stubs：mcbridge-stubs.jar，15,328 B
+  SHA256 2DAD84AC6A33A9FF402307D4FA661861CC6541BA0EBF1809E816BAF6A8CF04AE
+- 以上 SHA256 与 v0.1.9 Release 资产一致。
+
+PCL 侧
+- 版本设置 PCL\Setup.ini 的 VersionAdvanceJvm 已去掉额外的 -javaagent，避免重复注入。
+- PCL LatestLaunch.bat（2026-12-06 22:12:00）中仅一条：
+  -javaagent:E:\Minecraft\.minecraft\versions\26.3\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+- 由 PCL 实际启动的 java PID 7756，命令行中 agent 与 mods 均为版本目录路径。
+
+实测日志
+- E:\Minecraft\.minecraft\versions\26.3\logs\latest.log
+  [22:12:33] [hook] ModMenu button added to title screen
+  [22:12:34] [splash] title screen first frame
+  [22:14:16] [hook] ModsScreen opened
+- 无新增 crash report，最新仍是 crash-2026-12-06_16.48.58-client.txt。
+
+官方安装器检查
+- ModWeftInstaller.exe --cli --verify --game-dir E:\Minecraft\.minecraft --version 26.3
+- 输出：
+  [OK] 配置 JSON 43726 B
+  [OK] agent jar 2912793 B
+  [OK] stubs jar 15328 B
+  [OK] -javaagent:E:\Minecraft\.minecraft\versions\26.3\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+  检查通过。
+
+截图
+- docs\evidence\install-v019-pcl-title.png（PCL 启动后的标题界面，左下 Mods 按钮）
+- docs\evidence\install-v019-pcl-modsscreen.png（Mods 界面，14 个模块）
