@@ -1,0 +1,21 @@
+ModWeftInstaller v0.1.7 direct-original launch evidence
+Date: 2026-12-06 12:27:50
+Command: python crossloader.py launch 26.3 --game-dir E:\Minecraft\.minecraft --username Direct26 --java E:\java26\bin\java.exe
+
+Key log lines:
+[12:26:59] [Render thread/INFO]: [STDOUT]: [agent] injected Minecraft.<init> @578 (before debugEntries)  152963 -> 152632
+[12:26:59] [Render thread/INFO]: [STDOUT]: [agent] injected Minecraft.<init> TAIL  152632 -> 152640 bytes (+8)
+[12:26:59] [Render thread/INFO]: [STDOUT]: [agent] injected TitleScreen.init TAIL  21986 -> 21962
+[12:26:59] [Render thread/INFO]: [STDOUT]: [agent] injected TitleScreen.extractRenderState HEAD  21962 -> 21993
+[12:27:08] [Render thread/INFO]: [STDOUT]: [splash] drawing ModWeft wordmark in vanilla loading overlay 427x240
+[12:27:11] [Render thread/INFO]: [STDOUT]: [splash] title screen ready
+[12:27:11] [Render thread/INFO]: [STDOUT]: [splash] title screen ready
+[12:27:12] [Render thread/INFO]: [STDOUT]: [splash] title screen first frame
+
+Installed JSON: E:\Minecraft\.minecraft\versions\26.3\26.3.json
+javaagent entries: 1; gameDir entries: 1; no new version profile
+
+Screenshot: docs/evidence/installer-direct-263.png
+Size: 23828 B
+Dimensions: 854x480
+SHA256: 65C0527A655556885D9282D05E100E6D69CC2F17051B33804CDA912153506736

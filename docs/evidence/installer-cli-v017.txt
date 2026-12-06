@@ -1,0 +1,69 @@
+ModWeftInstaller v0.1.7 CLI evidence
+Date: 2026-12-06 12:26:12
+Host: DESKTOP-JI11GPU
+Target: E:\Minecraft\.minecraft\versions\26.3\26.3.json
+
+
+== install ==
+exit=0
+安装完成（直接修改原版，没有新建版本）。
+  版本    : 26.3
+  游戏目录: E:\Minecraft\.minecraft
+  模组目录: E:\Minecraft\.minecraft\mods-modweft-test
+  配置 JSON: E:\Minecraft\.minecraft\versions\26.3\26.3.json
+  备份    : E:\Minecraft\.minecraft\versions\26.3\26.3.json.modweft.bak
+  agent   : E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar
+启动器里直接用 “26.3” 启动即可。
+after: id=26.3 jvmCount=19 agentEntries=1 gameDirEntries=1
+
+== verify ==
+exit=0
+检查版本: 26.3
+  [OK]   配置 JSON  43707 B
+  [OK]   agent jar  2907588 B
+  [OK]   stubs jar  8463 B
+  [OK]   -javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods-modweft-test
+检查通过。
+after: id=26.3 jvmCount=19 agentEntries=1 gameDirEntries=1
+
+== uninstall ==
+exit=0
+已从原版配置 26.3 移除 javaagent 与 -Dmcbridge.gameDir。
+已删除 E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar
+已删除 E:\Minecraft\.minecraft\mcbridge\mcbridge-stubs.jar
+已删除 E:\Minecraft\.minecraft\mcbridge\install.json
+已卸载 ModWeft。原版版本配置和模组目录保留。
+after: id=26.3 jvmCount=17 agentEntries=0 gameDirEntries=0
+
+== verify after uninstall (expected failure) ==
+exit=1
+检查失败: 没有安装记录，无法确定要检查哪个版本。
+after: id=26.3 jvmCount=17 agentEntries=0 gameDirEntries=0
+
+== reinstall (leave installed) ==
+exit=0
+安装完成（直接修改原版，没有新建版本）。
+  版本    : 26.3
+  游戏目录: E:\Minecraft\.minecraft
+  模组目录: E:\Minecraft\.minecraft\mods-modweft-test
+  配置 JSON: E:\Minecraft\.minecraft\versions\26.3\26.3.json
+  备份    : E:\Minecraft\.minecraft\versions\26.3\26.3.json.modweft.bak
+  agent   : E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar
+启动器里直接用 “26.3” 启动即可。
+after: id=26.3 jvmCount=19 agentEntries=1 gameDirEntries=1
+
+== final verify ==
+exit=0
+检查版本: 26.3
+  [OK]   配置 JSON  43707 B
+  [OK]   agent jar  2907588 B
+  [OK]   stubs jar  8463 B
+  [OK]   -javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods-modweft-test
+检查通过。
+after: id=26.3 jvmCount=19 agentEntries=1 gameDirEntries=1
+
+== filesystem ==
+versionsDirCount=14
+oldTestProfileExists=False
+backup=64833 B 7D7F5E742450993306F169F9EAEFFE60EEBBD8C366E6A6E85EA90F0A9AE6F8B8
+installedJson=43707 B 56F553EBDB2B3AE4DC7EC09BFE78590E2940CF4DD841F693E46FC40E6C8D14C2

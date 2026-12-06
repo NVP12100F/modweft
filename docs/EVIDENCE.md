@@ -1,5 +1,99 @@
 # 发布证据
 
+## v0.1.7 — 安装器直接修改原版 26.3（2026-12-06）
+
+这一版按“只改原版 26.3，不新增版本”重做安装器：安装时直接把 `-Dmcbridge.gameDir` 与 `-javaagent` 写进 `versions\26.3\26.3.json`，不创建 `<版本>-modweft` 配置，也不复制 `26.3.jar`；首次安装前自动备份原 JSON，卸载可移除安装项。
+
+### 被测产物
+
+| 附件 | 大小 | SHA256 |
+|---|---:|---|
+| `ModWeftInstaller.exe` | 2,944,000 B | `2D1E2932BC48CC4CD33B0701E14AD4D2C00787F1D920CCA5D0C344AFC8323C7C` |
+| `mcbridge-agent.jar`（嵌入 exe） | 2,907,588 B | `153D10475D9FFEE863902A56EDFD1596B121EA1B67DE25583C11353EE483649F` |
+| `mcbridge-stubs.jar`（嵌入 exe） | 8,463 B | `EF1B4B757989A3D281D162F9565FCA3A72FCA9EDB885A997866F3D95DAF9D66A` |
+
+- 构建：`pwsh -NoProfile -File .\installer\build.ps1 -SkipAgentBuild`（.NET Framework 4.x `csc.exe`，不需要 `dotnet`）
+- 环境：Windows 11 10.0 amd64，JDK 26.0.2.1，Minecraft 26.3
+- 安装目标：`E:\Minecraft\.minecraft`
+- 修改的原版：`versions\26.3\26.3.json`；模组目录：`E:\Minecraft\.minecraft\mods-modweft-test`
+
+### 安装结果
+
+- 原 JSON 备份：`versions\26.3\26.3.json.modweft.bak`，64,833 B，SHA256 `7D7F5E742450993306F169F9EAEFFE60EEBBD8C366E6A6E85EA90F0A9AE6F8B8`，mtime 保持 `2026-12-03 22:23:20`
+- 修改后的 JSON：43,707 B，SHA256 `56F553EBDB2B3AE4DC7EC09BFE78590E2940CF4DD841F693E46FC40E6C8D14C2`
+- `id` 仍为 `26.3`；`arguments.jvm` 19 项，包含且仅包含一条：
+  `-Dmcbridge.gameDir=E:\Minecraft\.minecraft`
+  和一条：
+  `-javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods-modweft-test`
+- 安装后 `versions\26.3-modweft-installer\` 不存在；安装器没有新建任何版本目录；清理旧测试配置后 `versions` 下为 14 个目录；原版 `26.3.jar` 未被复制或改写
+- 旧测试安装目录 `26.3-modweft-installer` 已在测试前清理
+
+### 安装 / 检查 / 卸载
+
+`docs/evidence/installer-cli-v017.txt` 保存完整循环，关键结果：
+
+```text
+== install ==
+exit=0
+安装完成（直接修改原版，没有新建版本）。
+  版本    : 26.3
+  配置 JSON: E:\Minecraft\.minecraft\versions\26.3\26.3.json
+  备份    : E:\Minecraft\.minecraft\versions\26.3\26.3.json.modweft.bak
+
+== verify ==
+exit=0
+检查版本: 26.3
+  [OK]   配置 JSON  43707 B
+  [OK]   agent jar  2907588 B
+  [OK]   stubs jar  8463 B
+  [OK]   -javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\mods-modweft-test
+检查通过。
+
+== uninstall ==
+exit=0
+已从原版配置 26.3 移除 javaagent 与 -Dmcbridge.gameDir。
+已删除 ...\mcbridge\mcbridge-agent.jar
+已删除 ...\mcbridge\mcbridge-stubs.jar
+已删除 ...\mcbridge\install.json
+after: jvmCount=17 agentEntries=0 gameDirEntries=0
+
+== verify after uninstall ==
+exit=1
+检查失败: 没有安装记录，无法确定要检查哪个版本。
+
+== reinstall (leave installed) ==
+exit=0
+```
+
+### 启动验证
+
+直接用修改后的原版 `26.3` 启动，没有额外传 `-javaagent`：
+
+```powershell
+python crossloader.py launch 26.3 --game-dir E:\Minecraft\.minecraft --username Direct26 --java E:\java26\bin\java.exe
+```
+
+日志（`docs/evidence/installer-launch-v017.txt`）：
+
+```text
+[agent] injected Minecraft.<init> @578 (before debugEntries)
+[agent] injected TitleScreen.init TAIL
+[splash] drawing ModWeft wordmark in vanilla loading overlay 427x240
+[splash] title screen ready
+[splash] title screen first frame
+```
+
+截图 `docs/evidence/installer-direct-263.png`：854×480，23,828 B，SHA256 `65C0527A655556885D9282D05E100E6D69CC2F17051B33804CDA912153506736`；红色 Mojang 加载页中央显示 `ModWeft` 字标（淡出中），证明 agent 已从原版配置加载。
+
+### 安装器界面
+
+- `docs/evidence/installer-ui-v017.png`：760×650，28,328 B，SHA256 `86500CC8072972644CFD0210B9692495814D4E31BA07D2A84FD9E3C1F812A808`
+- `docs/evidence/installer-ui-v017-verify.png`：760×650，32,369 B，SHA256 `4995AFBB61C2B0ED290AB3A59181D037E2A528E49D39BF308E4C9835379E177C`
+- GUI 已去掉“新配置名”，右侧写明“直接修改原版 / 安装前自动备份 JSON / 不新增版本配置”；“检查安装”通过 GUI 实际点击，日志显示 `[OK]`
+- 版本默认 `26.3`，安装后模组目录从 manifest 回填为 `mods-modweft-test`
+
+---
+
 ## v0.1.6 — Windows 单文件安装器（2026-12-06）
 
 这一版交付 `ModWeftInstaller.exe`：WinForms GUI + `--cli`，agent/stubs 作为嵌入资源打进 exe；安装时只新建 `<版本>-modweft` 配置，不改原版配置。

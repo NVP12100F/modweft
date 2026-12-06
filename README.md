@@ -38,22 +38,24 @@
 
 ## 快速开始
 
-不想自己构建的话，直接下 [Releases v0.1.6](https://github.com/NVP12100F/modweft/releases/tag/v0.1.6) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
+不想自己构建的话，直接下 [Releases v0.1.7](https://github.com/NVP12100F/modweft/releases/tag/v0.1.7) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
 
 ### 安装器（Windows）
 
 `ModWeftInstaller.exe` 是单文件 WinForms 安装器，agent 和 stubs 已经嵌在 exe 里：
 
 1. 选择 `.minecraft` 游戏目录
-2. 选择要安装的版本（例如 `26.3`）
+2. 选择要修改的原版版本（默认 `26.3`）
 3. 选择模组目录（默认 `<gameDir>\mods`）
 4. 点“安装 ModWeft”
-5. 在启动器里选择新配置 `<版本>-modweft` 启动
+5. 在启动器里直接选原版 `26.3` 启动
 
-安装器只创建新配置，不改原版 `26.3`；卸载只移除 `-javaagent` 和 `mcbridge` 文件，保留版本配置与模组。也支持 CLI：
+安装器直接修改原版 `26.3` 的版本 JSON，首次安装自动备份为 `26.3.json.modweft.bak`；不会新建 `<版本>-modweft` 配置，也不复制版本 jar。卸载会移除 ModWeft 的 `-javaagent`、`-Dmcbridge.gameDir` 和 `mcbridge` 下的 agent/stubs/清单，保留版本配置与模组。也支持 CLI：
 
 ```powershell
 .\ModWeftInstaller.exe --cli --install --game-dir "E:\Minecraft\.minecraft" --version "26.3" --mods-dir "E:\Minecraft\.minecraft\mods"
+.\ModWeftInstaller.exe --cli --verify --game-dir "E:\Minecraft\.minecraft" --version "26.3"
+.\ModWeftInstaller.exe --cli --uninstall --game-dir "E:\Minecraft\.minecraft"
 ```
 
 ### 前置

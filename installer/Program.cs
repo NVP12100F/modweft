@@ -12,9 +12,9 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("把 ModWeft 安装到 Minecraft 版本配置")]
 [assembly: AssemblyProduct("ModWeft")]
 [assembly: AssemblyCompany("ModWeft")]
-[assembly: AssemblyVersion("0.1.6.0")]
-[assembly: AssemblyFileVersion("0.1.6.0")]
-[assembly: AssemblyInformationalVersion("0.1.6")]
+[assembly: AssemblyVersion("0.1.7.0")]
+[assembly: AssemblyFileVersion("0.1.7.0")]
+[assembly: AssemblyInformationalVersion("0.1.7")]
 
 namespace ModWeftInstaller
 {
@@ -52,12 +52,12 @@ namespace ModWeftInstaller
 
     internal sealed class InstallerEngine
     {
-        public const string InstallerVersion = "0.1.6";
+        public const string InstallerVersion = "0.1.7";
         private const string AgentResource = "ModWeftInstaller.Payload.mcbridge-agent.jar";
         private const string StubsResource = "ModWeftInstaller.Payload.mcbridge-stubs.jar";
 
         public readonly string GameDir;
-        public string LastProfileId { get; private set; }
+        public string LastVersionId { get; private set; }
 
         public InstallerEngine(string gameDir)
         {
@@ -218,7 +218,7 @@ namespace ModWeftInstaller
             return versions[0];
         }
 
-        public bool Install(string versionId, string modsDir, string profileId, out string log)
+        public bool Install(string versionId, string modsDir, out string log)
         {
             StringBuilder sb = new StringBuilder();
             try
@@ -240,68 +240,43 @@ namespace ModWeftInstaller
                 modsDir = Path.GetFullPath(modsDir);
                 Directory.CreateDirectory(modsDir);
 
-                string wantedProfile = String.IsNullOrWhiteSpace(profileId)
-                    ? version.Id + "-modweft"
-                    : SanitizeProfileId(profileId);
-                if (String.Equals(wantedProfile, version.Id, StringComparison.OrdinalIgnoreCase))
+                string jsonPath = version.JsonPath;
+                string backup = jsonPath + ".modweft.bak";
+                if (File.Exists(jsonPath) && !File.Exists(backup))
                 {
-                    wantedProfile = version.Id + "-modweft";
+                    File.Copy(jsonPath, backup, true);
                 }
 
-                string profileDir = Path.Combine(VersionsDir, wantedProfile);
-                string profileJson = Path.Combine(profileDir, wantedProfile + ".json");
-                string sourceJar = Path.Combine(version.Directory, version.Id + ".jar");
-                string targetJar = Path.Combine(profileDir, wantedProfile + ".jar");
-                if (!File.Exists(sourceJar))
-                {
-                    throw new Exception("版本 jar 不存在: " + sourceJar +
-                                        "\n这个版本可能依赖 inheritsFrom，请先在启动器里补全版本文件。");
-                }
+                Dictionary<string, object> data = Json.ReadObject(File.ReadAllText(jsonPath));
+                AddJavaAgent(data, Path.Combine(McbridgeDir, "mcbridge-agent.jar"), modsDir, GameDir);
 
-                Directory.CreateDirectory(profileDir);
-                if (File.Exists(profileJson))
-                {
-                    string backup = profileJson + ".modweft.bak";
-                    if (!File.Exists(backup))
-                    {
-                        File.Copy(profileJson, backup, true);
-                    }
-                }
-
-                Dictionary<string, object> data = Json.ReadObject(File.ReadAllText(version.JsonPath));
-                data["id"] = wantedProfile;
-                AddJavaAgent(data, Path.Combine(McbridgeDir, "mcbridge-agent.jar"), modsDir);
-
-                // 先把内置 jar 落地，再写配置：任何一步失败都不会留下指向缺失 agent 的配置。
+                // 先把内置 jar 落地，再写 JSON：任何一步失败都不会留下指向缺失 agent 的配置。
                 Directory.CreateDirectory(McbridgeDir);
                 ExtractResource(AgentResource, Path.Combine(McbridgeDir, "mcbridge-agent.jar"));
                 ExtractResource(StubsResource, Path.Combine(McbridgeDir, "mcbridge-stubs.jar"));
-
-                // 先复制 jar，再写 JSON：中途失败不会留下“有 JSON 没 jar”的半成品。
-                CopyFile(sourceJar, targetJar);
-                File.WriteAllText(profileJson, Json.Write(data), new UTF8Encoding(false));
+                WriteTextAtomic(jsonPath, Json.Write(data));
 
                 Dictionary<string, object> manifest = new Dictionary<string, object>();
-                manifest["schema"] = 1;
+                manifest["schema"] = 2;
                 manifest["installerVersion"] = InstallerVersion;
                 manifest["gameDir"] = GameDir;
-                manifest["profileId"] = wantedProfile;
-                manifest["sourceVersion"] = version.Id;
+                manifest["versionId"] = version.Id;
+                manifest["jsonPath"] = version.JsonPath;
                 manifest["modsDir"] = modsDir;
                 manifest["agentJar"] = Path.Combine(McbridgeDir, "mcbridge-agent.jar");
                 manifest["stubsJar"] = Path.Combine(McbridgeDir, "mcbridge-stubs.jar");
                 manifest["installedAt"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
                 File.WriteAllText(ManifestPath, Json.Write(manifest), new UTF8Encoding(false));
-                LastProfileId = wantedProfile;
+                LastVersionId = version.Id;
 
-                sb.AppendLine("安装完成。");
-                sb.AppendLine("  配置名  : " + wantedProfile);
-                sb.AppendLine("  基础版本: " + version.Id);
+                sb.AppendLine("安装完成（直接修改原版，没有新建版本）。");
+                sb.AppendLine("  版本    : " + version.Id);
                 sb.AppendLine("  游戏目录: " + GameDir);
                 sb.AppendLine("  模组目录: " + modsDir);
-                sb.AppendLine("  配置 JSON: " + profileJson);
+                sb.AppendLine("  配置 JSON: " + jsonPath);
+                sb.AppendLine("  备份    : " + backup);
                 sb.AppendLine("  agent   : " + Path.Combine(McbridgeDir, "mcbridge-agent.jar"));
-                sb.AppendLine("  启动器里选择 “" + wantedProfile + "” 即可。原版 " + version.Id + " 不会被改动。");
+                sb.AppendLine("启动器里直接用 “" + version.Id + "” 启动即可。");
                 log = sb.ToString();
                 return true;
             }
@@ -313,33 +288,36 @@ namespace ModWeftInstaller
             }
         }
 
-        public bool Verify(string profileId, out string log)
+        public bool Verify(string versionId, out string log)
         {
             StringBuilder sb = new StringBuilder();
             try
             {
                 Dictionary<string, object> manifest = ReadManifest();
-                if (String.IsNullOrWhiteSpace(profileId))
+                if (String.IsNullOrWhiteSpace(versionId))
                 {
-                    profileId = manifest == null ? null : Json.Str(manifest, "profileId");
+                    versionId = ResolveManifestVersion(manifest);
                 }
-                if (String.IsNullOrWhiteSpace(profileId))
+                if (String.IsNullOrWhiteSpace(versionId))
                 {
-                    throw new Exception("没有安装记录，无法确定要检查哪个配置。");
+                    throw new Exception("没有安装记录，无法确定要检查哪个版本。");
                 }
 
-                string profileJson = Path.Combine(VersionsDir, profileId, profileId + ".json");
+                VersionItem version = FindVersion(versionId);
+                string jsonPath = version == null
+                    ? Path.Combine(VersionsDir, versionId, versionId + ".json")
+                    : version.JsonPath;
                 string agent = Path.Combine(McbridgeDir, "mcbridge-agent.jar");
                 string stubs = Path.Combine(McbridgeDir, "mcbridge-stubs.jar");
                 bool ok = true;
-                sb.AppendLine("检查配置: " + profileId);
-                ok &= CheckFile(profileJson, "配置 JSON", sb);
+                sb.AppendLine("检查版本: " + versionId);
+                ok &= CheckFile(jsonPath, "配置 JSON", sb);
                 ok &= CheckFile(agent, "agent jar", sb);
                 ok &= CheckFile(stubs, "stubs jar", sb);
 
-                if (File.Exists(profileJson))
+                if (File.Exists(jsonPath))
                 {
-                    Dictionary<string, object> data = Json.ReadObject(File.ReadAllText(profileJson));
+                    Dictionary<string, object> data = Json.ReadObject(File.ReadAllText(jsonPath));
                     string agentArg = FindJavaAgent(data);
                     if (agentArg == null)
                     {
@@ -364,44 +342,47 @@ namespace ModWeftInstaller
             }
         }
 
-        public bool Uninstall(string profileId, out string log)
+        public bool Uninstall(string versionId, out string log)
         {
             StringBuilder sb = new StringBuilder();
             try
             {
                 Dictionary<string, object> manifest = ReadManifest();
-                if (String.IsNullOrWhiteSpace(profileId) && manifest != null)
+                if (String.IsNullOrWhiteSpace(versionId))
                 {
-                    profileId = Json.Str(manifest, "profileId");
+                    versionId = ResolveManifestVersion(manifest);
                 }
-                if (String.IsNullOrWhiteSpace(profileId))
+                if (String.IsNullOrWhiteSpace(versionId))
                 {
-                    throw new Exception("没有安装记录，无法确定要卸载哪个配置。");
+                    throw new Exception("没有安装记录，无法确定要卸载哪个版本。");
                 }
 
-                string profileJson = Path.Combine(VersionsDir, profileId, profileId + ".json");
-                if (File.Exists(profileJson))
+                VersionItem version = FindVersion(versionId);
+                string jsonPath = version == null
+                    ? Path.Combine(VersionsDir, versionId, versionId + ".json")
+                    : version.JsonPath;
+                if (File.Exists(jsonPath))
                 {
-                    Dictionary<string, object> data = Json.ReadObject(File.ReadAllText(profileJson));
+                    Dictionary<string, object> data = Json.ReadObject(File.ReadAllText(jsonPath));
                     if (RemoveJavaAgent(data))
                     {
-                        File.WriteAllText(profileJson, Json.Write(data), new UTF8Encoding(false));
-                        sb.AppendLine("已从配置 " + profileId + " 移除 -javaagent。");
+                        WriteTextAtomic(jsonPath, Json.Write(data));
+                        sb.AppendLine("已从原版配置 " + versionId + " 移除 javaagent 与 -Dmcbridge.gameDir。");
                     }
                     else
                     {
-                        sb.AppendLine("配置里没有找到 -javaagent，跳过。");
+                        sb.AppendLine("原版配置里没有找到 -javaagent，跳过。");
                     }
                 }
                 else
                 {
-                    sb.AppendLine("配置 JSON 不存在: " + profileJson);
+                    sb.AppendLine("配置 JSON 不存在: " + jsonPath);
                 }
 
                 DeleteIfExists(Path.Combine(McbridgeDir, "mcbridge-agent.jar"), sb);
                 DeleteIfExists(Path.Combine(McbridgeDir, "mcbridge-stubs.jar"), sb);
                 DeleteIfExists(ManifestPath, sb);
-                sb.AppendLine("已卸载 ModWeft。版本配置和模组目录保留。");
+                sb.AppendLine("已卸载 ModWeft。原版版本配置和模组目录保留。");
                 log = sb.ToString();
                 return true;
             }
@@ -411,6 +392,21 @@ namespace ModWeftInstaller
                 log = sb.ToString();
                 return false;
             }
+        }
+
+        private static string ResolveManifestVersion(Dictionary<string, object> manifest)
+        {
+            if (manifest == null)
+            {
+                return null;
+            }
+            string version = Json.Str(manifest, "versionId");
+            if (String.IsNullOrWhiteSpace(version))
+            {
+                // 兼容旧版安装清单字段。
+                version = Json.Str(manifest, "profileId");
+            }
+            return version;
         }
 
         public Dictionary<string, object> ReadManifest()
@@ -450,38 +446,20 @@ namespace ModWeftInstaller
             }
         }
 
-        private static string SanitizeProfileId(string value)
-        {
-            char[] bad = Path.GetInvalidFileNameChars();
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < value.Length; i++)
-            {
-                bool replace = false;
-                for (int j = 0; j < bad.Length; j++)
-                {
-                    if (value[i] == bad[j])
-                    {
-                        replace = true;
-                        break;
-                    }
-                }
-                sb.Append(replace ? '-' : value[i]);
-            }
-            string result = sb.ToString().Trim();
-            return String.IsNullOrEmpty(result) ? "modweft" : result;
-        }
-
-        private static void CopyFile(string source, string target)
+        private static void WriteTextAtomic(string target, string text)
         {
             string temp = target + ".tmp-" + Guid.NewGuid().ToString("N");
             try
             {
-                File.Copy(source, temp, true);
+                File.WriteAllText(temp, text, new UTF8Encoding(false));
                 if (File.Exists(target))
                 {
-                    File.Delete(target);
+                    File.Copy(temp, target, true);
                 }
-                File.Move(temp, target);
+                else
+                {
+                    File.Move(temp, target);
+                }
             }
             catch (IOException ex)
             {
@@ -545,7 +523,7 @@ namespace ModWeftInstaller
             }
         }
 
-        private static void AddJavaAgent(Dictionary<string, object> data, string agentJar, string modsDir)
+        private static void AddJavaAgent(Dictionary<string, object> data, string agentJar, string modsDir, string gameDir)
         {
             object argumentsObject;
             if (!data.TryGetValue("arguments", out argumentsObject))
@@ -573,12 +551,13 @@ namespace ModWeftInstaller
             }
             for (int i = jvm.Count - 1; i >= 0; i--)
             {
-                if (IsJavaAgentEntry(jvm[i]))
+                if (IsJavaAgentEntry(jvm[i]) || IsGameDirEntry(jvm[i]))
                 {
                     jvm.RemoveAt(i);
                 }
             }
 
+            jvm.Add("-Dmcbridge.gameDir=" + Path.GetFullPath(gameDir));
             string agent = "-javaagent:" + Path.GetFullPath(agentJar) + "=" + Path.GetFullPath(modsDir);
             jvm.Add(agent);
             arguments["jvm"] = jvm.ToArray();
@@ -625,7 +604,7 @@ namespace ModWeftInstaller
             bool removed = false;
             for (int i = 0; i < jvm.Count; i++)
             {
-                if (IsJavaAgentEntry(jvm[i]))
+                if (IsJavaAgentEntry(jvm[i]) || IsGameDirEntry(jvm[i]))
                 {
                     removed = true;
                 }
@@ -648,6 +627,13 @@ namespace ModWeftInstaller
             return text != null &&
                    text.StartsWith("-javaagent:", StringComparison.OrdinalIgnoreCase) &&
                    text.IndexOf("mcbridge-agent", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsGameDirEntry(object value)
+        {
+            string text = EntryString(value);
+            return text != null &&
+                   text.StartsWith("-Dmcbridge.gameDir=", StringComparison.OrdinalIgnoreCase);
         }
 
         private static string EntryString(object value)
@@ -749,7 +735,6 @@ namespace ModWeftInstaller
         private readonly TextBox gameBox;
         private readonly ComboBox versionBox;
         private readonly TextBox modsBox;
-        private readonly TextBox profileBox;
         private readonly TextBox logBox;
         private readonly Label statusLabel;
         private readonly Button installButton;
@@ -802,7 +787,7 @@ namespace ModWeftInstaller
             gameBrowse.Click += delegate { BrowseGame(); };
             Controls.Add(gameBrowse);
 
-            Label versionLabel = MakeLabel("要安装的版本", 32, 184);
+            Label versionLabel = MakeLabel("要修改的原版版本", 32, 184);
             Controls.Add(versionLabel);
             versionBox = new ComboBox();
             versionBox.Bounds = new Rectangle(32, 208, 330, 28);
@@ -814,17 +799,17 @@ namespace ModWeftInstaller
             refresh.Click += delegate { ReloadVersions(); };
             Controls.Add(refresh);
 
-            GroupBox profileGroup = new GroupBox();
-            profileGroup.Text = "新配置名";
-            profileGroup.ForeColor = Color.FromArgb(55, 65, 81);
-            profileGroup.Bounds = new Rectangle(462, 174, 270, 70);
-            Controls.Add(profileGroup);
-            profileBox = MakeTextBox(8, 34, 254);
-            profileGroup.Controls.Add(profileBox);
-            Label profileHint = MakeLabel("默认 <版本>-modweft", 470, 248);
-            profileHint.ForeColor = Color.FromArgb(107, 114, 128);
-            profileHint.Font = new Font("Segoe UI", 8f);
-            Controls.Add(profileHint);
+            GroupBox directGroup = new GroupBox();
+            directGroup.Text = "直接修改原版";
+            directGroup.ForeColor = Color.FromArgb(55, 65, 81);
+            directGroup.Bounds = new Rectangle(462, 174, 270, 78);
+            Controls.Add(directGroup);
+            Label directHint = new Label();
+            directHint.Text = "安装前自动备份 JSON\n不新增版本配置";
+            directHint.ForeColor = Color.FromArgb(75, 85, 99);
+            directHint.Font = new Font("Segoe UI", 8.5f);
+            directHint.Bounds = new Rectangle(12, 30, 246, 40);
+            directGroup.Controls.Add(directHint);
 
             Label modsLabel = MakeLabel("模组目录", 32, 262);
             Controls.Add(modsLabel);
@@ -868,7 +853,7 @@ namespace ModWeftInstaller
             Controls.Add(logBox);
 
             Label footer = new Label();
-            footer.Text = "安装器只创建新的版本配置，不会修改原版配置；卸载会保留模组和配置。";
+            footer.Text = "直接修改原版配置；安装前自动备份 JSON；卸载只移除 ModWeft 的 javaagent 与 mcbridge 文件。";
             footer.ForeColor = Color.FromArgb(107, 114, 128);
             footer.Font = new Font("Segoe UI", 8.5f);
             footer.Bounds = new Rectangle(32, 590, 692, 20);
@@ -880,22 +865,38 @@ namespace ModWeftInstaller
             Load += delegate
             {
                 ReloadVersions();
-                LoadInstalledProfile();
+                LoadInstalledVersion();
             };
         }
 
-        private void LoadInstalledProfile()
+        private void LoadInstalledVersion()
         {
             try
             {
                 InstallerEngine engine = new InstallerEngine(gameBox.Text);
                 Dictionary<string, object> manifest = engine.ReadManifest();
-                string profile = manifest == null ? null : Json.Str(manifest, "profileId");
-                if (!String.IsNullOrWhiteSpace(profile) &&
-                    File.Exists(Path.Combine(engine.VersionsDir, profile, profile + ".json")))
+                string version = manifest == null ? null : Json.Str(manifest, "versionId");
+                if (String.IsNullOrWhiteSpace(version) && manifest != null)
                 {
-                    profileBox.Text = profile;
-                    SetStatus("检测到已安装配置 “" + profile + "”，可直接检查或卸载。", false);
+                    version = Json.Str(manifest, "profileId");
+                }
+                if (!String.IsNullOrWhiteSpace(version))
+                {
+                    for (int i = 0; i < versionBox.Items.Count; i++)
+                    {
+                        VersionItem item = versionBox.Items[i] as VersionItem;
+                        if (item != null && String.Equals(item.Id, version, StringComparison.OrdinalIgnoreCase))
+                        {
+                            versionBox.SelectedIndex = i;
+                            break;
+                        }
+                    }
+                    string installedMods = manifest == null ? null : Json.Str(manifest, "modsDir");
+                    if (!String.IsNullOrWhiteSpace(installedMods))
+                    {
+                        modsBox.Text = installedMods;
+                    }
+                    SetStatus("检测到已安装到原版 “" + version + "”，可直接检查或卸载。", false);
                 }
             }
             catch
@@ -1009,10 +1010,9 @@ namespace ModWeftInstaller
         private void OnVersionChanged()
         {
             VersionItem item = versionBox.SelectedItem as VersionItem;
-            if (item != null && (String.IsNullOrWhiteSpace(profileBox.Text) ||
-                                 profileBox.Text.EndsWith("-modweft", StringComparison.OrdinalIgnoreCase)))
+            if (item != null)
             {
-                profileBox.Text = item.Id + "-modweft";
+                SetStatus("将直接修改原版 “" + item.Id + "” 的 arguments.jvm（安装前备份 JSON）。", false);
             }
         }
 
@@ -1029,17 +1029,13 @@ namespace ModWeftInstaller
             {
                 InstallerEngine engine = new InstallerEngine(gameBox.Text);
                 string log;
-                bool ok = engine.Install(item.Id, modsBox.Text, profileBox.Text, out log);
+                bool ok = engine.Install(item.Id, modsBox.Text, out log);
                 AppendLog(log);
-                if (ok)
-                {
-                    profileBox.Text = engine.LastProfileId;
-                }
-                SetStatus(ok ? "安装完成，可以在启动器里选择新配置。" : "安装失败，请看下方日志。", !ok);
+                SetStatus(ok ? "安装完成，原版 “" + item.Id + "” 已被修改。" : "安装失败，请看下方日志。", !ok);
                 if (ok)
                 {
                     MessageBox.Show(this,
-                        "安装完成。\n\n在启动器里选择配置 “" + profileBox.Text + "” 启动即可。\n原版 " + item.Id + " 保持不变。",
+                        "安装完成。\n\n启动器里直接选择原版 “" + item.Id + "” 启动即可。\n安装前的 JSON 已备份为 .modweft.bak。",
                         "ModWeft 安装器", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
@@ -1069,7 +1065,7 @@ namespace ModWeftInstaller
         private void DoUninstall()
         {
             if (MessageBox.Show(this,
-                    "卸载只会移除 ModWeft 的 -javaagent 和 mcbridge 文件。\n版本配置与模组目录会保留。继续吗？",
+                    "卸载只会移除原版配置里的 ModWeft -javaagent 和 mcbridge 文件。\n版本配置与模组目录会保留。继续吗？",
                     "卸载 ModWeft", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 return;
@@ -1183,7 +1179,6 @@ namespace ModWeftInstaller
             string gameDir = Get(options, "game-dir", InstallerEngine.DefaultGameDir());
             string version = Get(options, "version", null);
             string modsDir = Get(options, "mods-dir", Path.Combine(gameDir, "mods"));
-            string profile = Get(options, "profile", version == null ? null : version + "-modweft");
             StringBuilder output = new StringBuilder();
             bool ok;
             try
@@ -1192,11 +1187,11 @@ namespace ModWeftInstaller
                 string log;
                 if (uninstall)
                 {
-                    ok = engine.Uninstall(profile, out log);
+                    ok = engine.Uninstall(version, out log);
                 }
                 else if (verify)
                 {
-                    ok = engine.Verify(profile, out log);
+                    ok = engine.Verify(version, out log);
                 }
                 else
                 {
@@ -1209,7 +1204,7 @@ namespace ModWeftInstaller
                         }
                         version = item.Id;
                     }
-                    ok = engine.Install(version, modsDir, profile, out log);
+                    ok = engine.Install(version, modsDir, out log);
                 }
                 output.Append(log);
             }
