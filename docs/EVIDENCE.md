@@ -97,6 +97,7 @@ python crossloader.py launch 26.3 --game-dir E:\Minecraft\.minecraft --username 
 - Release：`https://github.com/NVP12100F/modweft/releases/tag/v0.1.7`，release id `470898575`，prerelease
 - 资产：`ModWeftInstaller.exe` 2,944,000 B / asset id `839480247`；`mcbridge-agent.jar` 2,907,588 B / asset id `839480583`；`mcbridge-stubs.jar` 8,463 B / asset id `839480841`
 - 匿名下载核对：三个资产的 API asset 端点均返回 HTTP 200，下载大小与 SHA256 与本地逐位一致
+- 用匿名下载的 `ModWeftInstaller.exe` 直接执行 `--cli --verify --game-dir E:\Minecraft\.minecraft --version 26.3`，退出码 0，日志显示 `[OK]`
 
 ---
 
