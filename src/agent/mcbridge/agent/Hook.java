@@ -23,6 +23,8 @@ public final class Hook {
      */
     private static final java.util.Map<Object, java.util.IdentityHashMap<Object, Object>> ATTACHMENTS =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Set<Object> MODMENU_TITLE_BUTTONS =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     public static Object getAttached(Object target, Object type) {
         synchronized (ATTACHMENTS) {
@@ -131,6 +133,110 @@ public final class Hook {
 
     private Hook() {}
 
+    /**
+     * ModMenu 的 MixinTitleScreen 依赖 ScreenExtensions；如果 TitleScreen 在
+     * mixin 配置登记前就被加载，Mixin 不会再补。这里不依赖 mixin，直接在
+     * 标题界面加一个 “Mods” 按钮，点开 com.terraformersmc.modmenu.gui.ModsScreen。
+     */
+    private static void addModMenuButton() {
+        try {
+            Class<?> mcClass = Class.forName("net.minecraft.client.Minecraft");
+            Object mc = mcClass.getMethod("getInstance").invoke(null);
+            if (mc == null) {
+                return;
+            }
+            Object gui = mcClass.getField("gui").get(mc);
+            Class<?> screenClass = Class.forName("net.minecraft.client.gui.screens.Screen");
+            Object screen = gui.getClass().getMethod("screen").invoke(gui);
+            if (screen == null
+                    || !"net.minecraft.client.gui.screens.TitleScreen"
+                    .equals(screen.getClass().getName())) {
+                return;
+            }
+            synchronized (MODMENU_TITLE_BUTTONS) {
+                // TitleScreen.init 可能被调用两次；第二次会 clearWidgets。
+                // 这里不按 screen 实例只加一次，而是检查当前 children 是否已有
+                // “Mods” 按钮，没有就重新加，保证最后一次 init 后按钮存在。
+                try {
+                    java.util.List<?> children =
+                            (java.util.List<?>) screenClass.getMethod("children").invoke(screen);
+                    for (Object child : children) {
+                        try {
+                            Object childMessage = child.getClass()
+                                    .getMethod("getMessage").invoke(child);
+                            if (childMessage != null
+                                    && "Mods".equals(childMessage.toString())) {
+                                return;
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            Class<?> componentClass = Class.forName("net.minecraft.network.chat.Component");
+            Object message = componentClass.getMethod("literal", String.class)
+                    .invoke(null, "Mods");
+            Class<?> onPressClass = Class.forName(
+                    "net.minecraft.client.gui.components.Button$OnPress");
+            Object onPress = java.lang.reflect.Proxy.newProxyInstance(
+                    Hook.class.getClassLoader(),
+                    new Class<?>[]{onPressClass},
+                    (proxy, method, args) -> {
+                        openModsScreen(mcClass, mc, gui, screenClass, screen);
+                        return null;
+                    });
+            Class<?> buttonClass = Class.forName(
+                    "net.minecraft.client.gui.components.Button");
+            Object builder = buttonClass.getMethod("builder", componentClass, onPressClass)
+                    .invoke(null, message, onPress);
+            int height = screenClass.getField("height").getInt(screen);
+            builder = builder.getClass().getMethod("bounds", int.class, int.class,
+                    int.class, int.class).invoke(builder, 6, height - 80, 70, 20);
+            Object button = builder.getClass().getMethod("build").invoke(builder);
+            Class<?> listenerClass = Class.forName(
+                    "net.minecraft.client.gui.components.events.GuiEventListener");
+            java.lang.reflect.Method add = null;
+            for (Class<?> c = screen.getClass(); c != null; c = c.getSuperclass()) {
+                try {
+                    add = c.getDeclaredMethod("addRenderableWidget", listenerClass);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+            if (add == null) {
+                System.out.println("[hook] ModMenu button: addRenderableWidget not found");
+                return;
+            }
+            add.setAccessible(true);
+            add.invoke(screen, button);
+            System.out.println("[hook] ModMenu button added to title screen");
+            if (Boolean.getBoolean("mcbridge.testModsScreen")) {
+                openModsScreen(mcClass, mc, gui, screenClass, screen);
+            }
+        } catch (Throwable t) {
+            System.out.println("[hook] ModMenu button failed: " + t);
+        }
+    }
+
+    private static void openModsScreen(Class<?> mcClass, Object mc, Object gui,
+                                       Class<?> screenClass, Object parent) {
+        try {
+            Class<?> modsScreenClass = Class.forName(
+                    "com.terraformersmc.modmenu.gui.ModsScreen");
+            Object modsScreen = modsScreenClass.getConstructor(screenClass)
+                    .newInstance(parent);
+            gui.getClass().getMethod("setScreen", screenClass).invoke(gui, modsScreen);
+            System.out.println("[hook] ModsScreen opened");
+        } catch (Throwable t) {
+            System.out.println("[hook] ModsScreen failed: " + t);
+            Throwable cause = t.getCause();
+            if (cause != null) {
+                System.out.println("[hook] ModsScreen cause: " + cause);
+            }
+        }
+    }
+
     public static void record(String marker) {
         // 标题界面每帧都会走这里；第一帧交给加载页后直接返回，
         // 既不刷 [injected] 日志，也不让每帧都去碰计数 Map。
@@ -165,6 +271,7 @@ public final class Hook {
         if ("agent:title-init".equals(marker)) {
             // 主菜单构造完成，加载页可以退场了。
             LoadingScreen.titleReady();
+            addModMenuButton();
         }
         Runnable hook = ModLoader.hookFor(marker);
         if (hook != null) {

@@ -36,6 +36,12 @@ public final class MixinBridge {
     private static volatile boolean prepared;
     private static volatile IMixinTransformer transformer;
     private static final Set<String> ERRORS = ConcurrentHashMap.newKeySet();
+    /** Mixin 应用过程中加载辅助类会递归回到 transformer；直接放行内层，避免 ReEntranceTransformerError。 */
+    private static final ThreadLocal<Boolean> IN_TRANSFORM =
+            ThreadLocal.withInitial(() -> Boolean.FALSE);
+    /** Mixin 的 ReEntranceLock 是全局的；并发/异常后可能残留深度，串行化并复位。 */
+    private static final Object MIXIN_LOCK = new Object();
+    private static volatile boolean lockResetFailed;
 
     private static final IMixinConfigSource SOURCE = new IMixinConfigSource() {
         @Override
@@ -169,6 +175,36 @@ public final class MixinBridge {
         }
     }
 
+    /**
+     * Mixin 0.8.7 的 ReEntranceLock 是进程级的，且异常路径可能不 pop。
+     * 在串行化入口前复位深度和 semaphore，避免一次失败把后续所有类都带崩。
+     */
+    private static void resetReEntranceLock() {
+        if (lockResetFailed) {
+            return;
+        }
+        try {
+            java.lang.reflect.Field processorField =
+                    transformer.getClass().getDeclaredField("processor");
+            processorField.setAccessible(true);
+            Object processor = processorField.get(transformer);
+            java.lang.reflect.Field lockField =
+                    processor.getClass().getDeclaredField("lock");
+            lockField.setAccessible(true);
+            Object lock = lockField.get(processor);
+            java.lang.reflect.Field depthField = lock.getClass().getDeclaredField("depth");
+            depthField.setAccessible(true);
+            depthField.setInt(lock, 0);
+            java.lang.reflect.Field semaphoreField =
+                    lock.getClass().getDeclaredField("semaphore");
+            semaphoreField.setAccessible(true);
+            semaphoreField.setBoolean(lock, false);
+        } catch (Throwable t) {
+            lockResetFailed = true;
+            System.out.println("[mixin] reentrance lock reset unavailable: " + t);
+        }
+    }
+
     public static byte[] transform(ClassLoader loader, String internalName, byte[] bytes) {
         if (!available || transformer == null || bytes == null) {
             return bytes;
@@ -191,9 +227,17 @@ public final class MixinBridge {
         if (ModLoader.isMixinClass(dotted) && !ModLoader.isAccessorMixin(dotted)) {
             return bytes;
         }
+        if (IN_TRANSFORM.get()) {
+            return bytes;
+        }
+        IN_TRANSFORM.set(Boolean.TRUE);
         try {
             ModWeftMixinService.pushContextLoader(loader);
-            byte[] out = transformer.transformClassBytes(dotted, dotted, bytes);
+            byte[] out;
+            synchronized (MIXIN_LOCK) {
+                resetReEntranceLock();
+                out = transformer.transformClassBytes(dotted, dotted, bytes);
+            }
             if (out != null && out != bytes) {
                 defineSyntheticClasses(out);
                 String dumpDir = System.getProperty("mcbridge.dumpDir");
@@ -220,6 +264,7 @@ public final class MixinBridge {
             return bytes;
         } finally {
             ModWeftMixinService.popContextLoader();
+            IN_TRANSFORM.set(Boolean.FALSE);
         }
     }
 

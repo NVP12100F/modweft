@@ -38,7 +38,7 @@
 
 ## 快速开始
 
-不想自己构建的话，直接下 [Releases v0.1.8](https://github.com/NVP12100F/modweft/releases/tag/v0.1.8) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
+不想自己构建的话，直接下 [Releases v0.1.9](https://github.com/NVP12100F/modweft/releases/tag/v0.1.9) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
 
 ### 安装器（Windows）
 

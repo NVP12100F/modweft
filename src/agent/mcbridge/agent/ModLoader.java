@@ -406,8 +406,190 @@ public final class ModLoader {
         TARGET_HOOKS.put(marker, Hook::fixSodiumViewArea);
     }
 
-    private static void loadEmbeddedParticlesModule(Path modsDir) {
-        Path nested = modsDir.getParent() == null ? null
+    /**
+     * Fabric API 是 bundle，真正的模块在 META-INF/jars/ 里。
+     * ModMenu 用到的 screen/key-mapping/lifecycle/resource-loader，以及
+     * Sodium 用到的 block-getter/rendering-fluids/resource-loader-v0，
+     * 都需要按独立模块登记：依赖 ID、入口点、access widener、mixin 配置。
+     * 只把嵌套 jar 加进 classpath 是不够的。
+     */
+    private static final java.util.Set<String> NESTED_MODULE_WHITELIST = java.util.Set.of(
+            "fabric-api-base",
+            "fabric-screen-api-v1",
+            "fabric-key-mapping-api-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-resource-loader-v1",
+            "fabric-resource-loader-v0",
+            "fabric-block-getter-api-v2",
+            "fabric-rendering-fluids-v1"
+    );
+
+    /** ModMenu 的图标解析以 gameDir 为根；把 unknown_icon.png 复制过去。 */
+    private static void ensureModMenuIcon(Path modsDir) {
+        try {
+            Path iconDir = modsDir.getParent().resolve("mcbridge-icons");
+            Path target = iconDir.resolve("unknown.png");
+            if (Files.isRegularFile(target) && Files.size(target) > 0) {
+                return;
+            }
+            Files.createDirectories(iconDir);
+            for (Path jar : Files.list(modsDir).toArray(Path[]::new)) {
+                String name = jar.getFileName().toString().toLowerCase();
+                if (!name.contains("modmenu") || !name.endsWith(".jar")) {
+                    continue;
+                }
+                try (ZipFile zf = new ZipFile(jar.toFile())) {
+                    ZipEntry entry = zf.getEntry("assets/modmenu/unknown_icon.png");
+                    if (entry != null) {
+                        try (InputStream in = zf.getInputStream(entry)) {
+                            Files.copy(in, target,
+                                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        }
+                        System.out.println("[loader] ModMenu icon -> " + target);
+                        return;
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            System.out.println("[loader] ModMenu icon failed: " + t);
+        }
+    }
+
+    private static void preRegisterScreenModule(List<Path> jars) {
+        for (Path jar : jars) {
+            String name = jar.getFileName().toString().toLowerCase();
+            if (!name.contains("fabric-api-0.")) {
+                continue;
+            }
+            try {
+                String outerJson = readJarText(jar, "fabric.mod.json");
+                if (outerJson == null) {
+                    continue;
+                }
+                for (URL nestedUrl : extractNestedJars(jar, outerJson)) {
+                    Path nested = Path.of(nestedUrl.toURI());
+                    String nestedName = nested.getFileName().toString();
+                    if (!nestedName.contains("fabric-screen-api-v1-")) {
+                        continue;
+                    }
+                    String json = readJarText(nested, "fabric.mod.json");
+                    if (json == null) {
+                        continue;
+                    }
+                    URLClassLoader loader = new URLClassLoader(
+                            new URL[]{nestedUrl}, ClassLoader.getSystemClassLoader());
+                    registerNestedFabricModule("fabric-screen-api-v1", loader, nested, json);
+                    System.out.println("[loader] pre-registered ScreenMixin before Minecraft classes");
+                    return;
+                }
+            } catch (Throwable t) {
+                System.out.println("[loader] pre-register screen failed: " + t);
+            }
+        }
+    }
+
+    private static void registerNestedFabricModules(String ownerId, URLClassLoader loader,
+                                                    List<URL> nestedUrls) {
+        // ModMenu 自带的是旧版 Fabric API 模块；真正的版本由 fabric-api bundle
+        // 提供。这里跳过 ModMenu 的嵌套 jars，避免先注册 2.0.6 再把 2.0.7 挡掉。
+        if ("modmenu".equals(ownerId)) {
+            return;
+        }
+        if (nestedUrls == null || nestedUrls.isEmpty()) {
+            return;
+        }
+        // Screen 模块必须最先登记：一旦其他模块的 mixin 配置先加载了 Screen，
+        // ScreenMixin 就再也没有机会把 ScreenExtensions 合进去。
+        // fabric-api-base 是 screen 模块的依赖，放在它前面。
+        java.util.List<URL> ordered = new java.util.ArrayList<>(nestedUrls);
+        ordered.sort(java.util.Comparator.comparingInt(u -> {
+            String s = u.toString();
+            if (s.contains("fabric-api-base-")) {
+                return 0;
+            }
+            if (s.contains("fabric-screen-api-v1-")) {
+                return 1;
+            }
+            return 2;
+        }));
+        for (URL url : ordered) {
+            Path nested;
+            try {
+                nested = Path.of(url.toURI());
+            } catch (Exception e) {
+                continue;
+            }
+            String json = readJarText(nested, "fabric.mod.json");
+            if (json == null) {
+                continue;
+            }
+            String moduleId = scalar(json, "id");
+            if (moduleId != null
+                    && NESTED_MODULE_WHITELIST.contains(moduleId)
+                    && !LOADERS.containsKey(moduleId)) {
+                registerNestedFabricModule(moduleId, loader, nested, json);
+            }
+        }
+    }
+
+    private static void registerNestedFabricModule(String moduleId, URLClassLoader loader,
+                                                   Path nested, String json) {
+        if (LOADERS.containsKey(moduleId)) {
+            return;
+        }
+        String version = scalar(json, "version");
+        VERSIONS.put(moduleId, version == null ? "0" : version);
+        PLATFORMS.put(moduleId, "fabric");
+        DEPENDS.put(moduleId, jsonDepends(json));
+        LOADERS.put(moduleId, loader);
+        registerAccessWidener(nested, json);
+
+        List<Runnable> actions = new ArrayList<>();
+        List<Runnable> clientActions = new ArrayList<>();
+        List<String> mainEps = entrypointArray(json, "\"main\"");
+        List<String> clientEps = entrypointArray(json, "\"client\"");
+        if (mainEps.isEmpty() && !clientEps.isEmpty()) {
+            CLIENT_ONLY.add(moduleId);
+        }
+        for (String ep : mainEps) {
+            Runnable r = entryAction(moduleId, loader, ep, "onInitialize");
+            if (r != null) {
+                actions.add(r);
+            }
+        }
+        for (String ep : clientEps) {
+            Runnable r = entryAction(moduleId, loader, ep, "onInitializeClient");
+            if (r != null) {
+                clientActions.add(r);
+            }
+        }
+        if (!actions.isEmpty()) {
+            ENTRIES.put(moduleId, actions);
+        }
+        if (!clientActions.isEmpty()) {
+            CLIENT_ENTRIES.put(moduleId, clientActions);
+        }
+
+        System.out.println("[loader] registering nested Fabric module " + moduleId
+                + " from " + nested.getFileName());
+        registerRealMixins(moduleId, loader, nested, json);
+    }
+
+    private static String readJarText(Path jar, String entryName) {
+        try (ZipFile zf = new ZipFile(jar.toFile())) {
+            ZipEntry entry = zf.getEntry(entryName);
+            if (entry == null) {
+                return null;
+            }
+            try (InputStream in = zf.getInputStream(entry)) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private static void loadEmbeddedParticlesModule(Path modsDir) {        Path nested = modsDir.getParent() == null ? null
                 : modsDir.getParent().resolve("mcbridge").resolve("nested");
         if (nested == null || !Files.isDirectory(nested)) {
             return;
@@ -501,24 +683,58 @@ public final class ModLoader {
         }
     }
 
+    /**
+     * Sodium 必须先扫：它的 DebugScreenEntriesAccessor 要赶在 Screen 类
+     * 被 Fabric Screen API 的 ScreenMixin 提前载入之前登记好。
+     * Fabric API 的 ScreenMixin 要在 ModMenu 配置之前登记：注册 ModMenu
+     * 的 MixinTitleScreen 时 JVM 会先解析 TitleScreen/Screen，若 Screen
+     * 还没被 ScreenMixin 改写，ModMenu 的 Screens.getWidgets 就会 cast 失败。
+     */
+    private static int compareScanOrder(Path a, Path b) {
+        String an = a.getFileName().toString().toLowerCase();
+        String bn = b.getFileName().toString().toLowerCase();
+        int ap = scanPriority(an);
+        int bp = scanPriority(bn);
+        if (ap != bp) {
+            return Integer.compare(ap, bp);
+        }
+        return a.compareTo(b);
+    }
+
+    private static int scanPriority(String name) {
+        if (name.contains("sodium")) {
+            return 0;
+        }
+        if (name.contains("fabric-api-0.")) {
+            return 1;
+        }
+        if (name.contains("modmenu")) {
+            return 2;
+        }
+        return 3;
+    }
+
     /** 扫 mods 目录，把每个 jar 里的 entrypoint 抓成可执行的 Runnable。 */
-    public static void scan(Path modsDir) {
-        if (modsDir == null || !Files.isDirectory(modsDir)) {
+    public static void scan(Path modsDir) {        if (modsDir == null || !Files.isDirectory(modsDir)) {
             System.out.println("[loader] no mods directory: " + modsDir);
             LoadingScreen.update(48, "No mods directory", String.valueOf(modsDir));
             return;
         }
         modsRoot = modsDir;
-        registerSodiumViewAreaFix();
         List<Path> jars = new ArrayList<>();
         try (Stream<Path> s = Files.list(modsDir)) {
             s.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".jar"))
-                    .sorted()
+                    .sorted(ModLoader::compareScanOrder)
                     .forEach(jars::add);
         } catch (IOException e) {
             System.out.println("[loader] cannot list " + modsDir + ": " + e);
             return;
         }
+        // 必须赶在任何 Minecraft 类加载之前登记 ScreenMixin。否则 Screen
+        // 一旦被别的模块提前加载，Mixin 只会报 target was loaded too early，
+        // ModMenu 的 Screens.getWidgets 就会 ClassCastException。
+        preRegisterScreenModule(jars);
+        registerSodiumViewAreaFix();
         int jarIndex = 0;
         for (Path jar : jars) {
             jarIndex++;
@@ -532,6 +748,7 @@ public final class ModLoader {
         // Fabric API 的粒子模块负责把自定义 ParticleOptions 的 sprite set
         // 挂到 ParticleResources 上；不载入它，TF 树叶粒子会在 sprites=null 处崩。
         loadEmbeddedParticlesModule(modsDir);
+        ensureModMenuIcon(modsDir);
         System.out.println("[loader] scanned " + jars.size() + " jar(s), "
                 + ENTRIES.size() + " mod(s), " + PROBLEMS.size() + " problem(s)");
         for (String p : PROBLEMS) {
@@ -982,13 +1199,15 @@ public final class ModLoader {
         }
 
         URLClassLoader loader;
+        List<URL> nestedUrls = new ArrayList<>();
         try {
             List<URL> urls = new ArrayList<>();
             urls.add(jar.toUri().toURL());
             // jar-in-jar：fabric.mod.json 的 "jars": [{"file": "META-INF/jars/x.jar"}]。
             // 真实模组常用它捆第三方库；不把嵌套 jar 加进 classpath 的话，
             // 入口类一引到库里的类就 NoClassDefFoundError。
-            urls.addAll(extractNestedJars(jar, json));
+            nestedUrls.addAll(extractNestedJars(jar, json));
+            urls.addAll(nestedUrls);
             loader = new MixinAwareLoader(urls.toArray(new URL[0]),
                     ClassLoader.getSystemClassLoader());
         } catch (IOException e) {
@@ -1031,7 +1250,11 @@ public final class ModLoader {
         // 真 Mixin：fabric.mod.json 里 "mixins": ["xxx.mixins.json"]，配置文件里指到
         // 带 @Mixin / @Inject 注解的处理类。这条路不依赖 mcbridge:mixins 自定义声明。
         registerRealMixins(id, loader, jar, json);
-    }
+        // Fabric API 自己是 bundle，真正的模块在 META-INF/jars/ 里。
+        // ModMenu 的标题界面按钮需要 fabric-screen-api-v1 的 ScreenMixin
+        // 把 ScreenExtensions 接口合并进 Screen；这里把该模块的
+        // fabric.mod.json + mixin 配置登记到外层 bundle 的同一个 loader。
+        registerNestedFabricModules(id, loader, nestedUrls);    }
 
     /**
      * 真 Mixin 支持（子集）：mixins.json + @Mixin / @Inject / @At。
@@ -2680,7 +2903,8 @@ public final class ModLoader {
     }
 
     public static boolean isLoaded(String modId) {
-        return ENTRIES.containsKey(modId);
+        return modId != null && (ENTRIES.containsKey(modId) || LOADERS.containsKey(modId)
+                || VERSIONS.containsKey(modId) || PLATFORM_IDS.contains(modId));
     }
 
     /** 同一错误只打印前 3 次，第 4 次给一行汇总，之后安静。 */
@@ -3111,7 +3335,8 @@ public final class ModLoader {
                 if (dep.equals(id) || PLATFORM_IDS.contains(dep)) {
                     continue;
                 }
-                if (ENTRIES.containsKey(dep)) {
+                if (ENTRIES.containsKey(dep) || LOADERS.containsKey(dep)
+                        || VERSIONS.containsKey(dep)) {
                     present.add(dep);
                 } else {
                     System.out.println("[loader] " + id + " declares dependency '" + dep

@@ -120,7 +120,18 @@ public interface FabricLoader {
 
         @Override
         public Collection<ModContainer> getAllMods() {
-            return List.of();
+            Object raw = call("mods", new Class<?>[0], new Object[0]);
+            if (!(raw instanceof java.util.Collection<?>)) {
+                return List.of();
+            }
+            java.util.List<ModContainer> out = new java.util.ArrayList<>();
+            for (Object row : (java.util.Collection<?>) raw) {
+                if (row instanceof String[] && ((String[]) row).length >= 3) {
+                    String[] parts = (String[]) row;
+                    out.add(new SimpleModContainer(parts[1], parts[2]));
+                }
+            }
+            return out;
         }
 
         private static Object call(String name, Class<?>[] types, Object[] args) {
@@ -184,6 +195,13 @@ public interface FabricLoader {
         @Override
         public Version getVersion() {
             return version;
+        }
+
+        @Override
+        public java.util.Optional<String> getIconPath(int size) {
+            // ModMenu 的 FabricIconHandler 用 getRootPaths().get(0) 解析这个相对路径。
+            // Agent 会把 ModMenu 的 unknown_icon.png 放到 <game>/mcbridge-icons/。
+            return java.util.Optional.of("mcbridge-icons/unknown.png");
         }
     }
 

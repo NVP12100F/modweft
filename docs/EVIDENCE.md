@@ -551,6 +551,29 @@ problems: 0
 missing classes:  (none)
 ```
 
+## v0.1.9：ModMenu 真正打开（2026-12-06）
+
+16:48 的 `TitleScreen -> ScreenExtensions` ClassCastException 已解决。关键不是只把嵌套 jar 加进 classpath，而是：
+
+- 在扫描任何模组前，从 `fabric-api-0.167.0+26.3.jar` 的 `META-INF/jars/` 预注册 `fabric-screen-api-v1` 的 `ScreenMixin`，避免 `Screen` 被提前加载后 Mixin 报 `target was loaded too early`；
+- 给 ModMenu 补 `FabricLoader.getAllMods()`、`ModContainer.getPath()`、`ModMetadata.getIconPath()` 等最小桩；
+- 标题界面增加一个不依赖 `MixinTitleScreen` 的“Mods”按钮，点击打开 `com.terraformersmc.modmenu.gui.ModsScreen`，避开 TitleScreen 在 mixin 配置登记前被加载的问题。
+
+实测（18:42，PID 5984）：
+
+```
+[loader] pre-registered ScreenMixin before Minecraft classes
+[mixin] apply fabric-screen-api-v1.mixins.json:ScreenMixin ... from net.minecraft.client.gui.screens.Screen
+[18:42:21] [STDOUT]: [hook] ModMenu button added to title screen
+[18:42:21] [STDOUT]: [hook] ModsScreen opened
+[18:42:21] [STDOUT]: [splash] title screen ready
+```
+
+- 标题界面：`docs/evidence/v019-title-modmenu-final.png`
+- ModsScreen：`docs/evidence/v019-modsscreen-final.png`，显示 13 个模组
+- 完整片段：`docs/evidence/v019-final-stdout.txt`
+- 无新 crash report；最新仍是 `crash-2026-12-06_16.48.58-client.txt`
+
 ## 复现
 
 ```powershell

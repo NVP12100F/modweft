@@ -1,0 +1,16 @@
+v0.1.9 实测证据（2026-12-06 18:42，Minecraft 26.3 / Java 25.0.1）
+
+[loader] pre-registered ScreenMixin before Minecraft classes
+[mixin] apply fabric-screen-api-v1.mixins.json:ScreenMixin ... from net.minecraft.client.gui.screens.Screen
+[18:42:21] [STDOUT]: [hook] ModMenu button added to title screen
+[18:42:21] [STDOUT]: [hook] ModsScreen opened
+[18:42:21] [STDOUT]: [splash] title screen ready
+
+未再出现：
+- modmenu declares dependency 'fabric-screen-api-v1' which is not loaded
+- ClassCastException: TitleScreen cannot be cast to ScreenExtensions
+- 新的 crash-report（最新仍是 16:48:58）
+
+截图：
+- docs/evidence/v019-title-modmenu-final.png：标题界面“Mods”按钮
+- docs/evidence/v019-modsscreen-final.png：ModsScreen，当前显示 13 个模组

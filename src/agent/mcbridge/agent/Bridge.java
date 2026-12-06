@@ -18,6 +18,11 @@ public final class Bridge {
         return ModLoader.versionOf(modId);
     }
 
+    /** 给 ModMenu 的 FabricLoader.getAllMods() 用：{loader,id,version,jar}。 */
+    public static java.util.List<String[]> mods() {
+        return ModLoader.modSnapshot();
+    }
+
     /** 游戏目录；modsDir 的父目录就是游戏目录。 */
     public static java.nio.file.Path gameDir() {
         java.nio.file.Path mods = ModLoader.modsDir();
