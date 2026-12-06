@@ -92,6 +92,12 @@ python crossloader.py launch 26.3 --game-dir E:\Minecraft\.minecraft --username 
 - GUI 已去掉“新配置名”，右侧写明“直接修改原版 / 安装前自动备份 JSON / 不新增版本配置”；“检查安装”通过 GUI 实际点击，日志显示 `[OK]`
 - 版本默认 `26.3`，安装后模组目录从 manifest 回填为 `mods-modweft-test`
 
+### 发布
+
+- Release：`https://github.com/NVP12100F/modweft/releases/tag/v0.1.7`，release id `470898575`，prerelease
+- 资产：`ModWeftInstaller.exe` 2,944,000 B / asset id `839480247`；`mcbridge-agent.jar` 2,907,588 B / asset id `839480583`；`mcbridge-stubs.jar` 8,463 B / asset id `839480841`
+- 匿名下载核对：三个资产的 API asset 端点均返回 HTTP 200，下载大小与 SHA256 与本地逐位一致
+
 ---
 
 ## v0.1.6 — Windows 单文件安装器（2026-12-06）
