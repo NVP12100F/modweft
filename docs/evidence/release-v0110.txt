@@ -1,0 +1,19 @@
+# v0.1.10 Release 验证
+
+- Release: https://github.com/NVP12100F/modweft/releases/tag/v0.1.10
+- release id: 472192589
+- prerelease: true
+- commit: 3e86be18c135bd7c3e07c0fbe734178e841df2ef
+- tag: v0.1.10
+
+| asset | id | bytes | SHA256 |
+|---|---:|---:|---|
+| ModWeftInstaller.exe | 845227695 | 2,961,408 | 2D4A08BA5D6EFF07A36E65DAAB6E871D3EEE460B72E431C9DC81C25DC4075CD7 |
+| mcbridge-agent.jar | 845228429 | 2,916,070 | C669B54DFFDC75E642F6B135B812C8B26D16019847A596B1E009D467A59DC459 |
+| mcbridge-stubs.jar | 845228768 | 17,352 | E4368FA8453735772DB88447598E99391269FABA2BE0258BE1E85B33FFFF51B0 |
+
+GitHub API 返回的 `digest` 与本地 SHA256 一致，三个资产均为 `uploaded`，`browser_download_url` 指向 `v0.1.10`。
+
+实测证据：`install-v0110-versionlocal.txt`、`v0110-title-pcl.png`、`v0110-modsscreen-pcl.png`、`v0110-iris-modsscreen.png`、`v0110-final-stdout.txt`、`v0110-pcl-latestlaunch.bat`。
+
+发布说明：原始 Iris jar 未修改；Iris 已能加载并进入标题界面，但未选择 shaderpack，因此 Iris 日志为 `Shaders are disabled because no valid shaderpack is selected`。本轮不宣称 shaderpack 渲染管线已验证。
