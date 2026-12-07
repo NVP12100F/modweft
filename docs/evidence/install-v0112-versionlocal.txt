@@ -1,0 +1,57 @@
+ModWeft v0.1.12 安装与实测证据
+时间: 2026-12-07 21:43-21:48 (UTC+8)
+
+1) 安装器构建产物
+C:\Users\朱洪毅\Doubao\chats\2026-11-22\new-chat-1\modweft\out\installer\ModWeftInstaller.exe
+  2964992 B
+  SHA256 95C13B4A1F5146EAFB98D8E53E34EA38B51D46F527C956A76F2A7DDF79D2D651
+C:\Users\朱洪毅\Doubao\chats\2026-11-22\new-chat-1\modweft\out\jars\mcbridge-agent.jar
+  2918380 B
+  SHA256 358D5C98D9D85EF399945719CE4BB175A4ECCE07A4AF7826746531D9E42B382F
+C:\Users\朱洪毅\Doubao\chats\2026-11-22\new-chat-1\modweft\out\jars\mcbridge-stubs.jar
+  18642 B
+  SHA256 41858D767A4B0CC08FECB91076603190C6A015D0A82ADB6AD1FA4B5513DFC0CA
+
+2) CLI 安装（全局 mcbridge）
+命令:
+  ModWeftInstaller.exe --cli --install --game-dir "E:\Minecraft\.minecraft" --version "26.3" --mods-dir "E:\Minecraft\.minecraft\versions\26.3\mods"
+安装器输出:
+  安装完成（直接修改原版，没有新建版本）。
+    版本    : 26.3
+    游戏目录: E:\Minecraft\.minecraft
+    模组目录: E:\Minecraft\.minecraft\versions\26.3\mods
+    配置 JSON: E:\Minecraft\.minecraft\versions\26.3\26.3.json
+    备份    : E:\Minecraft\.minecraft\versions\26.3\26.3.json.modweft.bak
+    agent   : E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar
+  启动器里直接用 “26.3” 启动即可。
+
+3) verify
+命令:
+  ModWeftInstaller.exe --cli --verify --game-dir "E:\Minecraft\.minecraft" --version "26.3"
+输出:
+  检查版本: 26.3
+    [OK]   配置 JSON  43710 B
+    [OK]   agent jar  2918380 B
+    [OK]   stubs jar  18642 B
+    [OK]   -javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+  检查通过。
+
+4) 版本本地部署（PCL 的 LatestLaunch.bat 当前指向）
+  E:\Minecraft\.minecraft\versions\26.3\mcbridge\mcbridge-agent.jar
+    2918380 B
+    SHA256 358D5C98D9D85EF399945719CE4BB175A4ECCE07A4AF7826746531D9E42B382F
+  E:\Minecraft\.minecraft\versions\26.3\mcbridge\mcbridge-stubs.jar
+    18642 B
+  global agent SHA256 358D5C98D9D85EF399945719CE4BB175A4ECCE07A4AF7826746531D9E42B382F
+
+5) 实际启动
+  命令来源: E:\Minecraft\PCL\LatestLaunch.bat
+  PCL launcher PID: 51768
+  游戏 java PID: 49740
+  日志: E:\Minecraft\.minecraft\versions\26.3\logs\latest.log
+  [21:46:37] entrypoint iris net.irisshaders.iris.compat.sodium.config.IrisConfig ready
+  [21:46:37] entrypoint sodium:config_api_user -> 1 instance(s)
+  [21:46:37] entrypoint iris net.irisshaders.iris.compat.modmenu.ModMenuIntegration ready
+  [21:46:37] entrypoint modmenu -> 3 instance(s)
+  [21:46:44] ModWeft watermark added: 已修改 / ModWeft v0.1.12 at 303,220
+  [21:46:45] title screen first frame

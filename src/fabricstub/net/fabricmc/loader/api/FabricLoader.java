@@ -105,12 +105,50 @@ public interface FabricLoader {
 
         @Override
         public <T> List<T> getEntrypoints(String key, Class<T> type) {
-            return List.of();
+            List<EntrypointContainer<T>> containers = getEntrypointContainers(key, type);
+            java.util.List<T> out = new java.util.ArrayList<>();
+            for (EntrypointContainer<T> container : containers) {
+                out.add(container.getEntrypoint());
+            }
+            return out;
         }
 
         @Override
+        @SuppressWarnings("unchecked")
         public <T> List<EntrypointContainer<T>> getEntrypointContainers(String key, Class<T> type) {
-            return List.of();
+            Object raw = call("entrypointObjects",
+                    new Class<?>[]{String.class, String.class},
+                    new Object[]{key, type == null ? "" : type.getName()});
+            if (!(raw instanceof List<?>)) {
+                return List.of();
+            }
+            java.util.List<EntrypointContainer<T>> out = new java.util.ArrayList<>();
+            for (Object rowObject : (List<?>) raw) {
+                if (!(rowObject instanceof Object[]) || ((Object[]) rowObject).length < 3) {
+                    continue;
+                }
+                Object[] row = (Object[]) rowObject;
+                final T entrypoint;
+                try {
+                    entrypoint = type == null ? (T) row[2] : type.cast(row[2]);
+                } catch (Throwable mismatch) {
+                    continue;
+                }
+                final String modId = String.valueOf(row[0]);
+                final String version = String.valueOf(row[1]);
+                out.add(new EntrypointContainer<T>() {
+                    @Override
+                    public T getEntrypoint() {
+                        return entrypoint;
+                    }
+
+                    @Override
+                    public ModContainer getProvider() {
+                        return new SimpleModContainer(modId, version);
+                    }
+                });
+            }
+            return out;
         }
 
         @Override

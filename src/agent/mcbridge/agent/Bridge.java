@@ -23,6 +23,11 @@ public final class Bridge {
         return ModLoader.modSnapshot();
     }
 
+    /** 给 FabricLoader 桩的 getEntrypointContainers 用：{modId,version,instance}。 */
+    public static java.util.List<Object[]> entrypointObjects(String key, String typeName) {
+        return ModLoader.entrypointObjects(key, typeName);
+    }
+
     /** 游戏目录；modsDir 的父目录就是游戏目录。 */
     public static java.nio.file.Path gameDir() {
         java.nio.file.Path mods = ModLoader.modsDir();

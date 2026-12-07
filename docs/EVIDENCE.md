@@ -650,3 +650,41 @@ pwsh -NoProfile -File .\verify-world.ps1
 - **mixed3 首跑 `Screenshot=False`**：世界加载后 60 秒内玩家没进来（`showcase skipped: player never joined`），玩家实际登录比窗口晚 1 秒。重跑一次即 `Screenshot=True`；状态判定不受影响，但视觉证据以第二次为准。
 
 `ClassLoaderErrors` 字段会把 access widener 的 `ClassCircularityError`（`java/net/URLClassLoader`、`java/io/IOException` 等）计进去，这是已知噪声，不影响加载。
+
+## v0.1.12：Iris 设置界面入口（2026-12-07）
+
+问题不在 Iris Mixin，也不在 `ShaderPackScreen` 本身，而在 FabricLoader 桩的 entrypoint 查询：
+
+- `FabricLoader.Impl.getEntrypoints` / `getEntrypointContainers` 一直直接返回空列表；
+- `ModLoader.loadJar` / `registerNestedFabricModule` 只解析 `main` / `client`，Iris 的 `modmenu` 与 `sodium:config_api_user` 入口从未被记录；
+- ModMenu 在 `onInitializeClient()` 调 `getEntrypointContainers("modmenu", ModMenuApi.class)`，所以拿不到 `net.irisshaders.iris.compat.modmenu.ModMenuIntegration`，自然不会注册 Iris 的配置屏幕工厂。
+
+v0.1.12 增加 `ModLoader.EXTRA_ENTRYPOINTS`，扫描时记录 `modmenu` 与 `sodium:config_api_user` 入口；`ModLoader.entrypointObjects(key, typeName)` 按需用该 mod 自己的 `URLClassLoader` 创建实例，并临时设置线程上下文类加载器；`Bridge.entrypointObjects` 把 `{modId, version, instance}` 交给 bootstrap 侧的 `FabricLoader` 桩，桩再包装成 `EntrypointContainer`。入口实例不提前创建，避免把 Iris 的类初始化提前到客户端入口阶段。
+
+实测（Minecraft 26.3，Iris 原始 jar 未修改，PID 49740）：
+
+```text
+[21:46:37] [loader] entrypoint iris net.irisshaders.iris.compat.sodium.config.IrisConfig ready
+[21:46:37] [loader] entrypoint sodium:config_api_user -> 1 instance(s) for net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint
+[21:46:37] [loader] entrypoint iris net.irisshaders.iris.compat.modmenu.ModMenuIntegration ready
+[21:46:37] [loader] entrypoint modmenu -> 3 instance(s) for com.terraformersmc.modmenu.api.ModMenuApi
+[21:46:44] [loader] ModWeft watermark added: 已修改 / ModWeft v0.1.12 at 303,220
+[21:46:45] [splash] title screen first frame
+```
+
+界面验证（两条路径）：
+
+- ModMenu 路径：Mods 搜索 `iris` 后显示 `1/14`；选中后 ModMenu 详情页出现右上角“配置”图标。此前没有该图标。点击后 `net.irisshaders.iris.gui.screen.ShaderPackScreen` 实例存在且窗口可交互，画面显示“光影包 / 选择”“ComplementaryReimagined_r5.10.zip”“光影：已启用”以及“打开光影包文件夹… / 光影包设置… / 取消 / 应用 / 完成”。
+- Sodium 路径：`选项… → 视频设置…` 的左侧栏出现 `Iris 1.12.3` 分组，下面有“光影包”和“Settings”；点 `Settings` 后右侧显示 Iris 设置项（“光影包列表… Open”“Color Space”“最大阴影距离 32 个区块”等）。这证明 `sodium:config_api_user` 入口也被 Sodium 真正消费，而不只是返回了实例。
+- 没有新增 `ShaderPackScreen` 初始化异常；`latest.log` 只保留启动阶段的 `Shaders are disabled because no valid shaderpack is selected` 提示，设置界面本身正常打开。
+
+证据：
+
+- 标题水印：`docs/evidence/v0112-title-watermark.png`（854×480，SHA256 `E953...D6A1`）
+- ModMenu 过滤 Iris：`docs/evidence/v0112-modmenu-iris-filter.png`
+- Iris 选中与配置图标：`docs/evidence/v0112-modmenu-iris-selected.png`
+- Iris 光影包设置界面：`docs/evidence/v0112-iris-shaderpacks.png`
+- Sodium 视频设置中的 Iris 分组：`docs/evidence/v0112-sodium-video-iris.png`
+- Sodium 中的 Iris Settings：`docs/evidence/v0112-sodium-iris-settings.png`
+- 安装/路径/哈希：`docs/evidence/install-v0112-versionlocal.txt`
+- 完整 stdout：`docs/evidence/v0112-iris-settings-stdout.txt`

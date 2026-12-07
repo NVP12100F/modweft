@@ -35,6 +35,12 @@ public final class ModLoader {
     private static final Map<String, List<Runnable>> CLIENT_ENTRIES = new LinkedHashMap<>();
     /** modid -> 它自己的类加载器，mixin handler 要靠它找类。 */
     private static final Map<String, URLClassLoader> LOADERS = new LinkedHashMap<>();
+    /** modid -> 非 main/client 入口（modmenu、sodium:config_api_user 等）。 */
+    private static final Map<String, Map<String, List<String>>> EXTRA_ENTRYPOINTS =
+            new LinkedHashMap<>();
+    /** 目前只需要把设置界面插件的入口暴露给 FabricLoader；main/client 仍走 ENTRIES。 */
+    private static final List<String> EXTRA_ENTRYPOINT_KEYS =
+            List.of("modmenu", "sodium:config_api_user");
     /** 目标类的内部名 -> 要注入的 {method, desc, marker}。 */
     private static final Map<String, List<String[]>> SPECS = new LinkedHashMap<>();
     /** marker -> 被注入的指令真正要执行的动作。 */
@@ -575,6 +581,7 @@ public final class ModLoader {
         VERSIONS.put(moduleId, version == null ? "0" : version);
         PLATFORMS.put(moduleId, "fabric");
         DEPENDS.put(moduleId, jsonDepends(json));
+        recordExtraEntrypoints(moduleId, json);
         LOADERS.put(moduleId, loader);
         registerAccessWidener(nested, json);
 
@@ -1275,6 +1282,7 @@ public final class ModLoader {
         String version = scalar(json, "version");
         VERSIONS.put(id, version == null ? "0" : version);
         PLATFORMS.put(id, "fabric");
+        recordExtraEntrypoints(id, json);
         List<String> eps = entrypointArray(json, "\"main\"");
         List<String> clientEps = entrypointArray(json, "\"client\"");
         boolean mixinOnly = eps.isEmpty() && clientEps.isEmpty();
@@ -3549,6 +3557,101 @@ public final class ModLoader {
             return null;
         }
         return json.substring(q1 + 1, q2);
+    }
+
+    private static void recordExtraEntrypoints(String id, String json) {
+        Map<String, List<String>> found = new LinkedHashMap<>();
+        for (String key : EXTRA_ENTRYPOINT_KEYS) {
+            List<String> names = entrypointArray(json, "\"" + key + "\"");
+            if (!names.isEmpty()) {
+                found.put(key, names);
+            }
+        }
+        if (!found.isEmpty()) {
+            EXTRA_ENTRYPOINTS.put(id, found);
+        }
+    }
+
+    /**
+     * FabricLoader 桩的 getEntrypointContainers 最终会走到这里。
+     * ModMenu 和 Sodium 需要的是“入口实例”，不是启动动作，所以这里按需
+     * 用该 mod 自己的 URLClassLoader 创建对象，避免把 Iris 提前初始化。
+     */
+    public static List<Object[]> entrypointObjects(String key, String typeName) {
+        List<Object[]> out = new ArrayList<>();
+        Class<?> required = null;
+        try {
+            required = Class.forName(typeName);
+        } catch (Throwable t) {
+            System.out.println("[loader] entrypoint type not found: " + typeName + " (" + t + ")");
+        }
+        for (Map.Entry<String, Map<String, List<String>>> mod : EXTRA_ENTRYPOINTS.entrySet()) {
+            List<String> names = mod.getValue().get(key);
+            if (names == null || names.isEmpty()) {
+                continue;
+            }
+            for (String name : names) {
+                Object instance = createExtraEntrypoint(mod.getKey(), name, required);
+                if (instance != null) {
+                    out.add(new Object[]{
+                            mod.getKey(),
+                            VERSIONS.getOrDefault(mod.getKey(), "0"),
+                            instance
+                    });
+                }
+            }
+        }
+        if (!out.isEmpty()) {
+            System.out.println("[loader] entrypoint " + key + " -> " + out.size()
+                    + " instance(s) for " + typeName);
+        }
+        return out;
+    }
+
+    private static Object createExtraEntrypoint(String id, String declaration, Class<?> required) {
+        String className = declaration;
+        String methodName = null;
+        int sep = declaration.indexOf("::");
+        if (sep >= 0) {
+            className = declaration.substring(0, sep);
+            methodName = declaration.substring(sep + 2);
+        }
+        URLClassLoader loader = LOADERS.get(id);
+        ClassLoader previous = Thread.currentThread().getContextClassLoader();
+        try {
+            if (loader == null) {
+                loader = new URLClassLoader(new URL[0], ClassLoader.getSystemClassLoader());
+            }
+            Thread.currentThread().setContextClassLoader(loader);
+            Class<?> cls = Class.forName(className, true, loader);
+            Object value;
+            if (methodName == null) {
+                value = cls.getDeclaredConstructor().newInstance();
+            } else {
+                Method method = cls.getMethod(methodName);
+                method.setAccessible(true);
+                Object receiver = Modifier.isStatic(method.getModifiers())
+                        ? null : cls.getDeclaredConstructor().newInstance();
+                value = method.invoke(receiver);
+            }
+            if (value == null) {
+                System.out.println("[loader] entrypoint " + id + " " + declaration + " returned null");
+                return null;
+            }
+            if (required != null && !required.isInstance(value)) {
+                System.out.println("[loader] entrypoint " + id + " " + declaration
+                        + " is not " + required.getName() + " (loaded by "
+                        + value.getClass().getClassLoader() + ")");
+                return null;
+            }
+            System.out.println("[loader] entrypoint " + id + " " + declaration + " ready");
+            return value;
+        } catch (Throwable t) {
+            System.out.println("[loader] entrypoint " + id + " " + declaration + " failed: " + t);
+            return null;
+        } finally {
+            Thread.currentThread().setContextClassLoader(previous);
+        }
     }
 
     private static List<String> entrypoints(String json) {
