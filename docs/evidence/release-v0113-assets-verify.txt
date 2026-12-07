@@ -1,0 +1,18 @@
+ModWeft v0.1.13 发布资产下载复验
+Date: 2026-12-07 23:49:03
+Source: GitHub Release v0.1.13 (id 472526213)
+Downloaded to: %TEMP%\modweft-v0113-release-check
+
+--- downloaded files: name / bytes / SHA256 ---
+mcbridge-agent.jar 2919144 42141356EA41766796811EDB01771FD48A403F61D1C86EE5DE5A6FFD47E368D1
+mcbridge-stubs.jar 18642 DA5E2BD0755D062562C7780F8D886846FE01DA1E00148D148199858D5B1E32EF
+ModWeftInstaller.exe 2965504 904B23226EDB6D503B93019FA6671D1F776FF7C9ACA6CE9E32A77D94AAAAF9FD
+
+--- downloaded installer --verify output (exit 0) ---
+检查版本: 26.3
+  [OK]   配置 JSON  43710 B
+  [OK]   agent jar  2919144 B
+  [OK]   stubs jar  18642 B
+  [OK]   -javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+检查通过。
+
