@@ -67,6 +67,7 @@ public final class ModLoader {
     private static final Map<String, java.util.Set<String>> EXTRA_INTERFACES = new LinkedHashMap<>();
     /** 目标类内部名 -> Access Widener 规则 {kind, targetType, name, desc}。 */
     private static final Map<String, List<String[]>> AW_RULES = new LinkedHashMap<>();
+    private static final java.util.Set<String> REGISTERED_AW = new java.util.HashSet<>();
     /** 是否已经注册过任何 Access Widener 规则（只有真正带了 AW 的 Mod 才需要放宽宿主）。 */
     public static boolean hasAccessWidenerRules() {
         return !AW_RULES.isEmpty();
@@ -448,10 +449,10 @@ public final class ModLoader {
 
     /**
      * Fabric API 是 bundle，真正的模块在 META-INF/jars/ 里。
-     * ModMenu 用到的 screen/key-mapping/lifecycle/resource-loader，以及
+     * ModMenu 用到的 screen/key-mapping/lifecycle/resource-loader，
      * Sodium 用到的 block-getter/rendering-fluids/resource-loader-v0，
-     * 都需要按独立模块登记：依赖 ID、入口点、access widener、mixin 配置。
-     * 只把嵌套 jar 加进 classpath 是不够的。
+     * 以及 ForgeConfigAPIPort 同步配置所需的 networking，都需要按独立模块登记：
+     * 依赖 ID、入口点、access widener、mixin 配置。只把嵌套 jar 加进 classpath 是不够的。
      */
     private static final java.util.Set<String> NESTED_MODULE_WHITELIST = java.util.Set.of(
             "fabric-api-base",
@@ -461,7 +462,8 @@ public final class ModLoader {
             "fabric-resource-loader-v1",
             "fabric-resource-loader-v0",
             "fabric-block-getter-api-v2",
-            "fabric-rendering-fluids-v1"
+            "fabric-rendering-fluids-v1",
+            "fabric-networking-api-v1"
     );
 
     /** ModMenu 的图标解析以 gameDir 为根；把 unknown_icon.png 复制过去。 */
@@ -495,7 +497,50 @@ public final class ModLoader {
         }
     }
 
-    private static void preRegisterScreenModule(List<Path> jars) {
+    /**
+     * Fabric API 的嵌套模块 config 也必须一次性预登记完。
+     * 只要有一个 config 触发第一次 transform，MixinProcessor 就会锁定
+     * pendingConfigs；后面再登记的 key-mapping / networking 都不会生效。
+     * networking 放在最后：它包含 server 侧目标，登记它本身可能触发 transform。
+     */
+    private static void preRegisterAccessWideners(List<Path> jars) {
+        for (Path jar : jars) {
+            String json = readJarText(jar, "fabric.mod.json");
+            if (json != null) {
+                registerAccessWidener(jar, json);
+            }
+        }
+    }
+
+    private static void preloadServerNetworkingTargets() {
+        String[] targets = {
+                "net.minecraft.server.network.ServerCommonPacketListenerImpl",
+                "net.minecraft.server.network.ServerGamePacketListenerImpl"
+        };
+        for (String target : targets) {
+            try {
+                Class<?> type = Class.forName(target, false, ModLoader.class.getClassLoader());
+                System.out.println("[loader] preloaded " + target + " interfaces="
+                        + java.util.Arrays.toString(type.getInterfaces()));
+            } catch (Throwable t) {
+                System.out.println("[loader] preload failed " + target + ": " + t);
+            }
+        }
+    }
+
+    private static void preRegisterWhitelistedNestedModules(List<Path> jars) {
+        java.util.List<String> order = java.util.List.of(
+                "fabric-api-base",
+                "fabric-screen-api-v1",
+                "fabric-key-mapping-api-v1",
+                "fabric-lifecycle-events-v1",
+                "fabric-resource-loader-v1",
+                "fabric-resource-loader-v0",
+                "fabric-block-getter-api-v2",
+                "fabric-rendering-fluids-v1",
+                "fabric-networking-api-v1"
+        );
+        Map<String, Object[]> found = new LinkedHashMap<>();
         for (Path jar : jars) {
             String name = jar.getFileName().toString().toLowerCase();
             if (!name.contains("fabric-api-0.")) {
@@ -508,23 +553,37 @@ public final class ModLoader {
                 }
                 for (URL nestedUrl : extractNestedJars(jar, outerJson)) {
                     Path nested = Path.of(nestedUrl.toURI());
-                    String nestedName = nested.getFileName().toString();
-                    if (!nestedName.contains("fabric-screen-api-v1-")) {
-                        continue;
-                    }
                     String json = readJarText(nested, "fabric.mod.json");
                     if (json == null) {
                         continue;
                     }
-                    URLClassLoader loader = new URLClassLoader(
-                            new URL[]{nestedUrl}, ClassLoader.getSystemClassLoader());
-                    registerNestedFabricModule("fabric-screen-api-v1", loader, nested, json);
-                    System.out.println("[loader] pre-registered ScreenMixin before Minecraft classes");
-                    return;
+                    String moduleId = scalar(json, "id");
+                    if (moduleId == null
+                            || !NESTED_MODULE_WHITELIST.contains(moduleId)
+                            || LOADERS.containsKey(moduleId)
+                            || found.containsKey(moduleId)) {
+                        continue;
+                    }
+                    found.put(moduleId, new Object[]{nestedUrl, nested, json});
                 }
             } catch (Throwable t) {
-                System.out.println("[loader] pre-register screen failed: " + t);
+                System.out.println("[loader] pre-register nested modules failed: " + t);
             }
+        }
+        for (String id : order) {
+            Object[] item = found.get(id);
+            if (item == null || LOADERS.containsKey(id)) {
+                continue;
+            }
+            URLClassLoader loader = new URLClassLoader(
+                    new URL[]{(URL) item[0]}, ClassLoader.getSystemClassLoader());
+            // networking 的 access widener 会提前加载 ClientPacketListener /
+            // ServerGamePacketListenerImpl；先登记它的 mixin 配置，避免
+            // MixinProcessor 在 AW 阶段就锁定 pendingConfigs。
+            if ("fabric-networking-api-v1".equals(id)) {
+                registerRealMixins(id, loader, (Path) item[1], (String) item[2]);
+            }
+            registerNestedFabricModule(id, loader, (Path) item[1], (String) item[2]);
         }
     }
 
@@ -777,10 +836,12 @@ public final class ModLoader {
         // Iris 排在 ForgeConfigAPIPort 后面，旧流程下它的 7 个配置来不及进入选择集，
         // 于是只打印 config registered、永远不会 apply。
         preRegisterMixinConfigs(jars);
-        // 必须赶在任何 Minecraft 类加载之前登记 ScreenMixin。否则 Screen
-        // 一旦被别的模块提前加载，Mixin 只会报 target was loaded too early，
-        // ModMenu 的 Screens.getWidgets 就会 ClassCastException。
-        preRegisterScreenModule(jars);
+        // 顶层 Access Widener 必须先于任何目标类预加载；ForgeConfigAPIPort
+        // 需要把 ServerCommonPacketListenerImpl.connection 放宽为 public。
+        preRegisterAccessWideners(jars);
+        // 所有嵌套模块的 mixin 配置必须在第一次 transform 前登记完。
+        preRegisterWhitelistedNestedModules(jars);
+        preloadServerNetworkingTargets();
         registerSodiumViewAreaFix();
         int jarIndex = 0;
         for (Path jar : jars) {
@@ -1174,6 +1235,10 @@ public final class ModLoader {
             return;
         }
         String entryName = m.group(1);
+        String awKey = jar.toAbsolutePath() + "#" + entryName;
+        if (!REGISTERED_AW.add(awKey)) {
+            return;
+        }
         int added = 0;
         try (ZipFile zf = new ZipFile(jar.toFile())) {
             ZipEntry e = zf.getEntry(entryName);

@@ -1,0 +1,31 @@
+ModWeft v0.1.13 进入世界验证
+Date: 2026-12-07 23:44:12
+Game: Minecraft 26.3, PID 11480
+Window title after click: Minecraft 26.3 - 单人游戏
+World screenshot: docs/evidence/v0113-world.png
+Screenshot SHA256: 6AC40997CA957C1480100C2B8CA7D74552CFADD01002A37F5AA993E32D939026
+Title screenshot: docs/evidence/v0113-title.png
+Title SHA256: 0103E21C11265AA0119740879F27BD29C2C0BD39E4EFCDB5B3FA8D9F8BEE0BB3
+
+--- 关键启动/进世界标记 ---
+[mixin] apply fabric-networking-api-v1.mixins.json:ServerGamePacketListenerImplMixin from mod (unknown) from net.minecraft.server.network.ServerGamePacketListenerImpl
+[loader] preloaded net.minecraft.server.network.ServerGamePacketListenerImpl interfaces=[interface net.minecraft.network.protocol.game.ServerGamePacketListener, interface net.minecraft.server.network.ServerPlayerConnection, interface net.minecraft.network.TickablePacketListener, interface net.minecraft.network.protocol.game.GameProtocols$Context, interface net.fabricmc.fabric.impl.networking.PacketListenerExtensions]
+[23:39:37] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/client/renderer/chunk/ChunkSectionsToRender
+[23:39:53] [Render thread/INFO]: [STDOUT]: [hook] ModWeft watermark added: 已修改 / ModWeft v0.1.13 at 303,220
+[23:39:53] [Render thread/INFO]: [STDOUT]: [hook] ModWeft watermark added: 已修改 / ModWeft v0.1.13 at 303,220
+[23:39:54] [Render thread/INFO]: [STDOUT]: [splash] title screen first frame
+
+--- 致命类错误检查 ---
+ClassCastException / IllegalAccessError / PacketListenerExtensions / SodiumChunkSection / ChunkSectionsToRender.<init>:
+NO_FATAL_CLASS_ERRORS (latest.log 扫描无命中)
+
+--- crash-reports 最新 3 个 ---
+crash-2026-12-07_22.58.34-server.txt  2026-12-07 22:58:34
+crash-2026-12-07_22.50.26-server.txt  2026-12-07 22:50:26
+crash-2026-12-07_22.44.04-server.txt  2026-12-07 22:44:04
+
+--- 说明 ---
+- v0.1.12 的 ServerGamePacketListenerImpl -> PacketListenerExtensions cast 崩溃已不再出现。
+- v0.1.13c/d 的 SodiumChunkSection -> ChunkSectionsToRender.<init> IllegalAccessError 已不再出现。
+- 仍有 ComplementaryReimagined 的非致命 uniform 警告：Unknown variable: BIOME_ICE_CAVES；以及 Requested post effect does not exist: minecraft:end_of_frame。它们不影响进入世界。
+- 完整 stdout: docs/evidence/v0113-world-stdout.txt

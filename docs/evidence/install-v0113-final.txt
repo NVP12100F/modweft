@@ -1,0 +1,26 @@
+ModWeft v0.1.13 final install evidence
+Date: 2026-12-07 23:44:19
+Installer: C:\Users\朱洪毅\Doubao\chats\2026-11-22\new-chat-1\modweft\out\installer\ModWeftInstaller.exe
+Verify exit: 0
+
+--- verify log ---
+检查版本: 26.3
+  [OK]   配置 JSON  43710 B
+  [OK]   agent jar  2919144 B
+  [OK]   stubs jar  18642 B
+  [OK]   -javaagent:E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+检查通过。
+
+
+--- installed artifacts ---
+mcbridge-agent.jar  2919144  42141356EA41766796811EDB01771FD48A403F61D1C86EE5DE5A6FFD47E368D1
+mcbridge-stubs.jar  18642  DA5E2BD0755D062562C7780F8D886846FE01DA1E00148D148199858D5B1E32EF
+
+--- 26.3.json javaagent ---
+-javaagent:E:\\Minecraft\\.minecraft\\mcbridge\\mcbridge-agent.jar=E:\\Minecraft\\.minecraft\\versions\\26.3\\mods
+
+--- global install.json ---
+{"schema":2,"installerVersion":"0.1.13","gameDir":"E:\\Minecraft\\.minecraft","versionId":"26.3","jsonPath":"E:\\Minecraft\\.minecraft\\versions\\26.3\\26.3.json","modsDir":"E:\\Minecraft\\.minecraft\\versions\\26.3\\mods","agentJar":"E:\\Minecraft\\.minecraft\\mcbridge\\mcbridge-agent.jar","stubsJar":"E:\\Minecraft\\.minecraft\\mcbridge\\mcbridge-stubs.jar","installedAt":"2026-12-07 23:35:24"}
+
+--- version-local agent hash ---
+42141356EA41766796811EDB01771FD48A403F61D1C86EE5DE5A6FFD47E368D1

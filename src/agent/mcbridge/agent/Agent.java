@@ -134,11 +134,12 @@ public final class Agent {
         MixinBridge.prepare();
         MixinBridge.addConfiguration("modweft_agent.mixins.json");
         LoadingScreen.update(26, "Mixin ready", MixinBridge.status());
+        // MainTransformer 必须最后看到最终字节：它既做 AW 也做注入。
+        // 先装 Mixin，再装 Main；后者拿到前者输出后再放宽访问。
         inst.addTransformer(new MixinBridge.Transformer(), false);
-        // 转换器必须先装好，再扫模组。
+        inst.addTransformer(new MainTransformer(), false);
         // 反过来会出事：扫模组时要加载处理类，类校验会顺手把 MinecraftServer 之类的
         // 目标类提前载进来 —— 那时钩子还没登记全，注入直接落空，后面加载只会拿缓存。
-        inst.addTransformer(new MainTransformer(), false);
         // 参数是 mods 目录的绝对路径；不传就等于没有模组。
         java.nio.file.Path mods = args == null || args.isBlank() ? null : java.nio.file.Path.of(args);
         ModLoader.appendToSystem(inst, mods);
@@ -720,6 +721,19 @@ public final class Agent {
             }
             byte[] mixinPatch = ModLoader.mixinPatch(className.replace('/', '.'));
             if (mixinPatch != null) {
+                // mixinPatch 是在 AW 规则登记前生成的；这里补一次，否则同时
+                // 被 mixin 和构造器访问的类会带着原始 private 构造器进 JVM。
+                try {
+                    java.util.List<String[]> aw = ModLoader.awRulesFor(className);
+                    if (!aw.isEmpty()) {
+                        ClassFile cf = ClassFile.parse(mixinPatch);
+                        cf.applyAccessWidener(aw);
+                        cf.makeConstructorsPublic();
+                        mixinPatch = cf.toBytes();
+                    }
+                } catch (Throwable t) {
+                    System.out.println("[agent] mixinPatch AW " + className + " failed: " + t);
+                }
                 return mixinPatch;
             }
             boolean isMain = "net/minecraft/client/main/Main".equals(className);
@@ -1175,7 +1189,7 @@ public final class Agent {
                     System.out.println("[agent] widen " + className + " cur=" + cur.length
                             + " publicChanged=" + (publicBytes != cur));
                 }
-                if (publicBytes == cur && cur == bytes) {
+                if (publicBytes == cur && cur == bytes && !widenedAccess) {
                     return null;
                 }
                 if (publicBytes != cur) {

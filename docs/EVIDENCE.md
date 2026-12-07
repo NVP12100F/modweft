@@ -688,3 +688,50 @@ v0.1.12 增加 `ModLoader.EXTRA_ENTRYPOINTS`，扫描时记录 `modmenu` 与 `so
 - Sodium 中的 Iris Settings：`docs/evidence/v0112-sodium-iris-settings.png`
 - 安装/路径/哈希：`docs/evidence/install-v0112-versionlocal.txt`
 - 完整 stdout：`docs/evidence/v0112-iris-settings-stdout.txt`
+
+## v0.1.13：进入世界时的服务端同步崩溃（2026-12-07）
+
+这轮不是 Iris 设置入口，也不是 Mixin 注入器本身，而是 **Fabric Networking 的目标类在配置登记前就被加载**，以及 **Access Widener 只在“无注入早退”分支里被丢掉**。
+
+### 根因
+
+1. `ServerGamePacketListenerImpl` 没有实现 `PacketListenerExtensions`。ForgeConfigAPIPort 的 `ConfigSync.syncPendingConfigs` 会把它 cast 成该接口，服务端 tick 直接 `ClassCastException`。
+2. 只把 `fabric-networking-api-v1` 加进 `NESTED_MODULE_WHITELIST` 不够：`fabric-api` 的嵌套模块是在 `loadJar` 阶段才登记，`ServerGamePacketListenerImpl` 已经错过 transform。
+3. 只加 `preRegisterNetworkingModule` 会提前触发第一次 transform，`MixinProcessor` 锁定 `pendingConfigs`，把 `fabric-key-mapping-api-v1` 的 `KeyMappingMixin` 排除，转头变成 `KeyMapping -> KeyMappingExtensions` cast 失败。
+4. networking 的 access widener 会提前加载 `ClientPacketListener` / `ServerGamePacketListenerImpl`；如果 mixin 配置登记晚于 AW，目标类仍会错过。
+5. `MainTransformer` 末尾有 `if (publicBytes == cur && cur == bytes) return null;`。只应用了 AW、没有注入的类，`bytes` 已被 AW 替换，但 `cur == bytes` 仍成立，于是返回 `null`，JVM 拿到原始类 —— `ChunkSectionsToRender` 的 private 构造器就是这样漏掉的。
+
+### 修复
+
+- 在 `scan()` 中先 `preRegisterMixinConfigs`，再 `preRegisterAccessWideners`，再 `preRegisterWhitelistedNestedModules`，最后 `preloadServerNetworkingTargets`。
+- 9 个白名单嵌套模块一次性预登记，networking 放最后；networking 自己的 mixin 配置先于它的 AW 登记。
+- 预加载 `ServerCommonPacketListenerImpl` / `ServerGamePacketListenerImpl` 时，日志确认目标接口已经包含 `net.fabricmc.fabric.impl.networking.PacketListenerExtensions`。
+- 顶层 ForgeConfigAPIPort AW 在目标类预加载前登记，`ServerCommonPacketListenerImpl.connection` 不再 protected 访问失败。
+- 修正“只有 AW 变更也返回 null”的早退条件；`mixinPatch` 返回前重新应用 AW 与构造器放宽。
+
+### 实测
+
+```text
+[mixin] apply fabric-networking-api-v1.mixins.json:ServerGamePacketListenerImplMixin
+[loader] preloaded net.minecraft.server.network.ServerGamePacketListenerImpl interfaces=[
+  ... net.fabricmc.fabric.impl.networking.PacketListenerExtensions]
+[agent] access widener applied 1 rule(s) to net/minecraft/client/renderer/chunk/ChunkSectionsToRender
+[hook] ModWeft watermark added: 已修改 / ModWeft v0.1.13 at 303,220
+[splash] title screen first frame
+```
+
+- 点击“单人游戏”进入世界，窗口标题变为 `Minecraft 26.3 - 单人游戏`，服务端持续 tick。
+- `latest.log` 扫描 `ClassCastException` / `IllegalAccessError` / `PacketListenerExtensions` / `SodiumChunkSection` / `ChunkSectionsToRender.<init>`：**无命中**。
+- `crash-reports` 最新仍是 22:58:34 之前的旧报告，没有 23:39 之后的新服务端崩溃。
+- 仍保留非致命的 ComplementaryReimagined 警告：`Unknown variable: BIOME_ICE_CAVES`、`Requested post effect does not exist: minecraft:end_of_frame`；不影响进入世界。
+- 安装/校验：`docs/evidence/install-v0113-final.txt`
+- 标题水印：`docs/evidence/v0113-title.png`（854×480，SHA256 `0103...0BB3`）
+- 进世界截图：`docs/evidence/v0113-world.png`（854×480，SHA256 `6AC4...9026`）
+- 完整 stdout：`docs/evidence/v0113-world-stdout.txt`
+- 关键断言：`docs/evidence/v0113-world-verification.txt`
+
+### 发布资产
+
+- `ModWeftInstaller.exe`：2,965,504 B，SHA256 `904B23226EDB6D503B93019FA6671D1F776FF7C9ACA6CE9E32A77D94AAAAF9FD`
+- `mcbridge-agent.jar`：2,919,144 B，SHA256 `42141356EA41766796811EDB01771FD48A403F61D1C86EE5DE5A6FFD47E368D1`
+- `mcbridge-stubs.jar`：18,642 B，SHA256 `DA5E2BD0755D062562C7780F8D886846FE01DA1E00148D148199858D5B1E32EF`
