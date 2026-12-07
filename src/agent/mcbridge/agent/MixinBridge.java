@@ -137,6 +137,62 @@ public final class MixinBridge {
 
     /** 记录已经 define 过的 Mixin 合成类，避免重复定义。 */
     private static final Set<String> SYNTHETIC_DEFINED = ConcurrentHashMap.newKeySet();
+    /** 目标类 -> 它引用到的 $Anonymous$ 合成类；等目标类构造器跑起来再定义。 */
+    private static final java.util.Map<String, Set<String>> PENDING_ANONYMOUS =
+            new ConcurrentHashMap<>();
+
+    private static void noteAnonymousSynthetics(String targetInternal, byte[] classBytes) {
+        try {
+            String text = new String(classBytes, java.nio.charset.StandardCharsets.ISO_8859_1);
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                    .compile("(net/minecraft/[A-Za-z0-9_/$]+\\$Anonymous\\$[A-Za-z0-9_]+)")
+                    .matcher(text);
+            while (matcher.find()) {
+                String name = matcher.group(1);
+                PENDING_ANONYMOUS.computeIfAbsent(targetInternal,
+                        k -> ConcurrentHashMap.newKeySet()).add(name);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * 在目标类已经定义的时刻，把它的 $Anonymous$ 合成类定义到同一个类加载器。
+     * OptionsIrisEarlyMixin 在 Options 构造器 TAIL 调用它；此时 Options.class
+     * 已经可用，MethodHandles.privateLookupIn 能把合成类放进 net.minecraft.client。
+     */
+    public static void definePendingAnonymous(Class<?> anchor) {
+        if (anchor == null || transformer == null) {
+            return;
+        }
+        String internal = anchor.getName().replace('.', '/');
+        Set<String> names = PENDING_ANONYMOUS.remove(internal);
+        if (names == null || names.isEmpty()) {
+            return;
+        }
+        for (String name : names) {
+            if (!SYNTHETIC_DEFINED.add(name)) {
+                continue;
+            }
+            try {
+                byte[] generated = transformer.generateClass(
+                        MixinEnvironment.getCurrentEnvironment(), name.replace('/', '.'));
+                if (generated == null) {
+                    System.out.println("[mixin] anonymous synthetic missing: " + name);
+                    continue;
+                }
+                java.lang.invoke.MethodHandles.Lookup lookup =
+                        java.lang.invoke.MethodHandles.privateLookupIn(
+                                anchor, java.lang.invoke.MethodHandles.lookup());
+                Class<?> defined = lookup.defineClass(generated);
+                System.out.println("[mixin] anonymous synthetic defined: "
+                        + defined.getName() + " (" + generated.length + " bytes)");
+            } catch (Throwable t) {
+                System.out.println("[mixin] anonymous synthetic define failed: " + name + " -> " + t);
+                t.printStackTrace(System.out);
+            }
+        }
+    }
 
     /**
      * Mixin 的 @ModifyArgs / lambda 注入会生成
@@ -206,11 +262,34 @@ public final class MixinBridge {
     }
 
     public static byte[] transform(ClassLoader loader, String internalName, byte[] bytes) {
-        if (!available || transformer == null || bytes == null) {
+        if (!available || transformer == null) {
             return bytes;
         }
-        if (internalName == null
-                || internalName.startsWith("mcbridge/")
+        if (internalName == null) {
+            return bytes;
+        }
+        // Mixin 的 lambda 注入会在目标包下生成
+        // net.minecraft.client.Options$Anonymous$<hash> 这类合成类。
+        // JVM 找不到它时仍会回调 transformer（此时 bytes 可能为 null），
+        // 直接向 Mixin 要字节并返回，不能等 defineSyntheticClasses 的事后扫描。
+        if (internalName.contains("$Anonymous$")) {
+            try {
+                String dottedSynthetic = internalName.replace('/', '.');
+                byte[] generated = transformer.generateClass(
+                        MixinEnvironment.getCurrentEnvironment(), dottedSynthetic);
+                if (generated != null) {
+                    System.out.println("[mixin] generated anonymous synthetic: "
+                            + dottedSynthetic + " (" + generated.length + " bytes)");
+                    return generated;
+                }
+            } catch (Throwable t) {
+                System.out.println("[mixin] anonymous synthetic failed: " + internalName + " -> " + t);
+            }
+        }
+        if (bytes == null) {
+            return bytes;
+        }
+        if (internalName.startsWith("mcbridge/")
                 || internalName.startsWith("org/spongepowered/")
                 || internalName.startsWith("com/llamalad7/")
                 || internalName.startsWith("org/objectweb/asm/")
@@ -240,6 +319,7 @@ public final class MixinBridge {
             }
             if (out != null && out != bytes) {
                 defineSyntheticClasses(out);
+                noteAnonymousSynthetics(internalName, out);
                 String dumpDir = System.getProperty("mcbridge.dumpDir");
                 if (dumpDir != null) {
                     try {

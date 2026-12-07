@@ -19,7 +19,8 @@
 | NeoForge 10 个常用 Mod | **10/10** 进世界并截图 |
 | 三加载器混加 9 个 Mod（Fabric + Forge + NeoForge 同目录、同进程） | **9/9** 进世界并截图 |
 | 暮色森林 Re26（Twilight Forest 4.8.4216） | 真实传送门双向、连续行走、截图、退出重开；首次建门 23 秒，同门复用 2 秒 |
-| Sodium Fabric 0.9.4（+ fabric-api） | 进世界、Sodium 区块渲染器接管、截图；Iris 仍不可用 |
+| Sodium Fabric 0.9.4（+ fabric-api） | 进世界、Sodium 区块渲染器接管、截图 |
+| Iris Fabric 1.12.3+mc26.3（+ Sodium） | 7 个 Iris mixin 配置真实 apply（136 条 `mixins.iris.*`）；进入标题界面；未选 shaderpack 时 Iris 自动禁用 |
 | 主基线 / 进世界基线断言 | 106 项 / 87 项，全部通过 |
 | 原版加载画面字标 | 在 `LoadingOverlay` 内嵌 `ModWeft`，使用原版 `ascii.png` 字模，白字居中、随加载页淡出；不另开窗口 |
 
@@ -38,7 +39,7 @@
 
 ## 快速开始
 
-不想自己构建的话，直接下 [Releases v0.1.9](https://github.com/NVP12100F/modweft/releases/tag/v0.1.9) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
+不想自己构建的话，直接下 [Releases v0.1.10](https://github.com/NVP12100F/modweft/releases/tag/v0.1.10) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
 
 ### 安装器（Windows）
 
@@ -83,7 +84,7 @@ $env:MCBRIDGE_PYTHON     = "python"
 pwsh -NoProfile -File .\build.ps1
 ```
 
-产物：`out\jars\mcbridge-agent.jar`（161 个类）、`out\jars\mcbridge-stubs.jar`（14 个类）。默认会同步一份到 `$MCBRIDGE_MC_DIR\mcbridge\`；加 `-SkipDeploy` 只构建。
+产物：`out\jars\mcbridge-agent.jar`（含内嵌 Mixin 运行时）、`out\jars\mcbridge-stubs.jar`（26 个桩类）。默认会同步一份到 `$MCBRIDGE_MC_DIR\mcbridge\`；加 `-SkipDeploy` 只构建。
 
 安装器用 .NET Framework 4.x 的 `csc.exe` 编译，不需要 `dotnet`：
 
@@ -188,7 +189,7 @@ pwsh -NoProfile -File .\test-twilight.ps1   # 暮色森林；-Reload 复用存�
 
 三家加载器各自都很成熟，但它们的存在方式决定了"混装"不是配置问题：入口、转换链、元数据、模块系统四层都冲突。现实里的方案通常是"选一家，另一家模组用 Connector 转"。这个项目想验证另一条路：**不改模组、不搬加载器，只在类加载这一层把缺的接口和方法补齐**，到底能走多远。
 
-目前走到：常用优化/信息类模组可以同日而语，暮色森林这种带 Access Widener、Attachment、自定义传送门的大型内容模组也能真实进出；Mixin 已由真实 SpongePowered Mixin 接管，标准注入族和 MixinExtras 都跑通。再往上（Forge 能力系统全量、Iris 的完整渲染管线、跨加载器事件总线）还没打穿。
+目前走到：常用优化/信息类模组可以同日而语，暮色森林这种带 Access Widener、Attachment、自定义传送门的大型内容模组也能真实进出；Mixin 已由真实 SpongePowered Mixin 接管，标准注入族和 MixinExtras 都跑通；Iris 1.12.3+mc26.3 已经能真实加载并进入标题界面。再往上（Forge 能力系统全量、Iris shaderpack 的完整渲染管线、跨加载器事件总线）还没打穿。
 
 ## License
 

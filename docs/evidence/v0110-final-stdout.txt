@@ -1,0 +1,19 @@
+ModWeft v0.1.10 - Iris 加载关键 stdout（直接启动，原始 Iris jar）
+来源：C:\Users\朱洪毅\AppData\Local\Temp\iris-anon3.out.log
+时间：2026-12-07 19:01
+
+[mixin] iris: skipped MixinOptions_Entrypoint (Mixin 0.8.7 ctor-INVOKE VerifyError)
+[loader] pre-registered 13 top-level mixin config(s) before entrypoints
+[loader] pre-registered ScreenMixin before Minecraft classes
+[mixin] apply mixins.iris.json:texture.MixinIdentifier from mod (unknown) from net.minecraft.resources.Identifier
+[mixin] apply mixins.iris.json:MixinSystemReport from mod (unknown) from net.minecraft.SystemReport
+...
+[19:01:28] [STDOUT]: [mixin] generated anonymous synthetic: net.minecraft.client.Options$Anonymous$96a1caa2358a30f3a6a35ff1c6c7dbc8 (1122 bytes)
+[19:01:28] [STDOUT]: [mixin] anonymous synthetic defined: net.minecraft.client.Options$Anonymous$96a1caa2358a30f3a6a35ff1c6c7dbc8 (1122 bytes)
+[19:01:28] [STDOUT]: [agent] Iris early init after Options.<init>
+[19:01:33] Shaders are disabled because no valid shaderpack is selected
+[19:01:44] Creating pipeline for dimension minecraft:overworld
+[19:01:44] [STDOUT]: [splash] title screen ready
+[19:01:45] [STDOUT]: [splash] title screen first frame
+
+说明：`...` 处省略的是其余 mixins.iris.* apply 行；完整日志 3,880 行、392,652 B。

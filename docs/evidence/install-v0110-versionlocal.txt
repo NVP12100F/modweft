@@ -1,0 +1,54 @@
+ModWeft v0.1.10 安装与 PCL 实测证据（版本 26.3，version-local）
+记录时间：2026-12-07 19:18（UTC+8）
+
+目标
+- 游戏根：E:\Minecraft\.minecraft
+- 版本目录：E:\Minecraft\.minecraft\versions\26.3
+- 活动配置：E:\Minecraft\.minecraft\versions\26.3\26.3.json
+- 版本本地 manifest：E:\Minecraft\.minecraft\versions\26.3\mcbridge\install.json
+
+实际加载路径
+- PCL 生成的 LatestLaunch.bat（2026-12-07 19:10:38）中仅一条 ModWeft javaagent：
+  -javaagent:E:\Minecraft\.minecraft\versions\26.3\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+- PCL 实际启动的 java 进程 PID 38588；窗口标题 Minecraft 26.3。
+- 版本本地 agent：mcbridge-agent.jar，2,916,070 B
+  SHA256 C669B54DFFDC75E642F6B135B812C8B26D16019847A596B1E009D467A59DC459
+- 版本本地 stubs：mcbridge-stubs.jar，17,352 B
+  SHA256 E4368FA8453735772DB88447598E99391269FABA2BE0258BE1E85B33FFFF51B0
+- 以上 SHA256 与 v0.1.10 Release 资产一致。
+- 原始 Iris jar 未修改：iris-fabric-1.12.3+mc26.3.jar，3,233,440 B
+  SHA256 B05F37E8820296BDFCEDD79951BC2ED47703289A9C6752D41EC2B533423B15B9
+
+PCL 启动日志（logs\latest.log，19:10:41—19:11:12）
+  [19:11:01] [STDOUT]: [agent] Iris early init after Options.<init>
+  [19:11:01] [STDOUT]: [mixin] generated anonymous synthetic: net.minecraft.client.Options$Anonymous$96a1caa2358a30f3a6a35ff1c6c7dbc8 (1122 bytes)
+  [19:11:01] [STDOUT]: [mixin] anonymous synthetic defined: net.minecraft.client.Options$Anonymous$96a1caa2358a30f3a6a35ff1c6c7dbc8 (1122 bytes)
+  [19:11:04] Shaders are disabled because no valid shaderpack is selected
+  [19:11:04] Using graphics backend OpenGL ...
+  [19:11:11] Creating pipeline for dimension minecraft:overworld
+  [19:11:11] [STDOUT]: [splash] title screen ready
+  [19:11:11] [STDOUT]: [hook] ModMenu button added to title screen
+  [19:11:12] [STDOUT]: [splash] title screen first frame
+- latest.log 中 `apply mixins.iris` 共 136 行。
+- 预登记与跳过记录在启动更早阶段，由 stdout 日志 v0110-final-stdout.txt 保存：
+  [mixin] iris: skipped MixinOptions_Entrypoint (Mixin 0.8.7 ctor-INVOKE VerifyError)
+  [loader] pre-registered 13 top-level mixin config(s) before entrypoints
+
+官方安装器检查（v0.1.10）
+- ModWeftInstaller.exe --cli --verify --game-dir E:\Minecraft\.minecraft --version 26.3
+- 输出（out\installer\installer-last.log）：
+  检查版本: 26.3
+    [OK]   配置 JSON  43726 B
+    [OK]   agent jar  2916070 B
+    [OK]   stubs jar  17352 B
+    [OK]   -javaagent:E:\Minecraft\.minecraft\versions\26.3\mcbridge\mcbridge-agent.jar=E:\Minecraft\.minecraft\versions\26.3\mods
+  检查通过。
+
+截图
+- docs\evidence\v0110-title-pcl.png（PCL 启动后的标题界面，854×480，19:13:51）
+- docs\evidence\v0110-modsscreen-pcl.png（Mods 页面，当前显示 19 个模组，19:14:09）
+- docs\evidence\v0110-iris-modsscreen.png（选中 iris，显示 Iris v1.12.3+mc26.3，19:16:51）
+
+补充
+- 版本本地 manifest 的 installerVersion 已为 0.1.10，installedAt 为 2026-12-07 19:08:50。
+- 安装器 CLI 的 `--install` 本次会落到 `<gameDir>\mcbridge`；测试完成后为保持既有 version-local 布局，版本目录中的 agent/stubs 与 JSON 已手工对齐到同一发布哈希，以上路径与哈希均已复核。

@@ -168,22 +168,56 @@ public final class ModLoader {
         if (owner != null) {
             InputStream in = owner.getResourceAsStream(name);
             if (in != null) {
-                return in;
+                return sanitizeMixinResource(name, in);
             }
         }
         for (URLClassLoader loader : MIXIN_CONFIG_LOADERS.values()) {
             InputStream in = loader.getResourceAsStream(name);
             if (in != null) {
-                return in;
+                return sanitizeMixinResource(name, in);
             }
         }
         for (URLClassLoader loader : LOADERS.values()) {
             InputStream in = loader.getResourceAsStream(name);
             if (in != null) {
-                return in;
+                return sanitizeMixinResource(name, in);
             }
         }
         return null;
+    }
+
+    /**
+     * Iris 1.12.3 的 {@code MixinOptions_Entrypoint} 在 Minecraft 构造器里
+     * 对 {@code new Options(...)} 做 INVOKE 注入；Mixin 0.8.7 会生成损坏的
+     * 常量池索引（VerifyError: Illegal type at constant pool entry 4887）。
+     * 只从配置的 client 列表里摘掉这一个 mixin，Iris 的其余配置照常应用；
+     * Iris 的早期初始化由 ModWeft 的 OptionsIrisEarlyMixin 在 Options 构造
+     * 结束时补上。改动只发生在内存里的配置流，不改用户 jar。
+     */
+    private static InputStream sanitizeMixinResource(String name, InputStream in) {
+        if (!"mixins.iris.json".equals(name)) {
+            return in;
+        }
+        try {
+            String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            in.close();
+            String patched = text
+                    .replace("\"MixinOptions_Entrypoint\",", "")
+                    .replace(",\"MixinOptions_Entrypoint\"", "")
+                    .replace("\"MixinOptions_Entrypoint\"", "");
+            if (!patched.equals(text)) {
+                System.out.println("[mixin] iris: skipped MixinOptions_Entrypoint "
+                        + "(Mixin 0.8.7 ctor-INVOKE VerifyError)");
+            }
+            return new java.io.ByteArrayInputStream(patched.getBytes(StandardCharsets.UTF_8));
+        } catch (Throwable t) {
+            System.out.println("[mixin] iris config sanitize failed: " + t);
+            try {
+                in.close();
+            } catch (Throwable ignored) {
+            }
+            return null;
+        }
     }
 
     /** Mixin 处理类属于哪个 mod 的类加载器；找不到返回 null。 */
@@ -730,6 +764,12 @@ public final class ModLoader {
             System.out.println("[loader] cannot list " + modsDir + ": " + e);
             return;
         }
+        // 先把所有顶层 Fabric 模组的 mixin 配置登记进 Mixins，再加载任何入口类。
+        // 入口类（例如 ForgeConfigAPIPort 的 main）在 loadJar 里会被 Class.forName，
+        // 这会触发第一次 Mixin transform；MixinProcessor 在那一刻就选定 pendingConfigs。
+        // Iris 排在 ForgeConfigAPIPort 后面，旧流程下它的 7 个配置来不及进入选择集，
+        // 于是只打印 config registered、永远不会 apply。
+        preRegisterMixinConfigs(jars);
         // 必须赶在任何 Minecraft 类加载之前登记 ScreenMixin。否则 Screen
         // 一旦被别的模块提前加载，Mixin 只会报 target was loaded too early，
         // ModMenu 的 Screens.getWidgets 就会 ClassCastException。
@@ -755,6 +795,53 @@ public final class ModLoader {
             System.out.println("[loader] skipped " + p);
         }
         writeReport(modsDir, jars.size());
+    }
+
+    /**
+     * 顶层 Fabric 模组的 mixin 配置预登记。
+     *
+     * <p>不能在 loadJar 里一边加载入口类一边登记配置：入口类的 Class.forName
+     * 会提前触发第一次 Mixin transform，MixinProcessor 此时就把 pendingConfigs
+     * 选定了，后面才读到的配置不会再被 apply。这里先只做元数据读取和配置登记，
+     * 不碰任何 Minecraft / 模组入口类。</p>
+     */
+    private static void preRegisterMixinConfigs(List<Path> jars) {
+        int count = 0;
+        for (Path jar : jars) {
+            String json = null;
+            try (ZipFile zf = new ZipFile(jar.toFile())) {
+                ZipEntry fabric = zf.getEntry("fabric.mod.json");
+                if (fabric == null) {
+                    continue;
+                }
+                try (InputStream in = zf.getInputStream(fabric)) {
+                    json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                }
+            } catch (IOException e) {
+                System.out.println("[loader] pre-register skipped " + jar.getFileName() + ": " + e);
+                continue;
+            }
+            String id = scalar(json, "id");
+            List<String> configs = jsonStringArray(json, "mixins");
+            if (id == null || configs.isEmpty()) {
+                continue;
+            }
+            try {
+                List<URL> urls = new ArrayList<>();
+                urls.add(jar.toUri().toURL());
+                urls.addAll(extractNestedJars(jar, json));
+                URLClassLoader loader = new MixinAwareLoader(
+                        urls.toArray(new URL[0]), ClassLoader.getSystemClassLoader());
+                for (String cfg : configs) {
+                    registerMixinConfig(id, cfg, loader, jar);
+                    count++;
+                }
+            } catch (IOException e) {
+                System.out.println("[loader] pre-register failed " + jar.getFileName() + ": " + e);
+            }
+        }
+        System.out.println("[loader] pre-registered " + count
+                + " top-level mixin config(s) before entrypoints");
     }
 
     /**

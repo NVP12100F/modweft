@@ -574,6 +574,37 @@ missing classes:  (none)
 - 完整片段：`docs/evidence/v019-final-stdout.txt`
 - 无新 crash report；最新仍是 `crash-2026-12-06_16.48.58-client.txt`
 
+## v0.1.10：Iris 真正加载（2026-12-07）
+
+Iris 此前只打印 `config registered`、从不 `apply`：`ModLoader.scan` 按 jar 顺序加载入口类，ForgeConfigAPIPort 的入口先触发了第一次 Mixin transform，`MixinProcessor` 选 `pendingConfigs` 时 Iris 的配置还没登记。v0.1.10 先在加载任何入口类之前预登记所有顶层 Fabric mixin 配置，再加载入口。
+
+修完预登记后 Iris 大量 `apply`，但 `MixinOptions_Entrypoint` 在 `Minecraft.<init>` 对 `new Options(...)` 的 INVOKE 注入会被 Mixin 0.8.7 编成损坏常量池（`VerifyError: Illegal type at constant pool entry 4887`）。没有改 Iris jar，而是在 `openMixinResource` 里内存清洗 `mixins.iris.json`，只摘掉这一个 mixin；Iris 的早期初始化改由 `OptionsIrisEarlyMixin` 在 `Options.<init>` TAIL 补上。Iris 的 `MixinOptions_CloudsOverride` 还会生成 `Options$Anonymous$...` 合成类，`MixinBridge` 现在记录目标类引用的匿名合成类，并在 Options 构造完成时用 `privateLookupIn(...).defineClass(...)` 主动定义，避免 `NoClassDefFoundError`。
+
+实测（原始 Iris jar，SHA256 `B05F37...`，未改 jar）：
+
+```
+[mixin] iris: skipped MixinOptions_Entrypoint (Mixin 0.8.7 ctor-INVOKE VerifyError)
+[loader] pre-registered 13 top-level mixin config(s) before entrypoints
+[mixin] apply mixins.iris.json:texture.MixinIdentifier ... from net.minecraft.resources.Identifier
+...
+[mixin] generated anonymous synthetic: net.minecraft.client.Options$Anonymous$96a1caa2358a30f3a6a35ff1c6c7dbc8 (1122 bytes)
+[mixin] anonymous synthetic defined: net.minecraft.client.Options$Anonymous$96a1caa2358a30f3a6a35ff1c6c7dbc8 (1122 bytes)
+[agent] Iris early init after Options.<init>
+Shaders are disabled because no valid shaderpack is selected
+Creating pipeline for dimension minecraft:overworld
+[splash] title screen ready
+[splash] title screen first frame
+```
+
+- PCL 实际启动的 PID 38588，`LatestLaunch.bat` 中 javaagent 为版本本地路径；标题界面 854×480，`latest.log` 共 136 条 `apply mixins.iris`。
+- 标题界面：`docs/evidence/v0110-title-pcl.png`
+- Mods 页面（19 个模组）：`docs/evidence/v0110-modsscreen-pcl.png`
+- 选中 `iris`：`docs/evidence/v0110-iris-modsscreen.png`，显示 `Iris v1.12.3+mc26.3`
+- 安装与路径证据：`docs/evidence/install-v0110-versionlocal.txt`
+- 关键 stdout：`docs/evidence/v0110-final-stdout.txt`
+- PCL 启动脚本：`docs/evidence/v0110-pcl-latestlaunch.bat`
+- 无新 crash report。
+
 ## 复现
 
 ```powershell
