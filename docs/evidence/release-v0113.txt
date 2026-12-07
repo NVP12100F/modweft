@@ -1,0 +1,14 @@
+ModWeft v0.1.13 Release evidence
+Date: 2026-12-07 23:45:30 +08:00
+Release: https://github.com/NVP12100F/modweft/releases/tag/v0.1.13
+Release id: 472526213
+Tag: v0.1.13
+Commit: ebbe02325e5a9628bc26f800f1b03febe6b5e06f
+Prerelease: true
+
+Assets (GitHub API state=uploaded, digest=sha256):
+- ModWeftInstaller.exe  id 846234351  2,965,504 B  sha256:904b23226edb6d503b93019fa6671d1f776ff7c9aca6ce9e32a77d94aaaaf9fd
+- mcbridge-agent.jar    id 846234415  2,919,144 B  sha256:42141356ea41766796811edb01771fd48a403f61d1c86ee5de5a6ffd47e368d1
+- mcbridge-stubs.jar    id 846234336     18,642 B  sha256:da5e2bd0755d062562c7780f8d886846fe01da1e00148d148199858d5b1e32ef
+
+Local build artifacts match the uploaded sizes and SHA256 above.
