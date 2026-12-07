@@ -1,0 +1,10 @@
+Release: v0.1.12
+id: 472371075
+tag: v0.1.12
+target: main
+url: https://github.com/NVP12100F/modweft/releases/tag/v0.1.12
+prerelease: True
+assets:
+  mcbridge-agent.jar id=845787726 state=uploaded size=2918380 digest=sha256:358d5c98d9d85ef399945719ce4bb175a4ecce07a4af7826746531d9e42b382f
+  mcbridge-stubs.jar id=845788021 state=uploaded size=18642 digest=sha256:41858d767a4b0cc08fecb91076603190c6a015d0a82adb6ad1fa4b5513dfc0ca
+  ModWeftInstaller.exe id=845787470 state=uploaded size=2964992 digest=sha256:95c13b4a1f5146eafb98d8e53e34ea38b51d46f527c956a76f2a7ddf79d2d651
