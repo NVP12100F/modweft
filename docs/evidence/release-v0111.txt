@@ -1,0 +1,19 @@
+# v0.1.11 Release 验证
+
+- Release: https://github.com/NVP12100F/modweft/releases/tag/v0.1.11
+- release id: 472297990
+- prerelease: true
+- commit: 5f7b21c57929c079f7c57c2231f98db0ef6e8609
+- tag: v0.1.11
+
+| asset | id | bytes | SHA256 |
+|---|---:|---:|---|
+| ModWeftInstaller.exe | 845564583 | 2,962,432 | DAED85B8DF4C12FA71AED45E3BFBC9AB581C66D260086E0FEBDB70CD4B02DA7D |
+| mcbridge-agent.jar | 845564841 | 2,917,165 | A0EEEED2669C75B22639AE8E47C37FCD35145C673BD2BFFD4C59DFC21D4972E3 |
+| mcbridge-stubs.jar | 845565282 | 17,352 | 5C32924A53F85BB41343EF47A19C9D2145272691200995413165FD4E285811CC |
+
+GitHub API 返回的 `digest` 与本地 SHA256 一致，三个资产均为 `uploaded`，`browser_download_url` 指向 `v0.1.11`。
+
+实测证据：`install-v0111-versionlocal.txt`、`v0111-title-watermark.png`、`v0111-watermark-closeup.png`、`v0111-watermark-stdout.txt`。
+
+发布说明：主菜单右下角显示“已修改 / ModWeft v0.1.11”；PCL 实际加载版本本地 agent；同一次启动中 Iris 仍正常 apply 并进入标题界面。
