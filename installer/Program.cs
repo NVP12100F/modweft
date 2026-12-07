@@ -12,9 +12,9 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("把 ModWeft 安装到 Minecraft 版本配置")]
 [assembly: AssemblyProduct("ModWeft")]
 [assembly: AssemblyCompany("ModWeft")]
-[assembly: AssemblyVersion("0.1.10.0")]
-[assembly: AssemblyFileVersion("0.1.10.0")]
-[assembly: AssemblyInformationalVersion("0.1.10")]
+[assembly: AssemblyVersion("0.1.11.0")]
+[assembly: AssemblyFileVersion("0.1.11.0")]
+[assembly: AssemblyInformationalVersion("0.1.11")]
 
 namespace ModWeftInstaller
 {
@@ -52,7 +52,7 @@ namespace ModWeftInstaller
 
     internal sealed class InstallerEngine
     {
-        public const string InstallerVersion = "0.1.10";
+        public const string InstallerVersion = "0.1.11";
         private const string AgentResource = "ModWeftInstaller.Payload.mcbridge-agent.jar";
         private const string StubsResource = "ModWeftInstaller.Payload.mcbridge-stubs.jar";
 

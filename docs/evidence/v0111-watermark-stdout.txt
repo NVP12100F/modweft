@@ -1,0 +1,12 @@
+ModWeft v0.1.11 主菜单水印关键 stdout
+来源：E:\Minecraft\.minecraft\versions\26.3\logs\latest.log
+时间：2026-12-07 20:52
+
+[20:52:07] [STDOUT]: [mixin] apply mixins.iris.json:shadows.MixinBeaconRenderer from mod (unknown) from net.minecraft.client.renderer.blockentity.BeaconRenderer
+[20:52:07] [STDOUT]: [mixin] apply mixins.iris.compat.sodium.json:EnumOptionBuilderImplAccessor from mod (unknown) from net.caffeinemc.mods.sodium.client.config.builder.EnumOptionBuilderImpl
+[20:52:07] Creating pipeline for dimension minecraft:overworld
+[20:52:07] [STDOUT]: [hook] ModWeft watermark added: 已修改 / ModWeft v0.1.11 at 303,220
+[20:52:07] [STDOUT]: [hook] ModWeft watermark added: 已修改 / ModWeft v0.1.11 at 303,220
+[20:52:08] [STDOUT]: [splash] title screen first frame
+
+说明：日志中出现两次 watermark 记录，是因为 TitleScreen 在当前启动里被构造/初始化了两次；截图只显示一行。

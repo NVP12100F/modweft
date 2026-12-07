@@ -133,6 +133,91 @@ public final class Hook {
 
     private Hook() {}
 
+    private static final String TITLE_WATERMARK =
+            "已修改 / ModWeft v" + Version.MODWEFT_VERSION;
+
+    /**
+     * 主菜单右下角的运行时水印。用 StringWidget 而不是改渲染管线，
+     * 这样不依赖 26.3 的 GuiGraphicsExtractor 签名，也不会挡住按钮。
+     */
+    private static void addVersionWatermark() {
+        try {
+            Class<?> mcClass = Class.forName("net.minecraft.client.Minecraft");
+            Object mc = mcClass.getMethod("getInstance").invoke(null);
+            if (mc == null) {
+                return;
+            }
+            Object gui = mcClass.getField("gui").get(mc);
+            Class<?> screenClass = Class.forName("net.minecraft.client.gui.screens.Screen");
+            Object screen = gui.getClass().getMethod("screen").invoke(gui);
+            if (screen == null
+                    || !"net.minecraft.client.gui.screens.TitleScreen"
+                    .equals(screen.getClass().getName())) {
+                return;
+            }
+            synchronized (MODMENU_TITLE_BUTTONS) {
+                // 标题界面可能重新 init；已有同一个水印就不要再叠一层。
+                try {
+                    java.util.List<?> children =
+                            (java.util.List<?>) screenClass.getMethod("children").invoke(screen);
+                    for (Object child : children) {
+                        try {
+                            Object childMessage = child.getClass()
+                                    .getMethod("getMessage").invoke(child);
+                            if (childMessage != null
+                                    && TITLE_WATERMARK.equals(childMessage.toString())) {
+                                return;
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            Class<?> componentClass = Class.forName("net.minecraft.network.chat.Component");
+            Object message = componentClass.getMethod("literal", String.class)
+                    .invoke(null, TITLE_WATERMARK);
+            Class<?> fontClass = Class.forName("net.minecraft.client.gui.Font");
+            Object font = mcClass.getField("font").get(mc);
+            int textWidth = (Integer) fontClass.getMethod("width", String.class)
+                    .invoke(font, TITLE_WATERMARK);
+            int screenWidth = screenClass.getField("width").getInt(screen);
+            int screenHeight = screenClass.getField("height").getInt(screen);
+            Class<?> stringWidgetClass = Class.forName(
+                    "net.minecraft.client.gui.components.StringWidget");
+            Object widget = stringWidgetClass.getConstructor(
+                            int.class, int.class, int.class, int.class,
+                            componentClass, fontClass)
+                    .newInstance(screenWidth - textWidth - 6, screenHeight - 20,
+                            textWidth, 9, message, font);
+            try {
+                stringWidgetClass.getMethod("setAlpha", float.class)
+                        .invoke(widget, 0.85f);
+            } catch (Throwable ignored) {
+            }
+            Class<?> listenerClass = Class.forName(
+                    "net.minecraft.client.gui.components.events.GuiEventListener");
+            java.lang.reflect.Method add = null;
+            for (Class<?> c = screen.getClass(); c != null; c = c.getSuperclass()) {
+                try {
+                    add = c.getDeclaredMethod("addRenderableWidget", listenerClass);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+            if (add == null) {
+                System.out.println("[hook] ModWeft watermark: addRenderableWidget not found");
+                return;
+            }
+            add.setAccessible(true);
+            add.invoke(screen, widget);
+            System.out.println("[hook] ModWeft watermark added: " + TITLE_WATERMARK
+                    + " at " + (screenWidth - textWidth - 6) + "," + (screenHeight - 20));
+        } catch (Throwable t) {
+            System.out.println("[hook] ModWeft watermark failed: " + t);
+        }
+    }
+
     /**
      * ModMenu 的 MixinTitleScreen 依赖 ScreenExtensions；如果 TitleScreen 在
      * mixin 配置登记前就被加载，Mixin 不会再补。这里不依赖 mixin，直接在
@@ -272,6 +357,7 @@ public final class Hook {
             // 主菜单构造完成，加载页可以退场了。
             LoadingScreen.titleReady();
             addModMenuButton();
+            addVersionWatermark();
         }
         Runnable hook = ModLoader.hookFor(marker);
         if (hook != null) {

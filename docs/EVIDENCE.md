@@ -605,6 +605,31 @@ Creating pipeline for dimension minecraft:overworld
 - PCL 启动脚本：`docs/evidence/v0110-pcl-latestlaunch.bat`
 - 无新 crash report。
 
+## v0.1.11：主菜单版本水印（2026-12-07）
+
+`Hook.addVersionWatermark()` 在 `TitleScreen.init` TAIL 通过 `StringWidget` 加一行运行时水印，文本由 `mcbridge.agent.Version.MODWEFT_VERSION` 生成：
+
+```
+已修改 / ModWeft v0.1.11
+```
+
+位置按当前 GUI 逻辑尺寸计算：`x = width - textWidth - 6`，`y = height - 20`；落在“退出游戏”按钮下方、版权行上方，不挡按钮。`addVersionWatermark()` 与 `addModMenuButton()` 独立，Mods 按钮已存在时仍会补水印。
+
+PCL 实测（Minecraft 26.3，版本本地 agent，PID 16636）：
+
+```
+[20:52:07] [STDOUT]: [hook] ModWeft watermark added: 已修改 / ModWeft v0.1.11 at 303,220
+[20:52:07] [STDOUT]: [hook] ModWeft watermark added: 已修改 / ModWeft v0.1.11 at 303,220
+[20:52:08] [STDOUT]: [splash] title screen first frame
+```
+
+- 完整标题界面：`docs/evidence/v0111-title-watermark.png`（854×480，20:52:21）
+- 右下角 2× 放大：`docs/evidence/v0111-watermark-closeup.png`
+- 安装/路径/哈希/verify 输出：`docs/evidence/install-v0111-versionlocal.txt`
+- 关键 stdout：`docs/evidence/v0111-watermark-stdout.txt`
+- 日志出现两次 watermark 是因为 TitleScreen 在当前启动里被构造/初始化两次；截图只显示一行。
+- 同一次启动里 Iris 仍在 apply `mixins.iris.*`，`Creating pipeline for dimension minecraft:overworld` 正常。
+
 ## 复现
 
 ```powershell
