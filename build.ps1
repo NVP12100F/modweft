@@ -87,6 +87,9 @@ $modules = @(
     # Fabric host 模式的最小 javaagent：不能依赖 ASM/Mixin，否则 JVM 把它追加到
     # system classpath 后，Fabric 的 LoaderUtil.verifyClasspath 会报 duplicate ASM。
     @{ Name = "fabricbootstrap"; Cp = @() },
+    # 独立 guest transformer：带自己的 ASM，由 fabricbootstrap 用 child loader 挂入，
+    # 不进入 Fabric 的 system classpath。
+    @{ Name = "fabricguest"; Cp = $asmJars },
     # 真 Mixin / Forge @Mod 的编译期注解桩：先编译，后面的模组才能拿它当 classpath
     @{ Name = "mixinstub";  Cp = @() },
     # Forge / NeoForge 运行期最小 API 桩：@Mod 构造器注入、事件总线、FML 环境
@@ -207,6 +210,12 @@ $fabricBootstrapMf = Join-Path $out "fabric-bootstrap.mf"
 & jar cfm $fabricBootstrapJar $fabricBootstrapMf -C $fabricBootstrapDir .
 if ($LASTEXITCODE -ne 0) { throw "打包失败: mcbridge-fabric-bootstrap.jar" }
 
+# guest transformer 独立成 jar，自己带 ASM，由 bootstrap 用 child loader 挂入。
+$fabricGuestJar = Join-Path $jars "mcbridge-fabric-guest.jar"
+& $Python (Join-Path $root "pack_fabric_guest.py") `
+    (Join-Path $out "fabricguest") $fabricGuestJar ($asmJars -join ";")
+if ($LASTEXITCODE -ne 0) { throw "打包失败: mcbridge-fabric-guest.jar" }
+
 # 顺手同步一份到游戏目录下的固定位置：启动器/JVM 参数指向那里，
 # 这样重新构建不会把正在被引用的路径删掉（out 目录每次构建都会清空）。
 if (-not $SkipDeploy) {
@@ -215,6 +224,8 @@ if (-not $SkipDeploy) {
     Copy-Item (Join-Path $jars "mcbridge-agent.jar") (Join-Path $stable "mcbridge-agent.jar") -Force
     # Fabric host 配置使用这个最小 agent，不能使用包含 shaded ASM 的完整 agent。
     Copy-Item (Join-Path $jars "mcbridge-fabric-bootstrap.jar") (Join-Path $stable "mcbridge-fabric-bootstrap.jar") -Force
+    # guest transformer 与 bootstrap 必须同目录；bootstrap 按自己的位置找它。
+    Copy-Item (Join-Path $jars "mcbridge-fabric-guest.jar") (Join-Path $stable "mcbridge-fabric-guest.jar") -Force
     # stub jar 必须跟 agent 同目录：premain 会按 agent jar 的位置去找它（同目录、同名约定）。
     Copy-Item (Join-Path $jars "mcbridge-stubs.jar") (Join-Path $stable "mcbridge-stubs.jar") -Force
     Write-Host "agent + stubs 已同步到 $stable"

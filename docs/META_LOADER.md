@@ -1,6 +1,6 @@
 # Meta-loader 架构（同进程混装）
 
-状态：设计已确认，Phase 0 已通过。  
+状态：设计已确认，Phase 0 / 0.5 已通过。  
 目标版本：ModWeft 0.2 系列。  
 最后更新：2026-12-08。
 
@@ -113,6 +113,27 @@ Phase 0 解决的是“agent 能不能在 Fabric Loader 启动时存在”。
 
 实测：Fabric Loader 0.20.1 + 66 模组 + 最小 bootstrap agent，标题界面和单人世界均正常，无 duplicate ASM。证据见 `docs/EVIDENCE.md` 的“Fabric Phase 0”章节。
 
+### 4.1 Phase 0.5：guest transformer 隔离
+
+Phase 0 只证明 agent 存在；Phase 0.5 进一步证明 **guest transformer 可以挂入，且不污染 Fabric classpath**。
+
+结构：
+
+```text
+mcbridge-fabric-bootstrap.jar   2,493 B   仅 FabricBootstrapAgent，无 ASM/Mixin/stub
+mcbridge-fabric-guest.jar     378,512 B   FabricGuestTransformer + org/objectweb/asm/*
+```
+
+bootstrap 用 `URLClassLoader(parent=platform)` 加载 guest jar，再 `Instrumentation.addTransformer`。guest 的 ASM 在 child loader 中，Fabric 的 system classpath 看不到它。
+
+实测：
+
+- guest transformer 收到 `net/minecraft/client/main/Main`、`net/minecraft/SharedConstants` 等类，`loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader`。
+- `Loading 66 mods:`，进入单人世界，`logged in with entity id 60`。
+- 没有 duplicate ASM，没有 `LoaderUtil.verifyClasspath`。
+
+结论：FabricAdapter 可以直接复用这个挂载点；Phase 1 只需要把只读探针替换成真正的 Fabric patch / AW / mixin 配置注册。
+
 ## 5. Phase 1：FabricAdapter
 
 目标：让 Fabric 模组的发现、解析、入口、Mixin 配置由真实 Fabric Loader 代码处理，但游戏加载和 Mixin 由 meta-loader 持有。
@@ -203,7 +224,8 @@ Phase 2 的验收：
 | 阶段 | 状态 | 说明 |
 |---|---|---|
 | Phase 0 | 通过 | 最小 bootstrap agent 与 Fabric Loader 共存，66 模组进世界 |
-| Phase 1 | 未开始 | FabricAdapter 设计已定，代码未落地 |
+| Phase 0.5 | 通过 | guest transformer 从独立 classloader 挂入，自己的 ASM 不污染 Fabric classpath |
+| Phase 1 | 进行中 | FabricAdapter 设计已定，guest 挂载点已跑通，patch/AW/mixin 注册未落地 |
 | Phase 2 | 未开始 | NeoForgeAdapter 设计已定，代码未落地 |
 | Phase 3 | 未开始 | UnifiedMixinService / TransformerPipeline 未实现 |
 | Phase 4 | 未开始 | differential probe 未实现 |

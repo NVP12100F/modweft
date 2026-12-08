@@ -197,7 +197,46 @@ Phase 0 的目标不是让 ModWeft 接管 Fabric，而是先证明：**Fabric Lo
 
 `build.ps1` 新增 `fabricbootstrap` 模块，构建时生成：
 
-- `out/jars/mcbridge-fabric-bootstrap.jar`（1,508 B，SHA256 `09990AC1B25573399EE8308989584BCD13D07A21B8AAAC44CA33890FB2136988`）
+- `out/jars/mcbridge-fabric-bootstrap.jar`（Phase 0 初始版本 1,508 B；Phase 0.5 加入 guest loader 后 2,493 B，SHA256 `996EA9900A34640C44491EEFFDCF5E0318E1DA7DE5D023EAE8B63CE2BBBB53A4`）
 - 正常部署时同步到 `E:\Minecraft\.minecraft\mcbridge\mcbridge-fabric-bootstrap.jar`
 
 这个 jar 是 Phase 1 `FabricAdapter` 的挂载点：后续 guest transformer / FabricAdapter 从独立 classloader 加载，不再碰 Fabric 的 `-javaagent` classpath。
+
+## Phase 0.5：Fabric guest transformer 隔离（通过）
+
+### 目标
+
+证明 guest transformer 可以在 Fabric Knot 启动后挂入，且它自己的 ASM 不进入 Fabric 的 system classpath。
+
+### 实现
+
+- `mcbridge-fabric-bootstrap.jar`：仍然只有 `FabricBootstrapAgent`，无 ASM/Mixin/stub。
+- `mcbridge-fabric-guest.jar`：包含 `mcbridge/fabricguest/FabricGuestTransformer.class` 和 `org/objectweb/asm/*`。
+- bootstrap 用 `URLClassLoader(parent=platform)` 加载 guest jar，再 `Instrumentation.addTransformer`。
+- guest transformer 只读取 `net.minecraft.*` 的类名和字节数，返回 `null`，不修改字节码。
+
+### 实测
+
+- bootstrap：`[fabric-bootstrap] guest transformer installed: mcbridge-fabric-guest.jar (isolated classloader)`
+- guest 看到 Minecraft 类：
+  - `net/minecraft/client/main/Main`，`loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader`，21,788 B
+  - `net/minecraft/client/main/SilentInitException`，627 B
+  - `net/minecraft/SharedConstants`，12,976 B
+  - `net/minecraft/network/chat/Component`，13,676 B
+- `Loading 66 mods:`
+- `SuperPlayer[local:E:ce0cb435] logged in with entity id 60 at (2.5, 69.0, 6.5)`
+- 没有 duplicate ASM，没有 `LoaderUtil.verifyClasspath`
+- 标题界面 `Minecraft 26.3（66 个模组）`，进入单人世界正常
+
+### 证据
+
+- 标题：`docs/evidence/fabric-phase05-title.png`（580,973 B，SHA256 `7E4BD45A2C7047E8EFCCE95F76E4DD4FF0143C3AE7A986D51424AB23F72B7D87`）
+- 世界：`docs/evidence/fabric-phase05-world.png`（972,862 B，SHA256 `8A8D91424CF9E85A03C7A3AED0E47065BCCEDEDA9270A2A71DEB35D61AD9AA73`）
+- 日志：`docs/evidence/fabric-phase05-launch.log`（32,245 B，SHA256 `2599E4C1D1058932A54D274F0689AFD524959474208AFB413A9FC13CA64199FD`）
+- 断言：`docs/evidence/fabric-phase05-verification.txt`
+
+### 结论
+
+- Fabric 的 `-javaagent` classpath 和 guest transformer classloader 已经分离。
+- guest transformer 能看到 `KnotClassLoader` 加载的 Minecraft 类，说明后续 FabricAdapter 可以在不替换 Knot 的前提下做 patch。
+- 当前 guest 仍是只读探针；Phase 1 要把它替换成真正的 FabricAdapter（AW、mixin 配置、入口/注册桥）。

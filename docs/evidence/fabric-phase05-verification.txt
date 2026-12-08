@@ -1,0 +1,41 @@
+ModWeft Phase 0.5 — Fabric guest transformer isolation
+Date: 2026-12-08 22:52 +08:00
+
+result=PASS
+phase=0.5
+minecraft=26.3
+java=25.0.1
+fabric_loader=0.20.1
+main_class=net.fabricmc.loader.impl.launch.knot.KnotClient
+mods_loaded=66
+bootstrap_jar=out/jars/mcbridge-fabric-bootstrap.jar
+bootstrap_size=2493
+bootstrap_sha256=996EA9900A34640C44491EEFFDCF5E0318E1DA7DE5D023EAE8B63CE2BBBB53A4
+guest_jar=out/jars/mcbridge-fabric-guest.jar
+guest_size=378512
+guest_sha256=31FB1D6AC672FE6879B839D0FAE41DDDD94E3F2EDBE9AC835A044B9C6D373472
+guest_contains_asm=true
+guest_parent=platform
+guest_isolated=true
+duplicate_asm=absent
+loader_verify_classpath_error=absent
+bootstrap_line=[fabric-bootstrap] premain, main=net.fabricmc.loader.impl.launch.knot.KnotClient, args=E:\Minecraft\.minecraft\versions\26.3\mods
+guest_install_line=[fabric-bootstrap] guest transformer installed: mcbridge-fabric-guest.jar (isolated classloader)
+guest_first_class=[fabric-guest] saw net/minecraft/client/main/Main loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader bytes=21788
+guest_second_class=[fabric-guest] saw net/minecraft/client/main/SilentInitException loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader bytes=627
+login_line=[22:50:49] [Server thread/INFO]: SuperPlayer[local:E:ce0cb435] logged in with entity id 60 at (2.5, 69.0, 6.5)
+title_screenshot=docs/evidence/fabric-phase05-title.png
+title_screenshot_size=580973
+title_screenshot_sha256=7E4BD45A2C7047E8EFCCE95F76E4DD4FF0143C3AE7A986D51424AB23F72B7D87
+world_screenshot=docs/evidence/fabric-phase05-world.png
+world_screenshot_size=972862
+world_screenshot_sha256=8A8D91424CF9E85A03C7A3AED0E47065BCCEDEDA9270A2A71DEB35D61AD9AA73
+launch_log=docs/evidence/fabric-phase05-launch.log
+launch_log_size=32245
+launch_log_sha256=2599E4C1D1058932A54D274F0689AFD524959474208AFB413A9FC13CA64199FD
+
+notes:
+- mcbridge-fabric-bootstrap.jar remains free of ASM/Mixin/stub classes; it is safe for Fabric's -javaagent classpath.
+- mcbridge-fabric-guest.jar contains org/objectweb/asm/*; it is loaded by URLClassLoader(parent=platform), so its ASM is not on Fabric's system classpath.
+- The guest transformer received net.minecraft classes loaded by KnotClassLoader, proving the guest hook can see the game classes without starting a second loader.
+- The transformer returns null (read-only probe); Phase 1 will replace it with FabricAdapter patches.

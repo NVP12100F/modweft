@@ -820,3 +820,42 @@ java.lang.IllegalStateException: duplicate ASM classes found on classpath:
 - `-javaagent` 只能承载无依赖的 bootstrap；guest transformer / FabricAdapter 必须从独立 jar + 独立 classloader 挂入。
 - 完整 ModWeft agent 仍用于 ModWeft host（原版 / NeoForge 方向），不能复用为 Fabric 的 `-javaagent`。
 - 这验证了 neutral host 路线的一个前提：Fabric 的 classpath 校验必须先被满足，之后才能谈 `FabricAdapter` 复用 `FabricLoaderImpl`。
+
+## Fabric Phase 0.5 — guest transformer 隔离（2026-12-08）
+
+### 实现
+
+- `src/fabricguest/mcbridge/fabricguest/FabricGuestTransformer.java`：实现 `ClassFileTransformer`，用 ASM `ClassReader` 读取 `net.minecraft.*` 类名。
+- `mcbridge-fabric-bootstrap.jar` 仅含 `FabricBootstrapAgent`，无 ASM/Mixin/stub。
+- `mcbridge-fabric-guest.jar` 包含 guest transformer + `org/objectweb/asm/*`。
+- bootstrap 从自己所在目录找 guest jar，用 `URLClassLoader(parent=platform)` 加载，再 `Instrumentation.addTransformer`。
+- guest transformer 是只读探针，返回 `null`，不修改字节码。
+
+### 实测
+
+- `[fabric-bootstrap] guest transformer installed: mcbridge-fabric-guest.jar (isolated classloader)`
+- `[fabric-guest] saw net/minecraft/client/main/Main loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader bytes=21788`
+- `[fabric-guest] saw net/minecraft/client/main/SilentInitException loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader bytes=627`
+- `[fabric-guest] saw net/minecraft/SharedConstants loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader bytes=12976`
+- `[fabric-guest] saw net/minecraft/network/chat/Component loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader bytes=13676`
+- `Loading 66 mods:`
+- `SuperPlayer[local:E:ce0cb435] logged in with entity id 60 at (2.5, 69.0, 6.5)`
+- 没有 duplicate ASM，没有 `LoaderUtil.verifyClasspath`
+
+### 证据
+
+- 标题：`docs/evidence/fabric-phase05-title.png`（580,973 B，SHA256 `7E4BD45A2C7047E8EFCCE95F76E4DD4FF0143C3AE7A986D51424AB23F72B7D87`）
+- 世界：`docs/evidence/fabric-phase05-world.png`（972,862 B，SHA256 `8A8D91424CF9E85A03C7A3AED0E47065BCCEDEDA9270A2A71DEB35D61AD9AA73`）
+- 日志：`docs/evidence/fabric-phase05-launch.log`（32,245 B，SHA256 `2599E4C1D1058932A54D274F0689AFD524959474208AFB413A9FC13CA64199FD`）
+- 断言：`docs/evidence/fabric-phase05-verification.txt`
+- 详细记录：`fabric-poc/RESULT.md` 的“Phase 0.5”章节
+
+### 产物
+
+- `mcbridge-fabric-bootstrap.jar`：2,493 B，SHA256 `996EA9900A34640C44491EEFFDCF5E0318E1DA7DE5D023EAE8B63CE2BBBB53A4`
+- `mcbridge-fabric-guest.jar`：378,512 B，SHA256 `31FB1D6AC672FE6879B839D0FAE41DDDD94E3F2EDBE9AC835A044B9C6D373472`
+- `build.ps1`：新增 `fabricguest` 模块与 `pack_fabric_guest.py` 打包步骤。
+
+### 结论
+
+guest transformer 能通过 `Instrumentation` 看到 `KnotClassLoader` 加载的 Minecraft 类，同时它的 ASM 与 Fabric 的 ASM 完全隔离。Phase 1 的 FabricAdapter 可以直接复用这个挂载点，不需要替换 Knot。
