@@ -1,0 +1,15 @@
+result=PASS
+timestamp=2026-12-08T21:30:16+08:00
+fabric_loader=0.20.1
+minecraft=26.3
+java=25
+mods_loaded=66
+agent_loaded=false
+window_title=Minecraft* 26.3 - 单人游戏
+load_line=[21:26:09] [main/INFO]: Loading 66 mods:
+login_line=[21:29:54] [Server thread/INFO]: SuperPlayer[local:E:9aa7f964] logged in with entity id 40 at (2.5, 69.0, 6.5)
+new_crash_reports=0
+world_screenshot=docs/evidence/fabric-poc-world.png
+title_screenshot=docs/evidence/fabric-poc-title.png
+post_join_errors=0
+nonfatal=tacz_modmenuapi_npe;offline_auth_401;realms_jwt;iris_biome_ice_caves;iris_end_of_frame;sodium_amd_workaround;tacz_stone_slab_variant

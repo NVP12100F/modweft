@@ -84,6 +84,9 @@ $modules = @(
     @{ Name = "bootprobe";  Cp = @("shared", "bridgemap") },
     # -javaagent：靠 bridgemap 的 ClassFile 在真实启动时改 Main，并顺手加载 mods
     @{ Name = "agent";      Cp = @("bridgemap", $mixinJar, $mixinExtrasJar, $mcJar) + $asmJars },
+    # Fabric host 模式的最小 javaagent：不能依赖 ASM/Mixin，否则 JVM 把它追加到
+    # system classpath 后，Fabric 的 LoaderUtil.verifyClasspath 会报 duplicate ASM。
+    @{ Name = "fabricbootstrap"; Cp = @() },
     # 真 Mixin / Forge @Mod 的编译期注解桩：先编译，后面的模组才能拿它当 classpath
     @{ Name = "mixinstub";  Cp = @() },
     # Forge / NeoForge 运行期最小 API 桩：@Mod 构造器注入、事件总线、FML 环境
@@ -191,12 +194,27 @@ Copy-Item (Join-Path $root "src\bridgemap\res\intermediary.tiny") `
 $agentDeps = (@($mixinJar, $mixinExtrasJar) + $asmJars) -join ";"
 & $Python (Join-Path $root "pack_agent.py") $root (Join-Path $jars "mcbridge-agent.jar") $agentDeps
 
+# Fabric host 模式用的独立最小 agent。它只有 premain，没有 ASM/Mixin/stub，
+# 因此不会和 Fabric Loader 自带的 ASM/Mixin 在 classpath 上冲突。
+$fabricBootstrapDir = Join-Path $out "fabricbootstrap"
+$fabricBootstrapJar = Join-Path $jars "mcbridge-fabric-bootstrap.jar"
+$fabricBootstrapMf = Join-Path $out "fabric-bootstrap.mf"
+@(
+    "Manifest-Version: 1.0",
+    "Premain-Class: mcbridge.fabricbootstrap.FabricBootstrapAgent",
+    ""
+) | Set-Content -LiteralPath $fabricBootstrapMf -Encoding ascii
+& jar cfm $fabricBootstrapJar $fabricBootstrapMf -C $fabricBootstrapDir .
+if ($LASTEXITCODE -ne 0) { throw "打包失败: mcbridge-fabric-bootstrap.jar" }
+
 # 顺手同步一份到游戏目录下的固定位置：启动器/JVM 参数指向那里，
 # 这样重新构建不会把正在被引用的路径删掉（out 目录每次构建都会清空）。
 if (-not $SkipDeploy) {
     $stable = Join-Path $McDir "mcbridge"
     New-Item -ItemType Directory -Force -Path $stable | Out-Null
     Copy-Item (Join-Path $jars "mcbridge-agent.jar") (Join-Path $stable "mcbridge-agent.jar") -Force
+    # Fabric host 配置使用这个最小 agent，不能使用包含 shaded ASM 的完整 agent。
+    Copy-Item (Join-Path $jars "mcbridge-fabric-bootstrap.jar") (Join-Path $stable "mcbridge-fabric-bootstrap.jar") -Force
     # stub jar 必须跟 agent 同目录：premain 会按 agent jar 的位置去找它（同目录、同名约定）。
     Copy-Item (Join-Path $jars "mcbridge-stubs.jar") (Join-Path $stable "mcbridge-stubs.jar") -Force
     Write-Host "agent + stubs 已同步到 $stable"

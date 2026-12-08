@@ -1,0 +1,36 @@
+ModWeft Phase 0 — Fabric host + thin bootstrap agent
+Date: 2026-12-08 22:43 +08:00
+
+result=PASS
+phase=0
+minecraft=26.3
+java=25.0.1
+fabric_loader=0.20.1
+fabric_api=0.167.0+26.3
+main_class=net.fabricmc.loader.impl.launch.knot.KnotClient
+game_dir=E:\Minecraft\.minecraft\versions\26.3
+mods_loaded=66
+agent_jar=out/jars/mcbridge-fabric-bootstrap.jar
+agent_size=1508
+agent_sha256=09990AC1B25573399EE8308989584BCD13D07A21B8AAAC44CA33890FB2136988
+agent_contains_asm=false
+agent_contains_mixin=false
+duplicate_asm=absent
+loader_verify_classpath_error=absent
+title_screenshot=docs/evidence/fabric-phase0-title.png
+title_screenshot_size=544995
+title_screenshot_sha256=5A5E55CBBF4E936BA5D129B19610B8F9FBCD5857B6A4089F9C773AB938E5282A
+world_screenshot=docs/evidence/fabric-phase0-world.png
+world_screenshot_size=973435
+world_screenshot_sha256=791B0C48CFF811E1407C09D426FB88ED8EBC0A17EECD79B2AEF40D122B8E906F
+launch_log=docs/evidence/fabric-phase0-launch.log
+launch_log_size=31112
+launch_log_sha256=A749DB63738E13993E930D64DA8666B6E4724E27FCB3D2CF3F88C7812840A02B
+bootstrap_line=[fabric-bootstrap] premain, main=net.fabricmc.loader.impl.launch.knot.KnotClient, args=E:\Minecraft\.minecraft\versions\26.3\mods
+mods_line=[22:40:54] [main/INFO]: Loading 66 mods:
+login_line=[22:42:11] [Server thread/INFO]: SuperPlayer[local:E:f0193232] logged in with entity id 50 at (2.5, 69.0, 6.5)
+
+notes:
+- The full mcbridge-agent.jar cannot be used as Fabric's -javaagent: the JVM appends the agent jar to the system classpath, and Fabric LoaderUtil.verifyClasspath sees its shaded ASM.
+- Agent.premain early-return only avoids ModWeft injection; it does not remove the agent jar from the Fabric classpath. The duplicate ASM error still occurs.
+- The thin mcbridge-fabric-bootstrap.jar contains only mcbridge/fabricbootstrap/FabricBootstrapAgent.class and a Premain-Class manifest entry. It has no ASM, Mixin, or Fabric stubs, so Fabric's verifyClasspath has nothing to reject.

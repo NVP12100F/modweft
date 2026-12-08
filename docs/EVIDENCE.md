@@ -737,3 +737,86 @@ v0.1.12 增加 `ModLoader.EXTRA_ENTRYPOINTS`，扫描时记录 `modmenu` 与 `so
 - `mcbridge-stubs.jar`：18,642 B，SHA256 `DA5E2BD0755D062562C7780F8D886846FE01DA1E00148D148199858D5B1E32EF`
 
 - GitHub Release：[v0.1.13](https://github.com/NVP12100F/modweft/releases/tag/v0.1.13)，id `472526213`，prerelease=true；资产 id / 大小 / SHA256 见 `docs/evidence/release-v0113.txt`。
+
+## 真实 Fabric Loader PoC — 26.3 + Fabric API + 66 模组进世界（2026-12-08）
+
+为验证“用真实 Fabric Loader 取代 ModWeft Fabric 桩”的路线，使用 Fabric Installer 1.1.0 安装 `fabric-loader-0.20.1-26.3`，以 `KnotClient` 直接启动，不加载 ModWeft javaagent，游戏目录指向 `E:\Minecraft\.minecraft\versions\26.3`，直接读取现有 `mods`。
+
+### 实测
+
+- 日志开头：`Loading Minecraft 26.3 with Fabric Loader 0.20.1`、`Loading 66 mods:`。
+- 加载 Fabric API 0.167.0+26.3、Sodium 0.9.4-beta.2+mc26.3、Iris 1.12.3+mc26.3、TACZ 1.2.0+fabric.26.3.R1-hotfix、ModMenu 21.0.2、ForgeConfigAPIPort 26.3.1、placeholder-api 3.2.0+26.3。
+- 标题界面正常，底部显示 66 个模组，无 ModWeft 水印（确认 agent 未加载）。
+- 点击“单人游戏”进入世界，日志出现 `SuperPlayer[local:E:9aa7f964] logged in with entity id 40 at (2.5, 69.0, 6.5)`；窗口标题 `Minecraft* 26.3 - 单人游戏`。
+- TACZ 正常同步：212 个工作台配方、203 个 tacz 命名空间条目、16 个管线预编译完成；右上角弹药 HUD 正常。
+- `crash-reports` 没有 21:26 之后的新报告；进入世界后日志无 `ERROR` / `FATAL` / `Exception`。
+- 非致命：TACZ ModMenuApi NPE、离线账号 401/Realms、Iris `BIOME_ICE_CAVES` 与 `end_of_frame` 警告、Sodium AMD workaround、TACZ 方块 ID `stone_slab variant` 警告。
+
+### 证据
+
+- 标题界面：`docs/evidence/fabric-poc-title.png`（629,146 B，SHA256 `B552CF4ECD082C7817ABEF0E07847B739692B9FE9B513AAEAA81A4E4FE30EC27`）
+- 进世界：`docs/evidence/fabric-poc-world.png`（945,205 B，SHA256 `7504B46AEAD81E21D3E0317F7CD489BA9FD10A3006D3CA55E9B49F32623D2F55`）
+- 完整 stdout：`docs/evidence/fabric-poc-launch.log`（32,135 B，SHA256 `FD460FE088C432554A54CD928E0308988345EFFB8C55BDE2040FF8B68C7259C4`）
+- 详细记录：`fabric-poc/RESULT.md`
+
+### 产品化待办
+
+- Fabric 配置 `inheritsFrom: 26.3` 会继承 `-javaagent`；正常启动器启动 Fabric 配置前，需要换成不含 ASM/Mixin 的独立最小 agent，不能只靠 `Agent.premain` 检测 `KnotClient` 后 return。原因：JVM 会把 `-javaagent` jar 追加到 system classpath，Fabric 的 `LoaderUtil.verifyClasspath` 仍会扫描到 shaded ASM。
+- 安装器需要负责 Fabric Loader 库、版本 JSON 与启动参数，不能只依赖手工 `launch-fabric.ps1`。
+
+## Fabric Phase 0 — 最小 bootstrap agent 与 Fabric Loader 共存（2026-12-08）
+
+### 问题
+
+完整 `mcbridge-agent.jar` 直接作为 Fabric 的 `-javaagent` 时，即使 `Agent.premain` 在检测到 `KnotClient` 后立即 return，Fabric 仍在 `Knot.<clinit>` 报：
+
+```text
+java.lang.IllegalStateException: duplicate ASM classes found on classpath:
+  jar:file:/E:/Minecraft/.minecraft/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar!/org/objectweb/asm/ClassReader.class,
+  jar:file:/C:/Users/.../modweft/out/jars/mcbridge-agent.jar!/org/objectweb/asm/ClassReader.class
+```
+
+原因不是 premain 继续注入，而是 JVM 把 `-javaagent` jar 追加到了 system classpath，Fabric 的 `LoaderUtil.verifyClasspath` 会扫描它。
+
+### 方案
+
+新增 `src/fabricbootstrap/mcbridge/fabricbootstrap/FabricBootstrapAgent.java`，构建出 `out/jars/mcbridge-fabric-bootstrap.jar`：
+
+- 只有 `mcbridge/fabricbootstrap/FabricBootstrapAgent.class`
+- 没有 ASM、Mixin、Fabric stub
+- `Premain-Class: mcbridge.fabricbootstrap.FabricBootstrapAgent`
+- 1,508 B，SHA256 `09990AC1B25573399EE8308989584BCD13D07A21B8AAAC44CA33890FB2136988`
+- `build.ps1` 新增 `fabricbootstrap` 模块，部署时同步到 `E:\Minecraft\.minecraft\mcbridge\mcbridge-fabric-bootstrap.jar`
+
+### 实测
+
+启动命令：
+
+```powershell
+& 'C:\Users\朱洪毅\Doubao\chats\2026-11-22\new-chat-1\modweft\fabric-poc\launch-fabric.ps1' `
+  -WithAgent `
+  -AgentJar 'C:\Users\朱洪毅\Doubao\chats\2026-11-22\new-chat-1\modweft\out\jars\mcbridge-fabric-bootstrap.jar'
+```
+
+结果：
+
+- `[fabric-bootstrap] premain, main=net.fabricmc.loader.impl.launch.knot.KnotClient, args=E:\Minecraft\.minecraft\versions\26.3\mods`
+- `Loading Minecraft 26.3 with Fabric Loader 0.20.1`
+- `Loading 66 mods:`
+- `SuperPlayer[local:E:f0193232] logged in with entity id 50 at (2.5, 69.0, 6.5)`
+- 没有 duplicate ASM，没有 `LoaderUtil.verifyClasspath` 报错
+- 标题界面显示 `Minecraft 26.3（66 个模组）`，进入单人世界正常渲染
+
+### 证据
+
+- 标题：`docs/evidence/fabric-phase0-title.png`（544,995 B，SHA256 `5A5E55CBBF4E936BA5D129B19610B8F9FBCD5857B6A4089F9C773AB938E5282A`）
+- 世界：`docs/evidence/fabric-phase0-world.png`（973,435 B，SHA256 `791B0C48CFF811E1407C09D426FB88ED8EBC0A17EECD79B2AEF40D122B8E906F`）
+- 日志：`docs/evidence/fabric-phase0-launch.log`（31,112 B，SHA256 `A749DB63738E13993E930D64DA8666B6E4724E27FCB3D2CF3F88C7812840A02B`）
+- 断言：`docs/evidence/fabric-phase0-verification.txt`
+- 详细记录：`fabric-poc/RESULT.md` 的“Phase 0”章节
+
+### 对 meta-loader 架构的约束
+
+- `-javaagent` 只能承载无依赖的 bootstrap；guest transformer / FabricAdapter 必须从独立 jar + 独立 classloader 挂入。
+- 完整 ModWeft agent 仍用于 ModWeft host（原版 / NeoForge 方向），不能复用为 Fabric 的 `-javaagent`。
+- 这验证了 neutral host 路线的一个前提：Fabric 的 classpath 校验必须先被满足，之后才能谈 `FabricAdapter` 复用 `FabricLoaderImpl`。

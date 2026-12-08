@@ -68,7 +68,33 @@ public final class Agent {
 
     private Agent() {}
 
+    /**
+     * Fabric Loader 的 Knot 自己拥有类加载、Mixin 和 Fabric API 语义。
+     * 在 Fabric host 模式下 ModWeft 只能作为 guest transformer 存在。
+     *
+     * <p>注意：这里的早退只防止 premain 继续做注入，不能解决 classpath 冲突。
+     * JVM 会把 -javaagent 的 jar 追加到 system classpath，Fabric 的
+     * LoaderUtil.verifyClasspath 仍会看到这个 jar 里的 shaded ASM。
+     * 因此 Fabric 配置必须使用独立的 mcbridge-fabric-bootstrap.jar；
+     * 这个完整 agent 只用于 ModWeft host（原版/NeoForge 方向）。</p>
+     */
+    private static boolean isFabricKnot() {
+        String command = System.getProperty("sun.java.command", "");
+        if (command.isBlank()) {
+            return false;
+        }
+        int space = command.indexOf(' ');
+        String mainClass = space < 0 ? command : command.substring(0, space);
+        return mainClass.equals("net.fabricmc.loader.impl.launch.knot.KnotClient")
+                || mainClass.startsWith("net.fabricmc.loader.impl.launch.knot.");
+    }
+
     public static void premain(String args, Instrumentation inst) {
+        if (isFabricKnot()) {
+            System.setProperty("mcbridge.agent.fabric_bypass", "true");
+            System.out.println("[agent] Fabric Knot detected, ModWeft agent bypassed (Phase 0)");
+            return;
+        }
         // PCL 等启动器可能在版本 JSON 之外再追加同一条 -javaagent。
         // 同一个 agent 加载两次会把 Mixin 应用两遍，第二个 agent 会把第一个
         // 生成的 handler$... 当成普通方法并要求 @Overwrite。这里让第一个

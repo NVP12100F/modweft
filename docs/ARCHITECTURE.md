@@ -2,6 +2,8 @@
 
 ModWeft 的全部工作发生在**类加载**这一层。它不启动 Fabric 的 `Knot`，也不启动 Forge 的 `ModLauncher`；它把自己挂在 `-javaagent` 上，抢在 `net.minecraft.client.main.Main` 之前接管，然后按需改写随后加载的类。
 
+> **2026-12-08 路线更新：** 同进程混装的目标改为 **neutral host + loader adapter**。Fabric Loader 与 NeoForge FML 都作为 adapter 嵌入 ModWeft，而不是让任一官方 Loader 当宿主。完整设计、五个硬约束、Phase 0 结论和后续阶段见 [META_LOADER.md](META_LOADER.md)。本文其余部分描述的是现有 ModWeft host 的实现，仍适用于原版 / NeoForge 方向；meta-loader 会复用其中的 `GameClassLoader`、`TransformerPipeline`、`UnifiedMixinService` 思路。
+
 ## 为什么不能"装三家加载器"
 
 | 冲突点 | Fabric | Forge / NeoForge |
