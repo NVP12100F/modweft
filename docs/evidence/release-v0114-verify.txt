@@ -1,0 +1,35 @@
+ModWeft v0.1.14 release verification
+Date: 2026-12-09 (Asia/Shanghai)
+Release: https://github.com/NVP12100F/modweft/releases/tag/v0.1.14
+
+[1] GitHub release assets downloaded with:
+gh release download v0.1.14 --dir out\release-verify --clobber
+
+[2] Downloaded asset hashes (SHA256)
+
+ModWeftInstaller.exe          3008000  843946B4A0855CF063A99A6B87EEA3B1B848D98F00F80900C5584FDEE90B9E71
+mcbridge-agent.jar            2958090  BAAE2DA6EFFE4B3E488E50C3D79E65271FEAF2D11D55F95FE8C02F976AD2F599
+mcbridge-stubs.jar              21977  E4A90F134BCF48701EE7E3E07C18BE91624748BFEC30A9E5D6C36501239601BB
+mcbridge-meta.jar               33694  C86D690251DAAAF3C6D70BBAF030F6A5C71CA0668A9054531D5C76F1D659ACFD
+mcbridge-fabric-adapter.jar     10636  EDF6A28BC6AF8342858F4951F8951AD566340F8ED3ACADE00DE473355FC9546E
+mcbridge-neoforge-adapter.jar    5976  6FDA4EC2843DF614ACE2CF95093D448F1606E214872DC362209AAE58CCEF6422
+
+[3] Build artifact comparison
+
+out/jars/mcbridge-agent.jar:
+2958090  BAAE2DA6EFFE4B3E488E50C3D79E65271FEAF2D11D55F95FE8C02F976AD2F599
+=> identical to the release asset and to the agent used in the Phase 4 world run.
+
+[4] Phase 4 test result
+
+Test set: mods-mixed6
+Title: Setting user: SuperPlayer; title screen first frame.
+World: Time elapsed: 2561 ms; logged in with entity id 60 at (2.5, 69.0, 6.5).
+Screenshots: docs/evidence/meta-phase4-title.png, docs/evidence/meta-phase4-world.png.
+DifferentialProbe: pass=true; see docs/evidence/meta-phase4-differential.json.
+
+[5] Caveat
+
+The release installer packages the same v0.1.14 agent/stubs. The default host's
+TACZ "Prepared gun pack sync" regression is still unresolved; v0.1.13 remains
+the recommended installer for normal modpacks.
