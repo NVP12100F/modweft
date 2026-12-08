@@ -1,0 +1,67 @@
+ModWeft Phase 4 verification
+Date: 2026-12-09 (Asia/Shanghai)
+Test set: E:\Minecraft\.minecraft\versions\26.3\mods-mixed6
+Build: build-meta-phase4b.log (exit 0)
+
+[1] Differential probe
+command: java -cp out\jars\mcbridge-meta.jar -Dmcbridge.fabric.adapter.jar=... -Dmcbridge.neoforge.adapter.jar=... -Dmcbridge.project.dir=. mcbridge.meta.DifferentialProbe ...
+artifact: docs/evidence/meta-phase4-differential.json
+sha256: 18CA1B019E59919FEB8A7AB7E8E3A4C2932417C8C5EAAAE2044B5858ECC8A947
+
+checks.jarsTotal=2
+checks.mergedJars=1
+checks.fabricOnlyJars=1
+checks.neoOnlyJars=0
+checks.unclaimedJars=0
+checks.claimedByBothJars=0
+checks.fabricActualMods=1
+checks.neoforgeActualMods=1
+checks.overlappingModIds=[]
+checks.fabricAdapterOk=true
+checks.neoforgeAdapterOk=true
+checks.pass=true
+
+[2] Meta-loader mixed launch
+log: docs/evidence/meta-phase4-launch.log
+sha256: A823F76AF25BEBB85FC26572A0BBA15773825871464BF914CEDD60A36791CFF1
+
+[meta] fabric adapter: mods=3 entrypoints=0 mixin_configs_registered=1 namespace=official
+[meta] neoforge adapter: mods=1 modlist=1 mixin_configs=1 mixin_configs_registered=1 at_files=1 errors=0
+[meta] pipeline=fabric-class-tweaker -> neoforge-access-transformer
+[meta] mixin configs flushed=2
+[01:11:04] Setting user: SuperPlayer
+[01:11:11] [STDOUT]: [splash] title screen first frame
+[01:12:07] Time elapsed: 2561 ms
+[01:12:08] SuperPlayer[local:E:6a0b5be1] logged in with entity id 60 at (2.5, 69.0, 6.5)
+
+[3] Screenshots
+title: docs/evidence/meta-phase4-title.png
+size: 705199
+sha256: 28491A7C5CB1A7D8A2CEB4BC47D2480EC744CF1144701639869202F27795EEA6
+
+world: docs/evidence/meta-phase4-world.png
+size: 453653
+sha256: 761B789B18AF8DDA24056A4F5D5814658C4F9087EB5ED3DBB20E23146AAD0F25
+
+[4] Official Fabric Loader 0.20.1 on the same directory
+log: docs/evidence/meta-phase4-official-fabric.log
+sha256: 14ECA9A103BE0BCCF3F8DA272DF17CCEC5D8A4821F1D2ED5168D53A9E19809B9
+result: FAIL before title, expected
+Immediate reason: [HARD_DEP_NO_CANDIDATE player_animation_library 1.2.10+mc.26.3
+  {depends fabric-resource-loader-v1 @ [*]}, ROOT_FORCELOAD_SINGLE ...]
+Reason: [HARD_DEP ... {depends fabric-resource-loader-v1 @ [*]},
+  HARD_DEP ... {depends fabric-command-api-v2 @ [*]}]
+explanation: merged jar's Fabric metadata has Fabric API hard dependencies;
+  meta-loader routes the merged jar to FML and does not resolve its Fabric side.
+
+[5] Official NeoForge runtime
+status: UNAVAILABLE on this machine
+checked: E:\Minecraft\.minecraft\versions has no NeoForge profile;
+  E:\Minecraft\.minecraft\libraries has no net/neoforged client runtime.
+reference: vendored FML 12.0.17 metadata adapter, not an official runtime claim.
+
+[6] Result
+Phase 4 meta-loader mixed launch: PASS
+Phase 4 differential probe (loader-side): PASS
+Phase 4 three-runtime differential: PARTIAL (official NeoForge runtime unavailable;
+  registry/event counters not yet instrumented)

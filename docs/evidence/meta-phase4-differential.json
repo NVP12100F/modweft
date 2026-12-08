@@ -1,0 +1,107 @@
+{
+  "phase": 4,
+  "gameDir": "E:\\Minecraft\\.minecraft\\versions\\26.3",
+  "modsDir": "E:\\Minecraft\\.minecraft\\versions\\26.3\\mods-mixed6",
+  "gameJar": "E:\\Minecraft\\.minecraft\\versions\\26.3\\26.3.jar",
+  "jars": [
+    {
+      "name": "PlayerAnimationLibMerged-1.2.10+mc.26.3.jar",
+      "size": 412466,
+      "sha256": "87DEFCD2665367CCAA1AFBC0AEFE993FA84D8132A66DBEA30D73D7F53A7AB144",
+      "classification": "merged",
+      "fabricMeta": true,
+      "neoMeta": true,
+      "fabricIds": [
+        "player_animation_library"
+      ],
+      "neoIds": [
+        "player_animation_library"
+      ],
+      "fabricMixinConfigs": [
+        "player_animation_library.mixins.json"
+      ],
+      "neoMixinConfigs": [
+      ]
+    },
+    {
+      "name": "[文本占位符 API] placeholder-api-3.2.0+26.3.jar",
+      "size": 254959,
+      "sha256": "D9A5351B42A8D79CFC2E7F2A471472F9E4DFF3B13874C8D420DBB93600B91A85",
+      "classification": "fabric-only",
+      "fabricMeta": true,
+      "neoMeta": false,
+      "fabricIds": [
+        "placeholder-api"
+      ],
+      "neoIds": [
+      ],
+      "fabricMixinConfigs": [
+      ],
+      "neoMixinConfigs": [
+      ]
+    }
+  ],
+  "fabric": {
+    "modCount": 3,
+    "modIds": [
+      "fabricloader",
+      "mixinextras",
+      "placeholder-api"
+    ],
+    "actualModIds": [
+      "placeholder-api"
+    ],
+    "namespace": "official",
+    "mainEntrypoints": 0,
+    "clientEntrypoints": 0,
+    "mixinConfigsByMod": {
+      "mixinextras": [
+        "mixinextras.init.mixins.json"
+      ]
+    },
+    "mixinConfigCount": 1
+  },
+  "neoforge": {
+    "modCount": 1,
+    "modIds": [
+      "player_animation_library"
+    ],
+    "modListSize": 1,
+    "mixinConfigCount": 1,
+    "mixinConfigs": [
+      "player_animation_library:player_animation_library.mixins.json"
+    ],
+    "accessTransformerRules": 1,
+    "errors": [
+    ]
+  },
+  "checks": {
+    "jarsTotal": 2,
+    "mergedJars": 1,
+    "fabricOnlyJars": 1,
+    "neoOnlyJars": 0,
+    "unclaimedJars": 0,
+    "claimedByBothJars": 0,
+    "allJarsClaimed": true,
+    "mergedRoutedToNeoOnly": true,
+    "fabricAdapterOk": true,
+    "neoforgeAdapterOk": true,
+    "fabricErrors": [
+    ],
+    "neoforgeErrors": [
+    ],
+    "fabricActualMods": 1,
+    "neoforgeActualMods": 1,
+    "fabricExpectedActualMods": 1,
+    "neoforgeExpectedActualMods": 1,
+    "fabricMatchesExpected": true,
+    "neoforgeMatchesExpected": true,
+    "overlappingModIds": [
+    ],
+    "noCrossAdapterDuplicates": true,
+    "fabricMixinConfigs": 1,
+    "neoforgeMixinConfigs": 1,
+    "mixinConfigsDiscovered": true,
+    "pass": true
+  }
+}

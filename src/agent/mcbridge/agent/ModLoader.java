@@ -463,6 +463,8 @@ public final class ModLoader {
             "fabric-resource-loader-v0",
             "fabric-block-getter-api-v2",
             "fabric-rendering-fluids-v1",
+            "fabric-command-api-v2",
+            "fabric-creative-tab-api-v1",
             "fabric-networking-api-v1"
     );
 
@@ -512,6 +514,23 @@ public final class ModLoader {
         }
     }
 
+    /**
+     * TACZ 1.2.0 的 ScopeMaskRenderer 直接读 RenderPipelines.MATRICES_FOG_SNIPPET，
+     * 但它自带的 tacz.accesswidener 没有这条规则；26.3 运行时该字段是 private。
+     * 这里补一条宿主 AW，避免 ScopeMaskRenderer 静态初始化时 IllegalAccessError。
+     */
+    private static void registerKnownAccessWideners() {
+        AW_RULES.computeIfAbsent("net/minecraft/client/renderer/RenderPipelines", k -> new ArrayList<>())
+                .add(new String[]{"accessible", "field", "MATRICES_FOG_SNIPPET",
+                        "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;"});
+        AW_RULES.computeIfAbsent("net/minecraft/client/renderer/RenderPipelines", k -> new ArrayList<>())
+                .add(new String[]{"accessible", "field", "ENTITY_SNIPPET",
+                        "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;"});
+        AW_RULES.computeIfAbsent("net/minecraft/client/renderer/item/ItemModels", k -> new ArrayList<>())
+                .add(new String[]{"accessible", "field", "ID_MAPPER",
+                        "Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;"});
+    }
+
     private static void preloadServerNetworkingTargets() {
         String[] targets = {
                 "net.minecraft.server.network.ServerCommonPacketListenerImpl",
@@ -538,6 +557,8 @@ public final class ModLoader {
                 "fabric-resource-loader-v0",
                 "fabric-block-getter-api-v2",
                 "fabric-rendering-fluids-v1",
+                "fabric-command-api-v2",
+                "fabric-creative-tab-api-v1",
                 "fabric-networking-api-v1"
         );
         Map<String, Object[]> found = new LinkedHashMap<>();
@@ -839,6 +860,8 @@ public final class ModLoader {
         // 顶层 Access Widener 必须先于任何目标类预加载；ForgeConfigAPIPort
         // 需要把 ServerCommonPacketListenerImpl.connection 放宽为 public。
         preRegisterAccessWideners(jars);
+        // 少数模组把自己的 AW 规则漏了；这里补已知的宿主成员。
+        registerKnownAccessWideners();
         // 所有嵌套模块的 mixin 配置必须在第一次 transform 前登记完。
         preRegisterWhitelistedNestedModules(jars);
         preloadServerNetworkingTargets();

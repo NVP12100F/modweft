@@ -859,3 +859,38 @@ java.lang.IllegalStateException: duplicate ASM classes found on classpath:
 ### 结论
 
 guest transformer 能通过 `Instrumentation` 看到 `KnotClassLoader` 加载的 Minecraft 类，同时它的 ASM 与 Fabric 的 ASM 完全隔离。Phase 1 的 FabricAdapter 可以直接复用这个挂载点，不需要替换 Knot。
+
+## Phase 4 — 混合加载与 Differential Probe（2026-12-09）
+
+### 实现
+
+- `src/meta/mcbridge/meta/DifferentialProbe.java`：扫描 mods 目录，按 Fabric / NeoForge 元数据分类每个 jar，分别运行两个 adapter，断言路由不重叠，输出 JSON。
+- `FabricAdapterImpl.filterFabricOnly`：含 `META-INF/neoforge.mods.toml` 的 merged jar 不再进入 Fabric 发现。
+- `MetaHost` 统一 pipeline：`fabric-class-tweaker` → `neoforge-access-transformer`。
+- `UnifiedMixinService`：Fabric / Neo mixin 配置在 Mixin 初始化后统一 flush。
+
+### 实测
+
+- 验收集 `mods-mixed6`：Fabric-only `placeholder-api` + 双元数据 `PlayerAnimationLibMerged`。
+- `[meta] fabric adapter: mods=3 entrypoints=0 mixin_configs_registered=1 namespace=official`
+- `[meta] neoforge adapter: mods=1 modlist=1 mixin_configs=1 mixin_configs_registered=1 at_files=1 errors=0`
+- `[meta] mixin configs flushed=2`
+- `Setting user: SuperPlayer`，标题 `title screen first frame`，随后 `logged in with entity id 73` 进入世界。
+- DifferentialProbe：`jarsTotal=2 mergedJars=1 fabricOnlyJars=1 unclaimedJars=0`，`fabricActualMods=1`、`neoforgeActualMods=1`，`overlappingModIds=[]`，`pass=true`。
+- 官方 Fabric 0.20.1 对同一目录在标题前失败：`player_animation_library` 依赖 `fabric-resource-loader-v1` 与 `fabric-command-api-v2`，验收集刻意未放 Fabric API；meta 将 merged jar 交给 FML，故不受该 Fabric 依赖影响。
+
+### 证据
+
+- 标题：`docs/evidence/meta-phase4-title.png`（705,199 B，SHA256 `28491A7C5CB1A7D8A2CEB4BC47D2480EC744CF1144701639869202F27795EEA6`）
+- 世界：`docs/evidence/meta-phase4-world.png`（453,653 B，SHA256 `761B789B18AF8DDA24056A4F5D5814658C4F9087EB5ED3DBB20E23146AAD0F25`）
+- 日志：`docs/evidence/meta-phase4-launch.log`（399,164 B，SHA256 `A823F76AF25BEBB85FC26572A0BBA15773825871464BF914CEDD60A36791CFF1`）
+- 差分：`docs/evidence/meta-phase4-differential.json`（2,595 B，SHA256 `18CA1B019E59919FEB8A7AB7E8E3A4C2932417C8C5EAAAE2044B5858ECC8A947`）
+- 官方 Fabric 对照：`docs/evidence/meta-phase4-official-fabric.log`
+- 断言：`docs/evidence/meta-phase4-verification.txt`
+- 详细记录：`docs/PHASE4.md`
+
+### 限制
+
+- 机器上没有官方 NeoForge 客户端运行时，Neo 侧参考是 vendored FML 12.0.17 adapter，不是官方运行时。
+- 注册表内容 / 事件触发次数的逐项计数器尚未接入。
+- Fabric API + Sodium 在 meta host 下仍有已知失败，不在本验收集内。

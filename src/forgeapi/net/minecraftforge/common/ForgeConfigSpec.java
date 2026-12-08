@@ -16,6 +16,11 @@ import java.util.function.Supplier;
  */
 public class ForgeConfigSpec implements IConfigSpec {
 
+    /** TACZ 在客户端 tick 里会查配置是否已加载；桩配置始终可用。 */
+    public boolean isLoaded() {
+        return true;
+    }
+
     public static final class Builder {
         public Builder push(String path) {
             return this;
@@ -26,6 +31,11 @@ public class ForgeConfigSpec implements IConfigSpec {
         }
 
         public Builder comment(String comment) {
+            return this;
+        }
+
+        /** TACZ 用变参形式写多行注释，字节码描述符是 ([Ljava/lang/String;)。 */
+        public Builder comment(String... comment) {
             return this;
         }
 

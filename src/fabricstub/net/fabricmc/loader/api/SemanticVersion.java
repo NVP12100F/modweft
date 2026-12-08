@@ -5,7 +5,7 @@ package net.fabricmc.loader.api;
  * {@code SemanticVersion.parse(...)} 和 {@code compareTo(...)}。
  * 只实现数字段比较，够 Iris 的版本检查用。
  */
-public interface SemanticVersion extends Version, Comparable<SemanticVersion> {
+public interface SemanticVersion extends Version {
 
     static SemanticVersion parse(String value) throws VersionParsingException {
         if (value == null || value.isBlank()) {
@@ -27,7 +27,7 @@ public interface SemanticVersion extends Version, Comparable<SemanticVersion> {
         }
 
         @Override
-        public int compareTo(SemanticVersion other) {
+        public int compareTo(Version other) {
             String[] a = value.split("[.\\-+]");
             String[] b = other.getFriendlyString().split("[.\\-+]");
             int n = Math.max(a.length, b.length);

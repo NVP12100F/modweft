@@ -208,7 +208,12 @@ public final class ModWeftMixinService extends MixinServiceAbstract
 
     @Override
     public Class<?> findClass(String name, boolean initialize) throws ClassNotFoundException {
+        boolean debug = name.contains("GlobalAttachmentsImpl") || name.contains("chunk.RenderSection");
         URLClassLoader owner = ModLoader.mixinClassLoader(name);
+        if (debug) {
+            System.out.println("[meta][findClass] " + name + " owner=" + owner
+                    + " ctx=" + contextLoader() + " loaders=" + ModLoader.mixinLoaders().size());
+        }
         if (owner != null) {
             return Class.forName(name, initialize, owner);
         }
@@ -223,6 +228,7 @@ public final class ModWeftMixinService extends MixinServiceAbstract
             try {
                 return Class.forName(name, initialize, loader);
             } catch (ClassNotFoundException ignored) {
+                if (debug) System.out.println("[meta][findClass]   miss " + loader);
             }
         }
         return Class.forName(name, initialize, ModWeftMixinService.class.getClassLoader());
@@ -264,6 +270,16 @@ public final class ModWeftMixinService extends MixinServiceAbstract
                 try (InputStream in = ClassLoader.getSystemResourceAsStream(path)) {
                     if (in != null) {
                         bytes = in.readAllBytes();
+                    }
+                }
+            }
+            if (bytes == null) {
+                for (URLClassLoader loader : ModLoader.mixinLoaders()) {
+                    try (InputStream in = loader.getResourceAsStream(path)) {
+                        if (in != null) {
+                            bytes = in.readAllBytes();
+                            break;
+                        }
                     }
                 }
             }

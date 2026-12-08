@@ -225,9 +225,11 @@ Phase 2 的验收：
 |---|---|---|
 | Phase 0 | 通过 | 最小 bootstrap agent 与 Fabric Loader 共存，66 模组进世界 |
 | Phase 0.5 | 通过 | guest transformer 从独立 classloader 挂入，自己的 ASM 不污染 Fabric classpath |
-| Phase 1 | 进行中 | FabricAdapter 设计已定，guest 挂载点已跑通，patch/AW/mixin 注册未落地 |
-| Phase 2 | 未开始 | NeoForgeAdapter 设计已定，代码未落地 |
-| Phase 3 | 未开始 | UnifiedMixinService / TransformerPipeline 未实现 |
-| Phase 4 | 未开始 | differential probe 未实现 |
+| Phase 1 | 通过 | FabricAdapter 接管 Fabric 发现，入口类由 GameClassLoader 加载，AW 目标过滤生效 |
+| Phase 2 | 通过 | NeoForgeAdapter 接管 FML 元数据 / ModList / Mixin 配置 / AT |
+| Phase 3 | 通过 | UnifiedMixinService + TransformerPipeline，Fabric AW → NeoForge AT 顺序执行 |
+| Phase 4 | 部分通过 | `mods-mixed6` 双发现并进入世界；DifferentialProbe 的加载集合/ mixin / AT 断言通过；官方 NeoForge 运行时缺失，注册表/事件计数未接入 |
+
+Phase 4 的实测细节、差分表和限制见 `docs/PHASE4.md`。当前结论：meta host 能把 Fabric-only 与 merged 模组拆到两个 adapter，且混合进入世界；但还不能把“官方 Fabric / 官方 NeoForge / meta”三份运行时结果做成完整同表对比。
 
 现有 ModWeft host（原版 / NeoForge 方向）仍使用 `mcbridge-agent.jar` + stub + 自研转换器；meta-loader 是新增路线，不会直接替换现有 host，直到 Phase 3 验收通过。

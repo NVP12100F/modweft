@@ -118,10 +118,16 @@ public final class Agent {
         try {
             java.io.File self = new java.io.File(Agent.class.getProtectionDomain()
                     .getCodeSource().getLocation().toURI());
-            java.io.File stub = new java.io.File(self.getParentFile(), "mcbridge-stubs.jar");
-            inst.appendToBootstrapClassLoaderSearch(new java.util.jar.JarFile(stub));
-            Diagnostics.registerStubJar(stub.toPath());
-            System.out.println("[agent] bootstrap path += " + stub.getName());
+            if (!Boolean.getBoolean("mcbridge.meta")) {
+                java.io.File stub = new java.io.File(self.getParentFile(), "mcbridge-stubs.jar");
+                inst.appendToBootstrapClassLoaderSearch(new java.util.jar.JarFile(stub));
+                Diagnostics.registerStubJar(stub.toPath());
+                System.out.println("[agent] bootstrap path += " + stub.getName());
+            } else {
+                // Meta host uses Fabric Loader's real API, which must not be
+                // shadowed by the stub jar on the bootstrap path.
+                System.out.println("[agent] meta mode: bootstrap stubs skipped");
+            }
             // Sodium 的 VertexSerializerFactory 运行时自己生成 serializer，需要 ASM。
             // 26.3 的 classpath 里没有 ASM，模组的子加载器也看不到 libraries，
             // 所以把 agent 同目录的 asm-*.jar 一并挂到 system classpath。
@@ -153,24 +159,59 @@ public final class Agent {
             LoadingScreen.log("bootstrap warning: " + t);
         }
         LoadingScreen.update(16, "Starting Mixin", "SpongePowered Mixin 0.8.7");
+        // meta host 必须在 Mixin 之前装自己的 transformer，这样 Fabric AW /
+        // NeoForge AT 先改访问级别，Mixin 再基于最终字节注入。
+        if (Boolean.getBoolean("mcbridge.meta")) {
+            try {
+                java.nio.file.Path metaGameDir = java.nio.file.Path.of(System.getProperty(
+                        "mcbridge.gameDir", System.getProperty("user.dir")));
+                java.nio.file.Path metaMods = args == null || args.isBlank()
+                        ? null : java.nio.file.Path.of(args);
+                MetaHost.start(inst, metaGameDir, metaMods, metaGameDir.resolve("26.3.jar"));
+            } catch (Throwable t) {
+                System.out.println("[meta] init exception: " + t);
+            }
+        }
         // 真实 SpongePowered Mixin 先初始化；它必须作为第一级 transformer
         // 先看到原始类字节，ModWeft 自己的补丁在它之后再改。
         // 配置要等 ModLoader.scan() 读取 mods 后才注册，Mixin 在第一次
         // transform 时再 selectConfigs，所以这里先创建 transformer 不会漏配置。
         MixinBridge.prepare();
         MixinBridge.addConfiguration("modweft_agent.mixins.json");
+        if (Boolean.getBoolean("mcbridge.meta")) {
+            try {
+                int flushed = mcbridge.meta.UnifiedMixinService.flush();
+                System.out.println("[meta] mixin configs flushed=" + flushed);
+            } catch (Throwable t) {
+                System.out.println("[meta] mixin config flush failed: " + t);
+            }
+        }
         LoadingScreen.update(26, "Mixin ready", MixinBridge.status());
         // MainTransformer 必须最后看到最终字节：它既做 AW 也做注入。
         // 先装 Mixin，再装 Main；后者拿到前者输出后再放宽访问。
         inst.addTransformer(new MixinBridge.Transformer(), false);
         inst.addTransformer(new MainTransformer(), false);
+        if (Boolean.getBoolean("mcbridge.meta")) {
+            // Added last so the JVM invokes it before Mixin/MainTransformer;
+            // this gives Fabric AW and NeoForge AT the original class bytes.
+            MetaHost.install(inst);
+        }
         // 反过来会出事：扫模组时要加载处理类，类校验会顺手把 MinecraftServer 之类的
         // 目标类提前载进来 —— 那时钩子还没登记全，注入直接落空，后面加载只会拿缓存。
         // 参数是 mods 目录的绝对路径；不传就等于没有模组。
         java.nio.file.Path mods = args == null || args.isBlank() ? null : java.nio.file.Path.of(args);
-        ModLoader.appendToSystem(inst, mods);
-        LoadingScreen.update(38, "Scanning mods", mods == null ? "no mods directory" : mods.toString());
-        ModLoader.scan(mods);
+        if (Boolean.getBoolean("mcbridge.meta")) {
+            // Mixin handlers injected into vanilla classes are resolved by the
+            // system loader.  Mod classes referenced from those handlers must
+            // therefore be visible to the system loader even though Fabric/
+            // NeoForge adapters keep their own discovery state.
+            ModLoader.appendToSystem(inst, mods);
+            System.out.println("[meta] host ModLoader.scan skipped; adapters own discovery");
+        } else {
+            ModLoader.appendToSystem(inst, mods);
+            LoadingScreen.update(38, "Scanning mods", mods == null ? "no mods directory" : mods.toString());
+            ModLoader.scan(mods);
+        }
         LoadingScreen.update(52, "Waiting for Minecraft", "mods loaded, registry window pending");
         System.out.println("[agent] mixin backend = " + MixinBridge.status());
     }
@@ -900,7 +941,7 @@ public final class Agent {
                         cur = out;
                     }
                 }
-                if (isMinecraftInit) {
+                if (isMinecraftInit && !Boolean.getBoolean("mcbridge.meta.skip.minecraft.inject")) {
                     // 构造器 26.3 的偏移 578：options 已赋值，debugEntries 即将 new。
                     // 必须赶在 DebugScreenEntryList 构造里的 rebuildCurrentList 之前跑
                     // Sodium 的 client 入口；否则 Sodium 的 config mixin 会先初始化

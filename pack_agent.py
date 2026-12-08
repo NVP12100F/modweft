@@ -61,7 +61,7 @@ def main() -> int:
     # fabricapi 是最小 Fabric API 运行期桩：它要引用 Minecraft 的类，
     # 所以只能放 system loader 能看见的 agent jar，不能塞进 bootstrap 的 stubs。
     bases = [root / "out" / "agent", root / "out" / "bridgemap", root / "out" / "fabricapi",
-             root / "out" / "forgeapi"]
+             root / "out" / "forgeapi", root / "out" / "meta"]
     stubs = root / "out" / "fabricstub"
     for base in bases + [stubs]:
         if not base.is_dir():

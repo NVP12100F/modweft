@@ -1,4 +1,4 @@
-param([switch]$WithAgent, [string]$AgentJar = '')
+param([switch]$WithAgent, [string]$AgentJar = '', [string]$ModsDir = '')
 $ErrorActionPreference = 'Stop'
 $root = 'E:\Minecraft\.minecraft'
 $versionId = 'fabric-loader-0.20.1-26.3'
@@ -78,6 +78,7 @@ $args = @(
     '-Dlog4j2.formatMsgNoLookups=true',
     '-Dstdout.encoding=utf-8',
     '-Dstderr.encoding=utf-8',
+    $(if ($ModsDir) { "-Dfabric.modsFolder=$ModsDir" } else { '-Dfabric.modsFolder=' + (Join-Path $root 'versions\26.3\mods') }),
     '-cp', ($classpath -join ';'),
     'net.fabricmc.loader.impl.launch.knot.KnotClient',
     '--username', 'SuperPlayer',

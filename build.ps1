@@ -31,6 +31,8 @@ $guavaJar = Join-Path $libs "com\google\guava\guava\33.6.0-jre\guava-33.6.0-jre.
 # 用的是 Fabric 的 sponge-mixin 0.17.5 + Mixin 0.8.7。
 $mixinJar = Join-Path $libs "net\fabricmc\sponge-mixin\0.17.5+mixin.0.8.7\sponge-mixin-0.17.5+mixin.0.8.7.jar"
 $mixinExtrasJar = Join-Path $libs "io\github\llamalad7\mixinextras-fabric\0.5.4\mixinextras-fabric-0.5.4.jar"
+# Fabric Loader 作为 child loader 嵌入 meta host；编译 adapter 时需要它的真实 API。
+$fabricLoaderJar = Join-Path $libs "net\fabricmc\fabric-loader\0.20.1\fabric-loader-0.20.1.jar"
 $asmVersion = "9.10.1"
 $asmJars = @(
     (Join-Path $libs "org\ow2\asm\asm\$asmVersion\asm-$asmVersion.jar"),
@@ -38,6 +40,25 @@ $asmJars = @(
     (Join-Path $libs "org\ow2\asm\asm-commons\$asmVersion\asm-commons-$asmVersion.jar"),
     (Join-Path $libs "org\ow2\asm\asm-util\$asmVersion\asm-util-$asmVersion.jar"),
     (Join-Path $libs "org\ow2\asm\asm-analysis\$asmVersion\asm-analysis-$asmVersion.jar")
+)
+# FML 12.0.17 与 parser 依赖单独放在 lib/neoforge，adapter 只由 child loader 使用。
+$neoLib = Join-Path $root "lib\neoforge"
+$neoLoaderJar = Join-Path $neoLib "loader-12.0.17.jar"
+$neoParserJars = @(
+    (Join-Path $neoLib "core-3.9.0.jar"),
+    (Join-Path $neoLib "toml-3.9.0.jar"),
+    (Join-Path $neoLib "maven-artifact-3.10.0.jar"),
+    (Join-Path $neoLib "plexus-utils-3.5.1.jar"),
+    (Join-Path $neoLib "accesstransformers-11.0.2.jar"),
+    (Join-Path $neoLib "at-parser-11.0.2.jar"),
+    (Join-Path $neoLib "srgutils-1.0.10.jar")
+)
+$neoFmlCompileCp = @($neoLoaderJar) + $neoParserJars + $asmJars + @(
+    (Join-Path $libs "com\mojang\logging\1.2.7\logging-1.2.7.jar"),
+    (Join-Path $libs "org\slf4j\slf4j-api\2.0.16\slf4j-api-2.0.16.jar"),
+    (Join-Path $libs "org\apache\logging\log4j\log4j-api\2.26.0\log4j-api-2.26.0.jar"),
+    (Join-Path $libs "com\google\guava\guava\33.6.0-jre\guava-33.6.0-jre.jar"),
+    (Join-Path $libs "org\jspecify\jspecify\1.0.0\jspecify-1.0.0.jar")
 )
 
 # Windows 上 Remove-Item 偶尔会报"目录不是空的"（资源管理器/索引器还握着句柄），
@@ -83,13 +104,22 @@ $modules = @(
     # 离线验注入：对 Bootstrap.class 注完立刻 defineClass，不用起游戏
     @{ Name = "bootprobe";  Cp = @("shared", "bridgemap") },
     # -javaagent：靠 bridgemap 的 ClassFile 在真实启动时改 Main，并顺手加载 mods
-    @{ Name = "agent";      Cp = @("bridgemap", $mixinJar, $mixinExtrasJar, $mcJar) + $asmJars },
+    @{ Name = "meta";        Cp = @() },
+    @{ Name = "agent";      Cp = @("bridgemap", "meta", $mixinJar, $mixinExtrasJar, $mcJar) + $asmJars },
     # Fabric host 模式的最小 javaagent：不能依赖 ASM/Mixin，否则 JVM 把它追加到
     # system classpath 后，Fabric 的 LoaderUtil.verifyClasspath 会报 duplicate ASM。
     @{ Name = "fabricbootstrap"; Cp = @() },
     # 独立 guest transformer：带自己的 ASM，由 fabricbootstrap 用 child loader 挂入，
     # 不进入 Fabric 的 system classpath。
     @{ Name = "fabricguest"; Cp = $asmJars },
+    # Fabric Loader adapter：只由 meta host 的 child loader 加载，因此可以
+    # 直接链接 Fabric Loader 0.20.1 的内部 API，而不会污染 system classpath。
+    @{ Name = "fabricadapter"; Cp = @("meta", $fabricLoaderJar) + $asmJars },
+    # Phase 1 entrypoint 测试模组：只依赖 fabric-loader 的 ModInitializer，
+    # 用来证明 EntrypointStorage 确实把类交给 GameClassLoader。
+    @{ Name = "metatest";   Cp = @($fabricLoaderJar) },
+    # NeoForge FML metadata adapter：只由 meta host 的 child loader 加载。
+    @{ Name = "neoforgeadapter"; Cp = @("meta") + $neoFmlCompileCp },
     # 真 Mixin / Forge @Mod 的编译期注解桩：先编译，后面的模组才能拿它当 classpath
     @{ Name = "mixinstub";  Cp = @() },
     # Forge / NeoForge 运行期最小 API 桩：@Mod 构造器注入、事件总线、FML 环境
@@ -216,6 +246,21 @@ $fabricGuestJar = Join-Path $jars "mcbridge-fabric-guest.jar"
     (Join-Path $out "fabricguest") $fabricGuestJar ($asmJars -join ";")
 if ($LASTEXITCODE -ne 0) { throw "打包失败: mcbridge-fabric-guest.jar" }
 
+# meta host + Fabric adapter：adapter jar 不含 Fabric Loader 自身，child loader
+# 只把 fabric-loader jar 和这个 jar 放在一起，避免 shaded ASM 进入 system。
+$metaJar = Join-Path $jars "mcbridge-meta.jar"
+& jar cf $metaJar -C (Join-Path $out "meta") .
+if ($LASTEXITCODE -ne 0) { throw "打包失败: mcbridge-meta.jar" }
+$fabricAdapterJar = Join-Path $jars "mcbridge-fabric-adapter.jar"
+& jar cf $fabricAdapterJar -C (Join-Path $out "fabricadapter") .
+if ($LASTEXITCODE -ne 0) { throw "打包失败: mcbridge-fabric-adapter.jar" }
+$metaTestJar = Join-Path $jars "meta-entrypoint-test.jar"
+& jar cf $metaTestJar -C (Join-Path $out "metatest") . -C (Join-Path $root "src\metatest\resources") .
+if ($LASTEXITCODE -ne 0) { throw "打包失败: meta-entrypoint-test.jar" }
+$neoAdapterJar = Join-Path $jars "mcbridge-neoforge-adapter.jar"
+& jar cf $neoAdapterJar -C (Join-Path $out "neoforgeadapter") .
+if ($LASTEXITCODE -ne 0) { throw "打包失败: mcbridge-neoforge-adapter.jar" }
+
 # 顺手同步一份到游戏目录下的固定位置：启动器/JVM 参数指向那里，
 # 这样重新构建不会把正在被引用的路径删掉（out 目录每次构建都会清空）。
 if (-not $SkipDeploy) {
@@ -226,6 +271,8 @@ if (-not $SkipDeploy) {
     Copy-Item (Join-Path $jars "mcbridge-fabric-bootstrap.jar") (Join-Path $stable "mcbridge-fabric-bootstrap.jar") -Force
     # guest transformer 与 bootstrap 必须同目录；bootstrap 按自己的位置找它。
     Copy-Item (Join-Path $jars "mcbridge-fabric-guest.jar") (Join-Path $stable "mcbridge-fabric-guest.jar") -Force
+    Copy-Item (Join-Path $jars "mcbridge-meta.jar") (Join-Path $stable "mcbridge-meta.jar") -Force
+    Copy-Item (Join-Path $jars "mcbridge-fabric-adapter.jar") (Join-Path $stable "mcbridge-fabric-adapter.jar") -Force
     # stub jar 必须跟 agent 同目录：premain 会按 agent jar 的位置去找它（同目录、同名约定）。
     Copy-Item (Join-Path $jars "mcbridge-stubs.jar") (Join-Path $stable "mcbridge-stubs.jar") -Force
     Write-Host "agent + stubs 已同步到 $stable"

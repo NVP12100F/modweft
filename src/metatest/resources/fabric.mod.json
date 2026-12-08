@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "metatest",
+  "version": "1.0.0",
+  "name": "ModWeft Meta Entrypoint Test",
+  "description": "Phase 1 probe: proves the Fabric entrypoint is loaded by GameClassLoader.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["mcbridge.metatest.ProbeInit"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": ">=26.3"
+  }
+}

@@ -256,6 +256,15 @@ public interface FabricLoader {
         }
 
         @Override
+        public int compareTo(Version other) {
+            try {
+                return SemanticVersion.parse(value).compareTo(other);
+            } catch (VersionParsingException e) {
+                return value.compareTo(other.getFriendlyString());
+            }
+        }
+
+        @Override
         public String toString() {
             return value;
         }

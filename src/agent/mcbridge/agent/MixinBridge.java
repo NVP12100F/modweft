@@ -157,6 +157,56 @@ public final class MixinBridge {
     }
 
     /**
+     * Define referenced $Anonymous$ classes immediately into the same loader.
+     * Fabric's KnotClassLoader does this in loadClass(); the host uses the
+     * platform AppClassLoader, which has no such hook.  Unsafe.defineClass is
+     * the only way to inject a class into the already-existing loader without
+     * an anchor class in that package.
+     */
+    private static void defineAnonymousSynthetics(byte[] classBytes, ClassLoader loader) {
+        if (classBytes == null || loader == null || transformer == null) return;
+        java.util.Set<String> names = new java.util.HashSet<>();
+        try {
+            String text = new String(classBytes, java.nio.charset.StandardCharsets.ISO_8859_1);
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                    .compile("(net/minecraft/[A-Za-z0-9_/$]+\\$Anonymous\\$[A-Za-z0-9_]+)")
+                    .matcher(text);
+            while (matcher.find()) names.add(matcher.group(1));
+        } catch (Throwable ignored) {
+            return;
+        }
+        for (String internal : names) {
+            if (!SYNTHETIC_DEFINED.add(internal)) continue;
+            try {
+                String dotted = internal.replace('/', '.');
+                byte[] generated = transformer.generateClass(
+                        MixinEnvironment.getCurrentEnvironment(), dotted);
+                if (generated == null) {
+                    System.out.println("[mixin] anonymous synthetic not generated: " + dotted);
+                    continue;
+                }
+                Class<?> defined = defineWithUnsafe(dotted, generated, loader);
+                System.out.println("[mixin] anonymous synthetic defined: " + defined.getName()
+                        + " (" + generated.length + " bytes)");
+            } catch (Throwable t) {
+                System.out.println("[mixin] anonymous synthetic define failed: " + internal + " -> " + t);
+            }
+        }
+    }
+
+    private static Class<?> defineWithUnsafe(String dotted, byte[] bytes, ClassLoader loader) throws Throwable {
+        Class<?> unsafeType = Class.forName("jdk.internal.misc.Unsafe");
+        java.lang.reflect.Field field = unsafeType.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        Object unsafe = field.get(null);
+        java.lang.reflect.Method method = unsafeType.getMethod("defineClass",
+                String.class, byte[].class, int.class, int.class, ClassLoader.class,
+                java.security.ProtectionDomain.class);
+        method.setAccessible(true);
+        return (Class<?>) method.invoke(unsafe, dotted, bytes, 0, bytes.length, loader, null);
+    }
+
+    /**
      * 在目标类已经定义的时刻，把它的 $Anonymous$ 合成类定义到同一个类加载器。
      * OptionsIrisEarlyMixin 在 Options 构造器 TAIL 调用它；此时 Options.class
      * 已经可用，MethodHandles.privateLookupIn 能把合成类放进 net.minecraft.client。
@@ -319,6 +369,7 @@ public final class MixinBridge {
             }
             if (out != null && out != bytes) {
                 defineSyntheticClasses(out);
+                defineAnonymousSynthetics(out, loader);
                 noteAnonymousSynthetics(internalName, out);
                 String dumpDir = System.getProperty("mcbridge.dumpDir");
                 if (dumpDir != null) {
