@@ -895,6 +895,7 @@ guest transformer 能通过 `Instrumentation` 看到 `KnotClassLoader` 加载的
 - 共享 probe 日志：`meta-phase4-probe-fabric.log` / `meta-phase4-probe-neoforge.log` / `meta-phase4-probe-meta.log`
 - 共享 probe 对比：`docs/evidence/meta-phase4-probe-comparison.json`（`allThreeRegistryMatch=true`）
 - 断言：`docs/evidence/meta-phase4-verification.txt`
+- 发布资产下载核验：`docs/evidence/release-v0115-verify.txt`（11 个资产从 GitHub 重新下载；7 个核心产物与发布说明一致；11 个资产与本地副本逐字节一致）
 - 详细记录：`docs/PHASE4.md`
 
 ### 限制

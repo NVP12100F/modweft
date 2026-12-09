@@ -1,0 +1,36 @@
+# ModWeft v0.1.15 发布资产核验
+
+核验时间: 2026-12-09 08:24:27 +08:00
+Release: https://github.com/NVP12100F/modweft/releases/tag/v0.1.15
+Commit: 2feba8826453c27e21cd6fb1cb9c2aa56a872d91
+
+方法: 用 gh release download 从 GitHub 重新下载全部资产，逐项计算 SHA256，并与本地构建产物及 RELEASE_v0.1.15.md 对照。
+
+## 资产清单
+
+文件 | 大小 | GitHub SHA256 | 发布说明 | 本地副本
+--- | --- | --- | --- | ---
+mcbridge-agent.jar | 2958174 B | 1615418F85729D0D9E27616D85C72F3EA3C6994E33A32587CF7E549E1A83D735 | MATCH | MATCH
+mcbridge-fabric-adapter.jar | 10636 B | ED6CC04603257EB88105C4DBE1257D6EC6109882B2A2C7FF4CAE7843A41E365C | MATCH | MATCH
+mcbridge-meta.jar | 33778 B | 9E0D24AA82DA382A55B349F44730F158DE51CE862300AA427D0D43671A12A7C0 | MATCH | MATCH
+mcbridge-neoforge-adapter.jar | 5976 B | 8E208412ADC044FD5FF68927A48E8DC5EC9DC591C03BB006C4ED87499145D4E8 | MATCH | MATCH
+mcbridge-stubs.jar | 21977 B | 1D93EABA0E246AC9241C34D5DFE3BD49009E5314D21EC4979F296D9083ADCC46 | MATCH | MATCH
+meta-phase4-comparison.json | 5118 B | C27692DC228F1775649B4FBFB4204AB41B3874A802CCD09786A3571DB1B7EFDB | — | MATCH
+meta-phase4-neoforge.log | 18930 B | 07FE7CA66653A9D6C470CC28A16356A019D7CFC27637200FFB4D483721E9D325 | — | MATCH
+meta-phase4-probe-comparison.json | 1718 B | A9DB66B825978DE2258166E267E5DD9D44B23B0755E88326AEB0E357123DAF5B | — | MATCH
+meta-phase4-verification.txt | 5284 B | 3173130DE570D2FA1D58D7C34F4451E681B6E70B18B4A6CDC4D32A6B135A3B35 | — | MATCH
+ModWeftInstaller.exe | 3008000 B | 7DCF0B2138D2A2F609FF731E4901B2730F33C8F1F502187D7A992F877B69E570 | MATCH | MATCH
+phase4probe-1.0.0.jar | 2087 B | 6B268258C9DDAACC4F3CF73A18390C90CC330417E87FCED17B481BDE816B4301 | MATCH | MATCH
+
+资产数: 11
+7 个核心产物与发布说明哈希一致: True
+11 个下载资产与本地副本逐字节一致: True
+
+## 运行时证据
+
+官方 NeoForge 26.3.0.119: entity id 74 at (2.5, 69.0, 6.5), Time elapsed 3263 ms, 1866 advancements。
+ModWeft meta v0.1.15: entity id 42 at (2.5, 69.0, 6.5), Time elapsed 3365 ms, 水印 ModWeft v0.1.15。
+共享 probe: 官方 Fabric / 官方 NeoForge / meta 三个运行时 tick=20 与 tick=100 均为 items=1658 blocks=1286 entityTypes=161。
+三路对比: pass=true, allThreeRegistryMatch=true, unexplainedDifferences=[]。
+
+结论: v0.1.15 的 11 个 Release 资产已从 GitHub 下载并通过哈希核对；7 个核心产物与发布说明一致，11 个资产与本地副本逐字节一致。
