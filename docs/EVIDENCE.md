@@ -839,7 +839,7 @@ java.lang.IllegalStateException: duplicate ASM classes found on classpath:
 - `[fabric-guest] saw net/minecraft/SharedConstants loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader bytes=12976`
 - `[fabric-guest] saw net/minecraft/network/chat/Component loader=net.fabricmc.loader.impl.launch.knot.KnotClassLoader bytes=13676`
 - `Loading 66 mods:`
-- `SuperPlayer[local:E:ce0cb435] logged in with entity id 60 at (2.5, 69.0, 6.5)`
+- `SuperPlayer[local:E:ce0cb435] logged in with entity id 42 at (2.5, 69.0, 6.5)`
 - 没有 duplicate ASM，没有 `LoaderUtil.verifyClasspath`
 
 ### 证据
@@ -875,22 +875,31 @@ guest transformer 能通过 `Instrumentation` 看到 `KnotClassLoader` 加载的
 - `[meta] fabric adapter: mods=3 entrypoints=0 mixin_configs_registered=1 namespace=official`
 - `[meta] neoforge adapter: mods=1 modlist=1 mixin_configs=1 mixin_configs_registered=1 at_files=1 errors=0`
 - `[meta] mixin configs flushed=2`
-- `Setting user: SuperPlayer`，标题 `title screen first frame`，随后 `logged in with entity id 73` 进入世界。
+- `Setting user: SuperPlayer`，标题 `title screen first frame`，随后 `logged in with entity id 42` 进入世界。
 - DifferentialProbe：`jarsTotal=2 mergedJars=1 fabricOnlyJars=1 unclaimedJars=0`，`fabricActualMods=1`、`neoforgeActualMods=1`，`overlappingModIds=[]`，`pass=true`。
 - 官方 Fabric 0.20.1 对同一目录在标题前失败：`player_animation_library` 依赖 `fabric-resource-loader-v1` 与 `fabric-command-api-v2`，验收集刻意未放 Fabric API；meta 将 merged jar 交给 FML，故不受该 Fabric 依赖影响。
+- 官方 NeoForge 26.3.0.119 真实客户端启动成功：标题 `Minecraft NeoForge* 26.3`，底部 `NeoForge 26.3.0.119 (3 mods)`，world `entity id 74 at (2.5, 69.0, 6.5)`，`Loaded 1866 advancements`；`placeholder-api` 是 Fabric-only，产生 1 条预期 warning 后被跳过。
+- 共享 tick probe `phase4probe-1.0.0.jar` 在官方 Fabric / 官方 NeoForge / meta 三个运行时都触发 tick 20 与 100，注册表快照均为 `items=1658 blocks=1286 entityTypes=161`。
 
 ### 证据
 
-- 标题：`docs/evidence/meta-phase4-title.png`（705,199 B，SHA256 `28491A7C5CB1A7D8A2CEB4BC47D2480EC744CF1144701639869202F27795EEA6`）
-- 世界：`docs/evidence/meta-phase4-world.png`（453,653 B，SHA256 `761B789B18AF8DDA24056A4F5D5814658C4F9087EB5ED3DBB20E23146AAD0F25`）
-- 日志：`docs/evidence/meta-phase4-launch.log`（399,164 B，SHA256 `A823F76AF25BEBB85FC26572A0BBA15773825871464BF914CEDD60A36791CFF1`）
+- 标题：`docs/evidence/meta-phase4-title.png`（703,760 B，SHA256 `53F556568E59E73EA0F8D55761A90591DD19254B3898C43A4274A478D627FC0D`）
+- 世界：`docs/evidence/meta-phase4-world.png`（429,320 B，SHA256 `2A1A92F40DA090F76E08310989B51F0C5F00B3F7842AD429D29F954C05A8F0D6`）
+- 日志：`docs/evidence/meta-phase4-launch.log`（447,344 B，SHA256 `179D4890FEFCE07AB938C79802A2D4EE0FC5A4F759BC19AD661AAE0F97C5E2B4`）
 - 差分：`docs/evidence/meta-phase4-differential.json`（2,595 B，SHA256 `18CA1B019E59919FEB8A7AB7E8E3A4C2932417C8C5EAAAE2044B5858ECC8A947`）
 - 官方 Fabric 对照：`docs/evidence/meta-phase4-official-fabric.log`
+- 官方 NeoForge 标题：`docs/evidence/meta-phase4-neoforge-title.png`（534,574 B，SHA256 `0B1AAEABFB4018189CD03D3D2632D999F63FFDA53C12F7180279EF4D6689FF5D`）
+- 官方 NeoForge 世界：`docs/evidence/meta-phase4-neoforge-world.png`（433,875 B，SHA256 `ECED997E666600F9A2BC3B6F6B90F36453A14005E0BE17654739AE5EDF03757D`）
+- 官方 NeoForge 日志：`docs/evidence/meta-phase4-neoforge.log`（18,930 B，SHA256 `07FE7CA66653A9D6C470CC28A16356A019D7CFC27637200FFB4D483721E9D325`）
+- 三路对比：`docs/evidence/meta-phase4-comparison.json`（`pass=true`，`unexplainedDifferences=[]`）
+- 共享 probe 日志：`meta-phase4-probe-fabric.log` / `meta-phase4-probe-neoforge.log` / `meta-phase4-probe-meta.log`
+- 共享 probe 对比：`docs/evidence/meta-phase4-probe-comparison.json`（`allThreeRegistryMatch=true`）
 - 断言：`docs/evidence/meta-phase4-verification.txt`
 - 详细记录：`docs/PHASE4.md`
 
 ### 限制
 
-- 机器上没有官方 NeoForge 客户端运行时，Neo 侧参考是 vendored FML 12.0.17 adapter，不是官方运行时。
-- 注册表内容 / 事件触发次数的逐项计数器尚未接入。
+- 事件计数只覆盖共享 client tick mixin（tick 20/100），不是每个 mod event bus 回调的逐项计数。
+- 注册表对比覆盖 items / blocks / entityTypes 与 advancement 数，不是完整注册表逐项 dump。
 - Fabric API + Sodium 在 meta host 下仍有已知失败，不在本验收集内。
+

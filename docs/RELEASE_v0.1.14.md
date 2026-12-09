@@ -1,5 +1,7 @@
 # ModWeft v0.1.14 — meta-loader Phase 4
 
+> 注：v0.1.14 的“官方 NeoForge 运行时不可用”限制已在 v0.1.15 补齐。官方 NeoForge 26.3.0.119 已真实启动并进入同一世界；三运行时 tick/registry probe 也为 `pass=true`。本文件保留为当时的历史记录，最新结论见 `docs/RELEASE_v0.1.15.md` 与 `docs/PHASE4.md`。
+
 ## 这版做了什么
 
 - **meta-loader 混合启动**：同一个 `versions\26.3\mods` 目录里，Fabric-only 模组交给 FabricAdapter，双元数据（`fabric.mod.json` + `META-INF/neoforge.mods.toml`）模组交给 NeoForgeAdapter。
@@ -37,8 +39,8 @@ pass=true
 
 ## 证据
 
-- 标题：`docs/evidence/meta-phase4-title.png`（705,199 B，SHA256 `28491A7C5CB1A7D8A2CEB4BC47D2480EC744CF1144701639869202F27795EEA6`）
-- 世界：`docs/evidence/meta-phase4-world.png`（453,653 B，SHA256 `761B789B18AF8DDA24056A4F5D5814658C4F9087EB5ED3DBB20E23146AAD0F25`）
+- 标题：`docs/evidence/meta-phase4-title-v0114.png`（705,199 B，SHA256 `28491A7C5CB1A7D8A2CEB4BC47D2480EC744CF1144701639869202F27795EEA6`）
+- 世界：`docs/evidence/meta-phase4-world-v0114.png`（453,653 B，SHA256 `761B789B18AF8DDA24056A4F5D5814658C4F9087EB5ED3DBB20E23146AAD0F25`）
 - 启动日志：`docs/evidence/meta-phase4-launch.log`（399,164 B，SHA256 `A823F76AF25BEBB85FC26572A0BBA15773825871464BF914CEDD60A36791CFF1`）
 - 差分 JSON：`docs/evidence/meta-phase4-differential.json`（2,595 B，SHA256 `18CA1B019E59919FEB8A7AB7E8E3A4C2932417C8C5EAAAE2044B5858ECC8A947`）
 - 官方 Fabric 对照：`docs/evidence/meta-phase4-official-fabric.log`
@@ -60,3 +62,4 @@ pass=true
 - `mcbridge-meta.jar` — 33,694 B — SHA256 `C86D690251DAAAF3C6D70BBAF030F6A5C71CA0668A9054531D5C76F1D659ACFD`
 - `mcbridge-fabric-adapter.jar` — 10,636 B — SHA256 `EDF6A28BC6AF8342858F4951F8951AD566340F8ED3ACADE00DE473355FC9546E`
 - `mcbridge-neoforge-adapter.jar` — 5,976 B — SHA256 `6FDA4EC2843DF614ACE2CF95093D448F1606E214872DC362209AAE58CCEF6422`
+

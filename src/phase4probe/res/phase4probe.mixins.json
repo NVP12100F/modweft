@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "mcbridge.phase4probe.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MinecraftTickProbe"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

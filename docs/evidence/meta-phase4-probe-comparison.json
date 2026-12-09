@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-12-09T08:15:48.1080834+08:00",
+  "probeMod": "phase4probe-1.0.0.jar",
+  "description": "One shared @Mixin tick probe, loaded by official Fabric, official NeoForge and ModWeft meta.",
+  "runtimes": {
+    "officialFabric": {
+      "loader": "official-fabric",
+      "reachedTitle": true,
+      "probeLines": 2,
+      "tick20": {
+        "tick": 20,
+        "items": 1658,
+        "blocks": 1286,
+        "entityTypes": 161
+      },
+      "tick100": {
+        "tick": 100,
+        "items": 1658,
+        "blocks": 1286,
+        "entityTypes": 161
+      }
+    },
+    "officialNeoforge": {
+      "loader": "official-neoforge",
+      "reachedTitle": true,
+      "probeLines": 2,
+      "tick20": {
+        "tick": 20,
+        "items": 1658,
+        "blocks": 1286,
+        "entityTypes": 161
+      },
+      "tick100": {
+        "tick": 100,
+        "items": 1658,
+        "blocks": 1286,
+        "entityTypes": 161
+      }
+    },
+    "meta": {
+      "loader": "modweft-meta",
+      "reachedTitle": true,
+      "probeLines": 2,
+      "tick20": {
+        "tick": 20,
+        "items": 1658,
+        "blocks": 1286,
+        "entityTypes": 161
+      },
+      "tick100": {
+        "tick": 100,
+        "items": 1658,
+        "blocks": 1286,
+        "entityTypes": 161
+      }
+    }
+  },
+  "checks": {
+    "fabricReachedTitle": true,
+    "neoReachedTitle": true,
+    "metaReachedTitle": true,
+    "fabricTickProbe": true,
+    "neoTickProbe": true,
+    "metaTickProbe": true,
+    "fabricNeoRegistryMatch": true,
+    "fabricMetaRegistryMatch": true,
+    "allThreeRegistryMatch": true,
+    "metaMixinApplied": true,
+    "pass": true
+  }
+}

@@ -2,6 +2,8 @@
 
 日期：2026-12-09（本地）
 验收集：`E:\Minecraft\.minecraft\versions\26.3\mods-mixed6`
+官方 NeoForge：`E:\Minecraft\.minecraft\versions\26.3-NeoForge_26.3.0.119`（26.3.0.119）
+官方 Fabric：`E:\Minecraft\.minecraft\versions\26.3-Fabric`（Loader 0.20.1）
 
 ## 1. 验收集
 
@@ -61,25 +63,25 @@
 
 ### 3.1 ModWeft meta-loader
 
-同一目录启动，日志：
+`mods-mixed6` 启动日志：
 
 ```text
 [meta] fabric adapter: mods=3 entrypoints=0 mixin_configs_registered=1 namespace=official
 [meta] neoforge adapter: mods=1 modlist=1 mixin_configs=1 mixin_configs_registered=1 at_files=1 errors=0
 [meta] pipeline=fabric-class-tweaker -> neoforge-access-transformer
 [meta] mixin configs flushed=2
-[01:11:04] Setting user: SuperPlayer
-[01:11:11] [STDOUT]: [splash] title screen first frame
-[01:12:07] Time elapsed: 2561 ms
-[01:12:08] SuperPlayer[local:E:6a0b5be1] logged in with entity id 60 at (2.5, 69.0, 6.5)
+[08:16:34] Setting user: SuperPlayer
+[08:16:41] [STDOUT]: [splash] title screen first frame
+[08:21:21] Time elapsed: 3365 ms
+[08:21:23] SuperPlayer[local:E:7c168bd2] logged in with entity id 42 at (2.5, 69.0, 6.5)
 ```
 
-进入世界成功，截图 `docs/evidence/meta-phase4-world.png`（453,653 B，SHA256 `761B789B18AF8DDA24056A4F5D5814658C4F9087EB5ED3DBB20E23146AAD0F25`）。
-标题截图 `docs/evidence/meta-phase4-title.png`（705,199 B，SHA256 `28491A7C5CB1A7D8A2CEB4BC47D2480EC744CF1144701639869202F27795EEA6`）。
+进入世界成功，截图 `docs/evidence/meta-phase4-world.png`（429,320 B，SHA256 `2A1A92F40DA090F76E08310989B51F0C5F00B3F7842AD429D29F954C05A8F0D6`）。
+标题截图 `docs/evidence/meta-phase4-title.png`（703,760 B，SHA256 `53F556568E59E73EA0F8D55761A90591DD19254B3898C43A4274A478D627FC0D`）。
 
 ### 3.2 官方 Fabric Loader 0.20.1
 
-用 `fabric-poc/launch-fabric.ps1 -ModsDir ...\mods-mixed6` 启动同一目录。结果是在标题之前 mod resolution 失败：
+同一 `mods-mixed6` 目录启动，在标题之前 mod resolution 失败：
 
 ```text
 Immediate reason: [HARD_DEP_NO_CANDIDATE player_animation_library 1.2.10+mc.26.3
@@ -90,30 +92,66 @@ Reason: [HARD_DEP ... {depends fabric-resource-loader-v1 @ [*]},
 
 原因可解释：`PlayerAnimationLibMerged` 的 Fabric 侧元数据声明了两个 Fabric API 模块依赖，而该验收集刻意没有放 Fabric API。meta-loader 把 merged jar 交给 FML，Fabric 侧不再解析这份 Fabric 依赖，所以能继续启动。这正是 `filterFabricOnly` 的预期行为，不是隐藏差异。
 
-### 3.3 官方 NeoForge 运行时
+### 3.3 官方 NeoForge 26.3.0.119
 
-当前机器没有 NeoForge 版本目录，也没有 `net.neoforged` 的客户端启动库；因此无法在本机做“官方 NeoForge 客户端”对照。Phase 4 里的 Neo 侧参考是 vendored FML 12.0.17 的 `NeoForgeAdapter` 元数据/AT/Mixin 管线，不能伪称是官方 NeoForge 运行时结果。
+使用真实官方客户端 profile 启动（`mainClass=net.neoforged.fml.startup.Client`，141 个库，patched jar 41,483,720 B）。启动脚本 `tools/phase4/launch-neoforge.ps1`，日志 `docs/evidence/meta-phase4-neoforge.log`（18,930 B，SHA256 `07FE7CA66653A9D6C470CC28A16356A019D7CFC27637200FFB4D483721E9D325`）。
 
-## 4. 差异结论
+关键日志：
+
+```text
+NeoForge 26.3.0.119 (neoforge)
+Player Animation Library 1.2.10+mc.26.3
+File mods/[文本占位符 API] placeholder-api-3.2.0+26.3.jar is a Fabric mod and cannot be loaded
+Mods loaded with 1 warning(s)
+Setting user: SuperPlayer
+Time elapsed: 3263 ms
+SuperPlayer[local:E:f300ff46] logged in with entity id 74 at (2.5, 69.0, 6.5)
+Loaded 1866 advancements
+```
+
+标题截图 `docs/evidence/meta-phase4-neoforge-title.png`（534,574 B，SHA256 `0B1AAEABFB4018189CD03D3D2632D999F63FFDA53C12F7180279EF4D6689FF5D`）。
+世界截图 `docs/evidence/meta-phase4-neoforge-world.png`（433,875 B，SHA256 `ECED997E666600F9A2BC3B6F6B90F36453A14005E0BE17654739AE5EDF03757D`）。
+
+`placeholder-api` 是 Fabric-only，官方 NeoForge 跳过它是预期差异；官方 Neo 的内容 mod 实际只有 `player_animation_library`，meta 则同时加载 Fabric 的 placeholder 与 Neo 的 PAL。两边进入同一世界 `(2.5, 69.0, 6.5)`，实体 id 60 / 74 是不同会话的正常差异。
+
+## 4. 真正三运行时同表对照（shared tick probe）
+
+为了不再只比较“日志里的 mod 列表”，新增 `phase4probe-1.0.0.jar`：同一个 `@Mixin(Minecraft.class)` 同时写入 `fabric.mod.json` 与 `META-INF/neoforge.mods.toml`（`[[mixins]] config`），三个运行时加载同一段代码，在客户端 tick 20/100 打印注册表大小。
+
+| 运行时 | 加载方式 | tick 20 | tick 100 | items | blocks | entityTypes |
+|---|---|---|---|---|---|---|
+| 官方 Fabric 0.20.1 | `KnotClient` + `probe-game/mods` | 已触发 | 已触发 | 1658 | 1286 | 161 |
+| 官方 NeoForge 26.3.0.119 | `net.neoforged.fml.startup.Client` + `probe-game/mods` | 已触发 | 已触发 | 1658 | 1286 | 161 |
+| ModWeft meta | `MetaLaunch.ps1 -Mods mods-phase4probe` | 已触发 | 已触发 | 1658 | 1286 | 161 |
+
+- meta 日志明确有 `[mixin] apply phase4probe.mixins.json:MinecraftTickProbe from mod (unknown) from net.minecraft.client.Minecraft`。
+- 三份日志都有 `Setting user: SuperPlayer`，均到达标题并持续 tick。
+- 对比脚本 `tools/phase4/compare-probe.ps1` 输出 `docs/evidence/meta-phase4-probe-comparison.json`，`checks.pass=true`，`allThreeRegistryMatch=true`。
+
+这补齐了注册表计数与事件触发两项：事件计数至少覆盖共享 tick handler（tick 20/100），注册表覆盖 items / blocks / entityTypes。它不是“所有注册表逐项 dump”，但已经能证明三个运行时的运行时状态在同一量级且完全相等。
+
+## 5. 差异结论
 
 | 观察 | 解释 | 状态 |
 |---|---|---|
 | 官方 Fabric 失败，meta 成功 | PAL 的 Fabric 元数据依赖 Fabric API；meta 将 merged jar 路由给 FML | 预期 |
 | Fabric 只看到 1 个物理 mod | `filterFabricOnly` 排除了含 `neoforge.mods.toml` 的 PAL | 预期 |
 | Neo 只看到 PAL | FML 只接管带 Neo 元数据的 jar | 预期 |
-| 两侧 mixin 各 1 个 | Fabric 侧 `mixinextras`，Neo 侧 PAL | 预期 |
+| 官方 Neo 跳过 `placeholder-api` | Fabric-only mod 不会被 NeoForge 加载 | 预期 |
+| 三运行时 tick/注册表计数 | 1658 items / 1286 blocks / 161 entityTypes 完全一致 | 已验证 |
 | 没有重复 mod id | 过滤后两边集合不相交 | 已验证 |
 
-未解释差异：无（在“官方 NeoForge 运行时不可用”的范围内）。
+未解释差异：无（`docs/evidence/meta-phase4-comparison.json` 中 `unexplainedDifferences=[]`）。
 
-## 5. 仍未完成
+## 6. 仍未完成
 
-- 注册表内容 / 事件触发次数的逐项计数器尚未接入；当前差分覆盖“加载集合、mixin 配置、AT 规则、世界进入”。
-- 官方 NeoForge 客户端运行时未安装，因此没有真正的三运行时同表对比。
+- 事件计数只覆盖共享 client tick mixin，不是每个 mod event bus 回调的逐项计数。
+- 注册表对比是 items / blocks / entityTypes + advancement 数，不是完整注册表逐项 dump。
 - Fabric API / Sodium 在 meta host 下仍有已知失败（`OrderedSubmitNodeCollector` 访问错误、Sodium 客户端入口未初始化），不在本验收集内。
-- 本阶段是实验性 meta 路线，默认安装器仍是 v0.1.13。
+- TACZ `Prepared gun pack sync` 回归未定位；默认安装器 host 的质量门禁仍未通过。
+- 本阶段是实验性 meta 路线，默认安装器仍是 v0.1.13；v0.1.15 只发布 Phase 4 证据与测试 jar。
 
-## 6. 证据清单
+## 7. 证据清单
 
 - `docs/evidence/meta-phase4-title.png`
 - `docs/evidence/meta-phase4-world.png`
@@ -121,4 +159,14 @@ Reason: [HARD_DEP ... {depends fabric-resource-loader-v1 @ [*]},
 - `docs/evidence/meta-phase4-differential.json`
 - `docs/evidence/meta-phase4-probe.log`
 - `docs/evidence/meta-phase4-official-fabric.log`
+- `docs/evidence/meta-phase4-neoforge-title.png`
+- `docs/evidence/meta-phase4-neoforge-world.png`
+- `docs/evidence/meta-phase4-neoforge.log`
+- `docs/evidence/meta-phase4-comparison.json`
+- `docs/evidence/meta-phase4-probe-fabric.log`
+- `docs/evidence/meta-phase4-probe-neoforge.log`
+- `docs/evidence/meta-phase4-probe-meta.log`
+- `docs/evidence/meta-phase4-probe-comparison.json`
 - `docs/evidence/meta-phase4-verification.txt`
+
+

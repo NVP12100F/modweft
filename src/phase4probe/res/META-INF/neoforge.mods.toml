@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "phase4probe"
+version = "1.0.0"
+displayName = "Phase 4 Probe"
+description = "Shared tick/registry probe for Fabric, NeoForge and ModWeft meta."
+
+[[mixins]]
+config = "phase4probe.mixins.json"
+
+[[dependencies.phase4probe]]
+modId = "neoforge"
+type = "required"
+versionRange = "[1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.phase4probe]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.3,26.4)"
+ordering = "NONE"
+side = "CLIENT"

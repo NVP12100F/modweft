@@ -144,6 +144,8 @@ $modules = @(
     @{ Name = "intermod";   Cp = @("interstub") },
     # 按真 Mixin 写法写的演示模组：mixins.json + 注解，不写 mcbridge 的私有声明
     @{ Name = "mixinmod";   Cp = @("mixinstub", "fabricapi", $mcJar, $dfuJar) },
+    # 三方共用探针：同一个 @Mixin 同时写进 Fabric/Neo 元数据，三个运行时都跑同一段 tick 代码
+    @{ Name = "phase4probe"; Cp = @("mixinstub", $mcJar, $dfuJar) },
     # jar-in-jar：库里一个类，模组入口只引用它，验证 "jars" 解包进 classpath
     @{ Name = "nestedlib";  Cp = @() },
     @{ Name = "nestedmod";  Cp = @("nestedlib") },
@@ -206,6 +208,10 @@ New-Item -ItemType Directory -Force -Path $jars | Out-Null
 & $Python (Join-Path $root "pack.py") `
     (Join-Path $out "mixinmod") (Join-Path $root "src\mixinmod\res") `
     (Join-Path $jars "mixinmod-0.2.0.jar")
+# 三方共用 tick/registry 探针（Fabric + Neo 双元数据，meta 只把它交给 Neo）
+& $Python (Join-Path $root "pack.py") `
+    (Join-Path $out "phase4probe") (Join-Path $root "src\phase4probe\res") `
+    (Join-Path $jars "phase4probe-1.0.0.jar")
 # jar-in-jar 演示：库单独一份 jar，再原样塞进模组的 META-INF/jars/nested-lib.jar
 & $Python (Join-Path $root "pack.py") `
     (Join-Path $out "nestedlib") "-" (Join-Path $jars "nested-lib.jar")

@@ -1,7 +1,8 @@
 ModWeft Phase 4 verification
 Date: 2026-12-09 (Asia/Shanghai)
 Test set: E:\Minecraft\.minecraft\versions\26.3\mods-mixed6
-Build: build-meta-phase4b.log (exit 0)
+Official NeoForge: E:\Minecraft\.minecraft\versions\26.3-NeoForge_26.3.0.119 (26.3.0.119)
+Official Fabric: E:\Minecraft\.minecraft\versions\26.3-Fabric (Loader 0.20.1)
 
 [1] Differential probe
 command: java -cp out\jars\mcbridge-meta.jar -Dmcbridge.fabric.adapter.jar=... -Dmcbridge.neoforge.adapter.jar=... -Dmcbridge.project.dir=. mcbridge.meta.DifferentialProbe ...
@@ -23,25 +24,25 @@ checks.pass=true
 
 [2] Meta-loader mixed launch
 log: docs/evidence/meta-phase4-launch.log
-sha256: A823F76AF25BEBB85FC26572A0BBA15773825871464BF914CEDD60A36791CFF1
+sha256: 179D4890FEFCE07AB938C79802A2D4EE0FC5A4F759BC19AD661AAE0F97C5E2B4
 
 [meta] fabric adapter: mods=3 entrypoints=0 mixin_configs_registered=1 namespace=official
 [meta] neoforge adapter: mods=1 modlist=1 mixin_configs=1 mixin_configs_registered=1 at_files=1 errors=0
 [meta] pipeline=fabric-class-tweaker -> neoforge-access-transformer
 [meta] mixin configs flushed=2
-[01:11:04] Setting user: SuperPlayer
-[01:11:11] [STDOUT]: [splash] title screen first frame
-[01:12:07] Time elapsed: 2561 ms
-[01:12:08] SuperPlayer[local:E:6a0b5be1] logged in with entity id 60 at (2.5, 69.0, 6.5)
+[08:16:34] Setting user: SuperPlayer
+[08:16:41] [STDOUT]: [splash] title screen first frame
+[08:21:21] Time elapsed: 3365 ms
+[08:21:23] SuperPlayer[local:E:7c168bd2] logged in with entity id 42 at (2.5, 69.0, 6.5)
 
 [3] Screenshots
 title: docs/evidence/meta-phase4-title.png
-size: 705199
-sha256: 28491A7C5CB1A7D8A2CEB4BC47D2480EC744CF1144701639869202F27795EEA6
+size: 703760
+sha256: 53F556568E59E73EA0F8D55761A90591DD19254B3898C43A4274A478D627FC0D
 
 world: docs/evidence/meta-phase4-world.png
-size: 453653
-sha256: 761B789B18AF8DDA24056A4F5D5814658C4F9087EB5ED3DBB20E23146AAD0F25
+size: 429320
+sha256: 2A1A92F40DA090F76E08310989B51F0C5F00B3F7842AD429D29F954C05A8F0D6
 
 [4] Official Fabric Loader 0.20.1 on the same directory
 log: docs/evidence/meta-phase4-official-fabric.log
@@ -54,14 +55,68 @@ Reason: [HARD_DEP ... {depends fabric-resource-loader-v1 @ [*]},
 explanation: merged jar's Fabric metadata has Fabric API hard dependencies;
   meta-loader routes the merged jar to FML and does not resolve its Fabric side.
 
-[5] Official NeoForge runtime
-status: UNAVAILABLE on this machine
-checked: E:\Minecraft\.minecraft\versions has no NeoForge profile;
-  E:\Minecraft\.minecraft\libraries has no net/neoforged client runtime.
-reference: vendored FML 12.0.17 metadata adapter, not an official runtime claim.
+[5] Official NeoForge 26.3.0.119 runtime
+profile: E:\Minecraft\.minecraft\versions\26.3-NeoForge_26.3.0.119
+mainClass: net.neoforged.fml.startup.Client
+log: docs/evidence/meta-phase4-neoforge.log
+size: 18930
+sha256: 07FE7CA66653A9D6C470CC28A16356A019D7CFC27637200FFB4D483721E9D325
 
-[6] Result
+NeoForge 26.3.0.119 (neoforge)
+Player Animation Library 1.2.10+mc.26.3
+File mods/[文本占位符 API] placeholder-api-3.2.0+26.3.jar is a Fabric mod and cannot be loaded
+Mods loaded with 1 warning(s)
+Setting user: SuperPlayer
+Time elapsed: 3263 ms
+SuperPlayer[local:E:f300ff46] logged in with entity id 74 at (2.5, 69.0, 6.5)
+Loaded 1866 advancements
+
+title: docs/evidence/meta-phase4-neoforge-title.png
+size: 534574
+sha256: 0B1AAEABFB4018189CD03D3D2632D999F63FFDA53C12F7180279EF4D6689FF5D
+
+world: docs/evidence/meta-phase4-neoforge-world.png
+size: 433875
+sha256: ECED997E666600F9A2BC3B6F6B90F36453A14005E0BE17654739AE5EDF03757D
+
+[6] Shared tick/registry probe
+probe jar: phase4probe-1.0.0.jar
+sha256: 6B268258C9DDAACC4F3CF73A18390C90CC330417E87FCED17B481BDE816B4301
+one @Mixin(Minecraft.class) in both fabric.mod.json and [[mixins]] of neoforge.mods.toml
+
+Fabric log: docs/evidence/meta-phase4-probe-fabric.log
+Neo log:    docs/evidence/meta-phase4-probe-neoforge.log
+Meta log:   docs/evidence/meta-phase4-probe-meta.log
+
+official Fabric: PHASE4_PROBE tick=20 items=1658 blocks=1286 entityTypes=161
+official NeoForge: PHASE4_PROBE tick=20 items=1658 blocks=1286 entityTypes=161
+ModWeft meta: PHASE4_PROBE tick=20 items=1658 blocks=1286 entityTypes=161
+all three also log tick=100 with the same values.
+meta log: [mixin] apply phase4probe.mixins.json:MinecraftTickProbe from mod (unknown) from net.minecraft.client.Minecraft
+
+artifact: docs/evidence/meta-phase4-probe-comparison.json
+checks.pass=true
+checks.allThreeRegistryMatch=true
+
+[7] Three-way comparison
+artifact: docs/evidence/meta-phase4-comparison.json
+checks.pass=true
+meta.world.entityId=42, position=2.5, 69.0, 6.5
+officialNeoforge.world.entityId=74, position=2.5, 69.0, 6.5
+registry.maxAdvancements: meta=1866, neo=1866
+registry.meta.blockStates=35723
+officialFabric.resolutionFailed=true (expected, missing Fabric API modules)
+unexplainedDifferences=[]
+eventCountsInstrumented=true (shared client tick handler, tick 20/100)
+registryCountsInstrumented=true (probe items/blocks/entityTypes + advancement/block-state counts)
+
+[8] Result
 Phase 4 meta-loader mixed launch: PASS
 Phase 4 differential probe (loader-side): PASS
-Phase 4 three-runtime differential: PARTIAL (official NeoForge runtime unavailable;
-  registry/event counters not yet instrumented)
+Phase 4 official Fabric runtime: PASS with a probe-only set; same mods-mixed6 fails on its Fabric metadata by design
+Phase 4 official NeoForge runtime: PASS
+Phase 4 three-runtime differential: PASS
+Remaining limits: event counter is tick-level, not every mod event callback;
+  registry comparison is not a full registry dump.
+
+

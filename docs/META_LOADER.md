@@ -2,7 +2,7 @@
 
 状态：设计已确认，Phase 0 / 0.5 已通过。  
 目标版本：ModWeft 0.2 系列。  
-最后更新：2026-12-08。
+最后更新：2026-12-09。
 
 ## 1. 产品目标
 
@@ -210,6 +210,14 @@ Phase 2 的验收：
 
 差异必须可解释；不能解释的差异就是兼容性 bug。
 
+2026-12-09 实测：
+
+- 官方 Fabric 0.20.1、官方 NeoForge 26.3.0.119、ModWeft meta 三条路线都已真实启动并到达标题。
+- meta 与官方 NeoForge 使用同一个 `mods-mixed6` 进入同一世界 `(2.5, 69.0, 6.5)`；官方 Neo 因 `placeholder-api` 是 Fabric-only 而给出 1 条预期 warning，meta 则同时加载 Fabric 的 placeholder 与 Neo 的 PAL。
+- 同一份 `mods-mixed6` 在官方 Fabric 上按预期在 mod resolution 阶段失败，缺少 `fabric-resource-loader-v1` 与 `fabric-command-api-v2`；这是 merged jar 的 Fabric 元数据硬依赖，不是隐藏差异。
+- 新增 `phase4probe-1.0.0.jar`（同一个 `@Mixin(Minecraft.class)` 同时写 Fabric/Neo 元数据），三个运行时都触发 tick 20/100，注册表快照完全一致：`items=1658`、`blocks=1286`、`entityTypes=161`。
+- `docs/evidence/meta-phase4-comparison.json` 的 `checks.pass=true`、`unexplainedDifferences=[]`；`docs/evidence/meta-phase4-probe-comparison.json` 的 `allThreeRegistryMatch=true`。
+
 ## 9. 维护模型
 
 这不是“一次兼容补丁”，而是长期维护两个 Loader fork：
@@ -228,8 +236,8 @@ Phase 2 的验收：
 | Phase 1 | 通过 | FabricAdapter 接管 Fabric 发现，入口类由 GameClassLoader 加载，AW 目标过滤生效 |
 | Phase 2 | 通过 | NeoForgeAdapter 接管 FML 元数据 / ModList / Mixin 配置 / AT |
 | Phase 3 | 通过 | UnifiedMixinService + TransformerPipeline，Fabric AW → NeoForge AT 顺序执行 |
-| Phase 4 | 部分通过 | `mods-mixed6` 双发现并进入世界；DifferentialProbe 的加载集合/ mixin / AT 断言通过；官方 NeoForge 运行时缺失，注册表/事件计数未接入 |
+| Phase 4 | 通过 | 官方 Fabric / 官方 NeoForge 26.3.0.119 / meta 三路实测；`mods-mixed6` 双发现并进入世界；共享 tick probe 在三个运行时得到相同注册表计数；官方 Fabric 对 merged jar 的失败可解释 |
 
-Phase 4 的实测细节、差分表和限制见 `docs/PHASE4.md`。当前结论：meta host 能把 Fabric-only 与 merged 模组拆到两个 adapter，且混合进入世界；但还不能把“官方 Fabric / 官方 NeoForge / meta”三份运行时结果做成完整同表对比。
+Phase 4 的实测细节、差分表和限制见 `docs/PHASE4.md`。当前结论：meta host 能把 Fabric-only 与 merged 模组拆到两个 adapter，混合进入世界；官方 Fabric / 官方 NeoForge / meta 已经能做成同表对比，唯一保留的限制是事件计数只覆盖共享 tick handler、注册表对比不是完整逐项 dump。
 
 现有 ModWeft host（原版 / NeoForge 方向）仍使用 `mcbridge-agent.jar` + stub + 自研转换器；meta-loader 是新增路线，不会直接替换现有 host，直到 Phase 3 验收通过。

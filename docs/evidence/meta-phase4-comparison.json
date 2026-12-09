@@ -1,0 +1,165 @@
+{
+  "phase": 4,
+  "createdAt": "2026-12-09T08:22:19.4570291+08:00",
+  "inputs": {
+    "probe": "C:\\Users\\朱洪毅\\Doubao\\chats\\2026-11-22\\new-chat-1\\modweft\\docs\\evidence\\meta-phase4-differential.json",
+    "metaLog": "C:\\Users\\朱洪毅\\Doubao\\chats\\2026-11-22\\new-chat-1\\modweft\\docs\\evidence\\meta-phase4-launch.log",
+    "neoLog": "C:\\Users\\朱洪毅\\Doubao\\chats\\2026-11-22\\new-chat-1\\modweft\\docs\\evidence\\meta-phase4-neoforge.log",
+    "fabricLog": "C:\\Users\\朱洪毅\\Doubao\\chats\\2026-11-22\\new-chat-1\\modweft\\docs\\evidence\\meta-phase4-official-fabric.log",
+    "probeComparison": "C:\\Users\\朱洪毅\\Doubao\\chats\\2026-11-22\\new-chat-1\\modweft\\docs\\evidence\\meta-phase4-probe-comparison.json"
+  },
+  "meta": {
+    "fabricMods": 3,
+    "fabricMixinConfigs": 1,
+    "neoMods": 1,
+    "neoMixinConfigs": 1,
+    "flushed": 2,
+    "pipeline": "fabric-class-tweaker -> neoforge-access-transformer",
+    "settingUser": true,
+    "titleFrame": true,
+    "world": {
+      "entityId": 42,
+      "position": "2.5, 69.0, 6.5"
+    },
+    "metaVersion": "0.1.15"
+  },
+  "officialNeoforge": {
+    "version": "26.3.0.119",
+    "modIds": [
+      "lexer",
+      "minecraft",
+      "mixinextras.neoforge",
+      "neoforge",
+      "parser",
+      "player_animation_library",
+      "runtime"
+    ],
+    "contentModIds": [
+      "player_animation_library"
+    ],
+    "hasPlayerAnimationLibrary": true,
+    "settingUser": true,
+    "world": {
+      "entityId": 74,
+      "position": "2.5, 69.0, 6.5"
+    },
+    "warnings": 1,
+    "fabricOnlyWarning": true
+  },
+  "officialFabric": {
+    "version": "0.20.1",
+    "attemptedMods": 0,
+    "resolutionFailed": true,
+    "missingResourceLoader": true,
+    "missingCommandApi": true,
+    "world": null
+  },
+  "registry": {
+    "meta": {
+      "maxAdvancements": 1866.0,
+      "blockStates": 35723.0
+    },
+    "officialNeoforge": {
+      "maxAdvancements": 1866.0,
+      "blockStates": null
+    }
+  },
+  "probe": {
+    "generatedAt": "2026-12-09T08:15:48.1080834+08:00",
+    "probeMod": "phase4probe-1.0.0.jar",
+    "description": "One shared @Mixin tick probe, loaded by official Fabric, official NeoForge and ModWeft meta.",
+    "runtimes": {
+      "officialFabric": {
+        "loader": "official-fabric",
+        "reachedTitle": true,
+        "probeLines": 2,
+        "tick20": {
+          "tick": 20,
+          "items": 1658,
+          "blocks": 1286,
+          "entityTypes": 161
+        },
+        "tick100": {
+          "tick": 100,
+          "items": 1658,
+          "blocks": 1286,
+          "entityTypes": 161
+        }
+      },
+      "officialNeoforge": {
+        "loader": "official-neoforge",
+        "reachedTitle": true,
+        "probeLines": 2,
+        "tick20": {
+          "tick": 20,
+          "items": 1658,
+          "blocks": 1286,
+          "entityTypes": 161
+        },
+        "tick100": {
+          "tick": 100,
+          "items": 1658,
+          "blocks": 1286,
+          "entityTypes": 161
+        }
+      },
+      "meta": {
+        "loader": "modweft-meta",
+        "reachedTitle": true,
+        "probeLines": 2,
+        "tick20": {
+          "tick": 20,
+          "items": 1658,
+          "blocks": 1286,
+          "entityTypes": 161
+        },
+        "tick100": {
+          "tick": 100,
+          "items": 1658,
+          "blocks": 1286,
+          "entityTypes": 161
+        }
+      }
+    },
+    "checks": {
+      "fabricReachedTitle": true,
+      "neoReachedTitle": true,
+      "metaReachedTitle": true,
+      "fabricTickProbe": true,
+      "neoTickProbe": true,
+      "metaTickProbe": true,
+      "fabricNeoRegistryMatch": true,
+      "fabricMetaRegistryMatch": true,
+      "allThreeRegistryMatch": true,
+      "metaMixinApplied": true,
+      "pass": true
+    }
+  },
+  "checks": {
+    "probePass": true,
+    "metaFabricTakesFabricOnly": true,
+    "metaNeoTakesMerged": true,
+    "metaFlushedBothMixins": true,
+    "metaTitle": true,
+    "metaWorld": true,
+    "officialNeoLoadedPal": true,
+    "officialNeoTitle": true,
+    "officialNeoWorld": true,
+    "sameWorldPosition": true,
+    "officialFabricFailedExpected": true,
+    "registryAdvancementsMatch": true,
+    "threeWayWorldEvidence": true,
+    "registryCountsInstrumented": true,
+    "registryCountsScope": "probe: items/blocks/entityTypes; plus advancement + meta block-state counts (log-derived)",
+    "tickProbeAllThreeMatch": true,
+    "eventCountsInstrumented": true,
+    "eventCountsScope": "client tick handler fired at tick 20 and 100 in all three runtimes",
+    "pass": true,
+    "unexplainedDifferences": []
+  },
+  "limitations": [
+    "the event counter covers the shared client-tick mixin (tick 20/100), not every mod event bus callback",
+    "registry comparison uses the shared probe plus log-derived advancement/block-state counts, not a full registry dump",
+    "the official Fabric run uses the same merged jar and fails on its Fabric API metadata by design"
+  ]
+}

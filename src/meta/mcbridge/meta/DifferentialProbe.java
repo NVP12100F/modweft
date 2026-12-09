@@ -42,6 +42,7 @@ public final class DifferentialProbe {
     private static final Pattern FABRIC_MIXINS = Pattern.compile("\"mixins\"\\s*:\\s*\\[([^\\]]*)\\]", Pattern.DOTALL);
     private static final Pattern TOML_MIXINS = Pattern.compile("(?m)^\\s*mixinConfigs\\s*=\\s*\\[([^\\]]*)\\]", Pattern.DOTALL);
     private static final Pattern TOML_MIXIN_SINGLE = Pattern.compile("(?m)^\\s*mixinConfigs\\s*=\\s*\"([^\"]+)\"");
+    private static final Pattern TOML_MIXIN_CONFIG = Pattern.compile("(?m)^\\s*config\\s*=\\s*\"([^\"]+)\"");
     private static final Set<String> NON_JAR_MOD_IDS = Set.of("minecraft", "java", "fabricloader", "mixinextras");
 
     private DifferentialProbe() { }
@@ -326,6 +327,10 @@ public final class DifferentialProbe {
                     else {
                         Matcher single = TOML_MIXIN_SINGLE.matcher(text);
                         if (single.find()) neoMixins.add(single.group(1));
+                        else {
+                            Matcher table = TOML_MIXIN_CONFIG.matcher(text);
+                            while (table.find()) neoMixins.add(table.group(1));
+                        }
                     }
                     break;
                 }

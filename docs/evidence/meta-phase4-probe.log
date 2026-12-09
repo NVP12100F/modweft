@@ -1,0 +1,182 @@
+[meta][debug] Version=interface net.fabricmc.loader.api.Version loader=java.net.URLClassLoader@49993335 code=(file:/E:/Minecraft/.minecraft/libraries/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar [
+[
+  Version: V3
+  Subject: CN=Fabric, OU=CI, O=Fabric, L=Unknown, ST=Unknown, C=Unknown
+  Signature Algorithm: SHA384withRSA, OID = 1.2.840.113549.1.1.12
+
+  Key:  Sun RSA public key, 4096 bits
+  params: null
+  modulus: 791666037048273675839516150667312327072574025867356261517847398446857333098861129962187158755615607527470728855692948769788758990503657298480824478209487391623021028850802687662687839430404247349269583995322267822356760013680919202843969563903059984281857035750260536592985252250851925443026213430576374875592832828776592050920325117532642030230599822064794000076421497618072760586168312702745523089149502035316720105355503005908504993875837974922641673711780675775096021889875442082582348831161578370303245659050620749557980125999686049920381322107370634345834026582626364767283910187225828076645096713335588522312598792379186178959556777333459070996217660366167275200816509158274452463848631087182797667608510191209057255790327502559233699713362804385948615050331068391957997942569525902104318956291752678506726426298632806644149312035404641465629629417174729576225690361719094538198083227925997429120238465128288457769876926064827302844563285142726217038834469166707851626843851013955898475996809604075599756002660310500107040599694947452978483029637298351560546445819353885070770646457503302356936564685489447016044595733598321481259749047679618954898958807888844374594164377604108581182795694264299267823821329162053768121668769
+  public exponent: 65537
+  Validity: [From: Fri Jan 29 04:19:21 CST 2021,
+               To: Tue Nov 02 04:19:21 CST 9915]
+  Issuer: CN=Fabric, OU=CI, O=Fabric, L=Unknown, ST=Unknown, C=Unknown
+  SerialNumber: 07:eb:d2:58
+
+Certificate Extensions: 1
+[1]: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: 85 F2 A0 BE 2B B2 CE 5A   16 72 D3 1E 42 B1 A4 F0  ....+..Z.r..B...
+0010: 98 A6 77 DA                                        ..w.
+]
+]
+
+]
+  Algorithm: [SHA384withRSA]
+  Signature:
+0000: 44 9B E7 B5 7C 4C D4 E8   71 6B 69 0C B9 3D 75 9B  D....L..qki..=u.
+0010: EF 19 FD E5 AA 54 91 2A   C5 D1 7F 3F F0 40 8F 20  .....T.*...?.@. 
+0020: 1E B6 96 58 98 98 39 B3   68 E0 52 85 A5 C2 90 03  ...X..9.h.R.....
+0030: 89 15 96 3D 0C 44 19 E0   4D DB B6 1A 21 39 F2 0B  ...=.D..M...!9..
+0040: 71 DC CC 1F 4C 88 8C A5   66 49 AF 0A 99 CD E0 08  q...L...fI......
+0050: EA CB 83 A0 36 81 0A 38   31 1F AE E2 26 9F 20 BF  ....6..81...&. .
+0060: A4 01 45 4C 08 3B 93 8F   C9 AF 12 3E A5 84 23 74  ..EL.;.....>..#t
+0070: AD 83 3C 66 08 BC 18 9F   FC 74 4C ED 68 69 AE E1  ..<f.....tL.hi..
+0080: 63 0A 7E A1 07 9B EB 5A   8E 49 8A 5D C0 62 8F FE  c......Z.I.].b..
+0090: 75 08 3D 6A B2 3B 93 2B   DB 6C AD 6A E5 17 BE 39  u.=j.;.+.l.j...9
+00A0: 50 41 FA 04 CF 8F 01 62   F6 67 F9 ED E6 58 79 83  PA.....b.g...Xy.
+00B0: D5 A7 31 5B 0A 79 7F FA   CA C4 ED 78 BF AF 00 A9  ..1[.y.....x....
+00C0: 3E 0D DD 2C BA 6E 33 FB   8E C3 51 1B B4 43 DB 49  >..,.n3...Q..C.I
+00D0: B5 F5 DA 81 39 3A 64 9F   A7 39 4C 3C 7B 37 85 BD  ....9:d..9L<.7..
+00E0: 02 C6 7F 41 56 E2 DC 50   AD 49 1E DB 88 E5 B0 50  ...AV..P.I.....P
+00F0: 1D 29 35 53 32 76 53 35   AE 2F 7B CE B4 AB 64 5E  .)5S2vS5./....d^
+0100: B9 77 44 44 60 BE 53 69   F4 D3 8C B4 FA 1F 3C 7C  .wDD`.Si......<.
+0110: 2F EA C2 E4 22 A2 AA 1A   A8 41 2F AC 89 63 F0 40  /..."....A/..c.@
+0120: 2E F9 71 55 AA 44 E1 90   E5 C0 24 CC C6 77 DE A7  ..qU.D....$..w..
+0130: 6C 2F 12 4F C4 F4 CE C0   4D 94 12 76 74 9B 99 A0  l/.O....M..vt...
+0140: 5F D8 9A B1 92 79 97 73   AF 4D 6A 8B 41 02 99 3E  _....y.s.Mj.A..>
+0150: 21 87 A5 6C BE A2 B3 06   C4 77 A6 B3 F0 73 96 A1  !..l.....w...s..
+0160: 7B 22 DC C2 46 94 80 D5   B4 6D 74 F4 BE A0 6A E6  ."..F....mt...j.
+0170: BA 9C F8 A7 0A C6 37 46   07 B0 B2 81 5D 95 87 B3  ......7F....]...
+0180: 1B 75 BD 10 3F F1 5E 2A   BE 54 FA A5 53 56 67 A3  .u..?.^*.T..SVg.
+0190: 4E 29 E2 99 22 05 45 5B   D7 AD E9 3F 07 58 0D B7  N)..".E[...?.X..
+01A0: 48 07 94 6F FC 74 18 F3   50 A9 25 D1 67 76 CD 0F  H..o.t..P.%.gv..
+01B0: E4 F0 C9 C7 B2 13 3C 60   AD 22 FA 84 43 85 19 50  ......<`."..C..P
+01C0: 89 36 E5 81 B8 31 CA E3   0F 92 D9 CA AA 80 50 B5  .6...1........P.
+01D0: B8 DE 94 6A 4B 21 9B B8   4D 66 84 76 24 EA B9 5A  ...jK!..Mf.v$..Z
+01E0: 62 01 67 C3 19 62 62 CC   1D 06 85 01 49 D2 B1 1B  b.g..bb.....I...
+01F0: 42 BF 0C 54 80 6A D1 48   8B B3 CE 6B EC 97 B1 98  B..T.j.H...k....
+
+])
+[meta][debug] BuiltinModMetadata loader=java.net.URLClassLoader@49993335
+[meta] fabric gameLoader urls=3 sodium=false attachment=false
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+2026-12-08T17:07:56.440015100Z main ERROR Log4j API could not find a logging provider.
+{
+  "phase": 4,
+  "gameDir": "E:\\Minecraft\\.minecraft\\versions\\26.3",
+  "modsDir": "E:\\Minecraft\\.minecraft\\versions\\26.3\\mods-mixed6",
+  "gameJar": "E:\\Minecraft\\.minecraft\\versions\\26.3\\26.3.jar",
+  "jars": [
+    {
+      "name": "PlayerAnimationLibMerged-1.2.10+mc.26.3.jar",
+      "size": 412466,
+      "sha256": "87DEFCD2665367CCAA1AFBC0AEFE993FA84D8132A66DBEA30D73D7F53A7AB144",
+      "classification": "merged",
+      "fabricMeta": true,
+      "neoMeta": true,
+      "fabricIds": [
+        "player_animation_library"
+      ],
+      "neoIds": [
+        "player_animation_library"
+      ],
+      "fabricMixinConfigs": [
+        "player_animation_library.mixins.json"
+      ],
+      "neoMixinConfigs": [
+      ]
+    },
+    {
+      "name": "[�ı�ռλ�� API] placeholder-api-3.2.0+26.3.jar",
+      "size": 254959,
+      "sha256": "D9A5351B42A8D79CFC2E7F2A471472F9E4DFF3B13874C8D420DBB93600B91A85",
+      "classification": "fabric-only",
+      "fabricMeta": true,
+      "neoMeta": false,
+      "fabricIds": [
+        "placeholder-api"
+      ],
+      "neoIds": [
+      ],
+      "fabricMixinConfigs": [
+      ],
+      "neoMixinConfigs": [
+      ]
+    }
+  ],
+  "fabric": {
+    "modCount": 3,
+    "modIds": [
+      "fabricloader",
+      "mixinextras",
+      "placeholder-api"
+    ],
+    "actualModIds": [
+      "placeholder-api"
+    ],
+    "namespace": "official",
+    "mainEntrypoints": 0,
+    "clientEntrypoints": 0,
+    "mixinConfigsByMod": {
+      "mixinextras": [
+        "mixinextras.init.mixins.json"
+      ]
+    },
+    "mixinConfigCount": 1
+  },
+  "neoforge": {
+    "modCount": 1,
+    "modIds": [
+      "player_animation_library"
+    ],
+    "modListSize": 1,
+    "mixinConfigCount": 1,
+    "mixinConfigs": [
+      "player_animation_library:player_animation_library.mixins.json"
+    ],
+    "accessTransformerRules": 1,
+    "errors": [
+    ]
+  },
+  "checks": {
+    "jarsTotal": 2,
+    "mergedJars": 1,
+    "fabricOnlyJars": 1,
+    "neoOnlyJars": 0,
+    "unclaimedJars": 0,
+    "claimedByBothJars": 0,
+    "allJarsClaimed": true,
+    "mergedRoutedToNeoOnly": true,
+    "fabricAdapterOk": true,
+    "neoforgeAdapterOk": true,
+    "fabricErrors": [
+    ],
+    "neoforgeErrors": [
+    ],
+    "fabricActualMods": 1,
+    "neoforgeActualMods": 1,
+    "fabricExpectedActualMods": 1,
+    "neoforgeExpectedActualMods": 1,
+    "fabricMatchesExpected": true,
+    "neoforgeMatchesExpected": true,
+    "overlappingModIds": [
+    ],
+    "noCrossAdapterDuplicates": true,
+    "fabricMixinConfigs": 1,
+    "neoforgeMixinConfigs": 1,
+    "mixinConfigsDiscovered": true,
+    "pass": true
+  }
+}
+DIFFERENTIAL_REPORT C:\Users\�����\Doubao\chats\2026-11-22\new-chat-1\modweft\docs\evidence\meta-phase4-differential.json
+[01:07:56] [INFO] [FabricLoader/]: Loading 5 mods:
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- java 25
+	- minecraft 26.3
+	- placeholder-api 3.2.0+26.3
+[01:07:56] [INFO] [FabricLoader/Mappings]: Mappings not present!
