@@ -149,7 +149,7 @@ Loaded 1866 advancements
 - 注册表对比是 items / blocks / entityTypes + advancement 数，不是完整注册表逐项 dump。
 - Fabric API / Sodium 在 meta host 下仍有已知失败（`OrderedSubmitNodeCollector` 访问错误、Sodium 客户端入口未初始化），不在本验收集内。
 - TACZ `Prepared gun pack sync` 回归未定位；默认安装器 host 的质量门禁仍未通过。
-- 本阶段是实验性 meta 路线，默认安装器仍是 v0.1.13；v0.1.15 只发布 Phase 4 证据与测试 jar。
+- 本机默认安装目录仍是 v0.1.13（`install.json` 未更新）；v0.1.15 安装器与资产用于 Phase 4 验证，未宣称解决 TACZ 回归。
 
 ## 7. 证据清单
 
