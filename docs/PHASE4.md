@@ -170,7 +170,7 @@ Loaded 1866 advancements
 - TACZ `Prepared gun pack sync` 回归已定位并修复：旧部署的 agent/stubs 落后于 v0.1.15 构建，导致 `Version.parse` / `IConfigSpec.isEmpty` / `ItemModels.ID_MAPPER` 连锁失败；同时修复了 Iris `Options$Anonymous$...` 合成类在 Unsafe 失败后无法走 `privateLookupIn` 回退的问题。全量 mods 已进入世界，出现 `[TaCZ Workbench Sync] 212 table recipes ... decoded 203`，证据见 `docs/evidence/tacz-workbench-sync-host.log`。
 - TACZ 进世界后的 7 类连锁崩溃已修复到“可打开创造物品栏”：`WORLD_TEXT_SNIPPET` AW、`EntityRenderState.setData`、`CreativeModeTabs` 内部合成类、`FabricCreativeModeTabImpl` / `CreativeModeTabAccessor` 强转、`getPage` 强转与 `Holder.Reference.value()` 性能回归。最新证据见 `docs/evidence/tacz-v0116-host.log` 与 `docs/evidence/tacz-v0116-inventory.png`。
 - TACZ 的“搜索物品”页仍把所有物品格渲染成黑紫缺失纹理，`TaczDynamicItemModel` 图标/手持模型渲染未走通；开火、换弹与枪械 HUD 未验证。这是 v0.1.16 的已知限制，见 `docs/evidence/tacz-v0116-search-missing.png`。
-- 本机默认安装目录仍是 v0.1.13（`install.json` 未更新）；v0.1.15 是 Phase 4 验证版，v0.1.16 是这两个回归的修复版。发布资产不等于已覆盖本机默认安装。
+- 本机默认安装目录已用 v0.1.16 安装器 CLI 实际覆盖并重启验证：根目录 `mcbridge/install.json` 记录 `installerVersion=0.1.16`，`logged in with entity id 48`、`[TaCZ Workbench Sync] ... decoded 203`，按 E 打开物品栏正常；证据见 `docs/evidence/tacz-v0116-installed-inventory.png`。版本目录下的 `versions/26.3/mcbridge/install.json` 仍是旧 0.1.13 副本，但实际启动 JSON 指向根目录 agent。
 
 ## 7. 证据清单
 

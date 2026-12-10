@@ -931,4 +931,5 @@ guest transformer 能通过 `Instrumentation` 看到 `KnotClassLoader` 加载的
 - 实测日志：`docs/evidence/tacz-v0116-host.log`（610,394 B，SHA256 `46B59130C5E1837F543E9979D6D00CDDF0D5F507FCD6AA50DF8FE95DE56BB05B`），含 `paginate bridged`、`creative getPage bridged`、`[TaCZ Workbench Sync] ... decoded 203` 与 `entity id 105`。
 - 截图：`docs/evidence/tacz-v0116-inventory.png`（创造物品栏“建筑方块”页正常，430,919 B，SHA256 `4328814F798BF766C3479776728872182B498411A711291E41D74B37C1D17509`）。
 - 已知限制：`docs/evidence/tacz-v0116-search-missing.png`（404,099 B，SHA256 `6FA40B63FEFE0871B7F9925E6E1DC5AE0599B582A13B21C7D286854736B7BEBF`）显示“搜索物品”页物品格仍是黑紫缺失纹理，`TaczDynamicItemModel` 图标渲染未走通；开火/换弹未验证。
+- 默认目录覆盖验证：`ModWeftInstaller.exe --cli --game-dir E:\Minecraft\.minecraft --version 26.3` 返回 0，`E:\Minecraft\.minecraft\mcbridge\install.json` 记录 `installerVersion=0.1.16`、`installedAt=2026-12-11 07:10:17`；重启后出现 `logged in with entity id 48`、`[TaCZ Workbench Sync] ... decoded 203`，按 E 打开物品栏正常，见 `docs/evidence/tacz-v0116-installed-inventory.png`（319,416 B，SHA256 `3F7A4703733060079F0AE71AFE04D9184B9F99207E2FB8DA3D7E6A2FED837995`），本次运行无新增崩溃报告。
 

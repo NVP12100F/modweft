@@ -49,11 +49,22 @@ TACZ 主入口恢复后，进入世界仍连续触发 7 类崩溃。v0.1.16 逐�
 
 按 E 打开创造物品栏不再崩溃，可正常显示“建筑方块”页面；截图见 `docs/evidence/tacz-v0116-inventory.png`。
 
+### 3. 默认安装目录实际覆盖验证
+
+用发布安装器执行：
+
+```text
+ModWeftInstaller.exe --cli --game-dir E:\Minecraft\.minecraft --version 26.3 --mods-dir E:\Minecraft\.minecraft\versions\26.3\mods
+```
+
+`E:\Minecraft\.minecraft\mcbridge\install.json` 已写入 `installerVersion=0.1.16`、`installedAt=2026-12-11 07:10:17`；根目录 `mcbridge-agent.jar` 的 SHA256 与发布资产一致。重启后日志出现 `logged in with entity id 48` 与 `[TaCZ Workbench Sync] ... decoded 203`，按 E 打开创造物品栏正常，见 `docs/evidence/tacz-v0116-installed-inventory.png`；本次运行没有新增崩溃报告。
+
 ## 证据
 
 - `docs/evidence/tacz-v0116-host.log`（610,394 B，SHA256 `46B59130C5E1837F543E9979D6D00CDDF0D5F507FCD6AA50DF8FE95DE56BB05B`）
 - `docs/evidence/tacz-v0116-inventory.png`（430,919 B，SHA256 `4328814F798BF766C3479776728872182B498411A711291E41D74B37C1D17509`）
 - `docs/evidence/tacz-v0116-search-missing.png`（404,099 B，SHA256 `6FA40B63FEFE0871B7F9925E6E1DC5AE0599B582A13B21C7D286854736B7BEBF`）
+- `docs/evidence/tacz-v0116-installed-inventory.png`（319,416 B，SHA256 `3F7A4703733060079F0AE71AFE04D9184B9F99207E2FB8DA3D7E6A2FED837995`）
 - `docs/evidence/fabric-mixed6-title.log`（10,918 B，SHA256 `C56994ABAADBD8F1E357CFE1523E68E117E2C590058374FEA1D31CE8BBA44F09`）
 - `docs/evidence/v0116-fixes.txt`（4,694 B，SHA256 `670E7C6E5A855445927A5132A71038BC2E48D39F6D8DA5BE85E39676D323A024`）
 - 详细说明：`docs/PHASE4.md`、`docs/META_LOADER.md`、`docs/EVIDENCE.md`
@@ -75,5 +86,5 @@ TACZ 主入口恢复后，进入世界仍连续触发 7 类崩溃。v0.1.16 逐�
 - TACZ 创造物品栏的“搜索物品”页仍把所有物品格渲染成黑紫缺失纹理（见 `tacz-v0116-search-missing.png`）；`TaczDynamicItemModel` 的物品图标/手持模型渲染尚未走通。建筑方块等原版页面正常。
 - TACZ 只验证到“进入世界 + Workbench Sync + 打开创造物品栏”，未验证开火、换弹、枪械 HUD 等完整玩法。
 - 官方 Fabric 测试集额外需要 `fabric-api-0.167.0+26.3.jar`；`mods-mixed6` 本身仍不含 Fabric API。
-- 本机默认安装目录仍是 v0.1.13（`install.json` 未更新）；v0.1.16 安装器与资产是修复版产物，不表示已自动覆盖日常整合包。
+- 本机默认安装目录已实际覆盖为 v0.1.16；`E:\Minecraft\.minecraft\versions\26.3\mcbridge\install.json` 仍是旧的 0.1.13 副本，但启动 JSON 实际指向根目录 `E:\Minecraft\.minecraft\mcbridge\mcbridge-agent.jar`，根目录 manifest 与 agent 哈希已校验。
 - Fabric API / Sodium 在 meta host 下的既有失败不在本次修复范围。
