@@ -904,3 +904,31 @@ guest transformer 能通过 `Instrumentation` 看到 `KnotClassLoader` 加载的
 - 注册表对比覆盖 items / blocks / entityTypes 与 advancement 数，不是完整注册表逐项 dump。
 - Fabric API + Sodium 在 meta host 下仍有已知失败，不在本验收集内。
 
+## v0.1.16 — 官方 Fabric 依赖与 TACZ 进世界崩溃链
+
+### 官方 Fabric + `mods-mixed6`
+
+- 问题不是 Fabric runtime 本身，而是 `mods-mixed6` 刻意没有 Fabric API；PAL 的 `fabric.mod.json` 硬依赖 `fabric-resource-loader-v1` 与 `fabric-command-api-v2`。
+- 测试集：`E:\Minecraft\.minecraft\versions\26.3-Fabric\fabric-mixed6\mods`，包含原 `mods-mixed6` 两个 jar 与 `fabric-api-0.167.0+26.3.jar`。
+- 实测：`Loading 56 mods:`，其中 `fabric-command-api-v2 3.1.3`、`fabric-resource-loader-v1 3.1.1`；`Setting user: SuperPlayer`、`Backend library: LWJGL 3.4.3-snapshot`、`Reloading ResourceManager: ... player_animation_library`、`OpenAL initialized`、`Sound engine started`、`Created: 2048x2048x4 ... blocks.png-atlas`。
+- 日志：`docs/evidence/fabric-mixed6-title.log`（10,918 B，SHA256 `C56994ABAADBD8F1E357CFE1523E68E117E2C590058374FEA1D31CE8BBA44F09`）。
+
+### TACZ Workbench Sync
+
+- 根因是部署目录仍加载 v0.1.15 之前的旧 `mcbridge-stubs.jar` / `mcbridge-agent.jar`：`Version.parse` 缺失、`IConfigSpec.isEmpty` 缺失、`ItemModels.ID_MAPPER` AW 未生效，TACZ 主入口初始化失败。
+- 同步修复了 `MixinBridge` 的 `$Anonymous$` 合成类登记：Unsafe 定义失败时不再把类标记为“已完成”，允许 `Options.<init>` TAIL 的 `privateLookupIn` 回退路径再次定义。
+- 实测：全量 mods 进入世界 `entity id 52 at (2.5, 69.0, 6.5)`，随后出现 `[TaCZ Workbench Sync] 212 table recipes from server; ... received 203 ... decoded 203 ...; 4 workbenches`。
+- 日志：`docs/evidence/tacz-workbench-sync-host.log`（542,457 B，SHA256 见 `docs/evidence/v0116-fixes.txt`）。
+- 汇总：`docs/evidence/v0116-fixes.txt`。
+
+### TACZ 进世界崩溃链
+
+- `RenderPipelines.WORLD_TEXT_SNIPPET`：补 `fabric-transitive-access-wideners-v1.classtweaker:417` 的 transitive-accessible 规则。
+- `EntityRenderState.setData`：新增 `fabric-rendering-v1` 嵌套模块，并用 ASM 注入 `FabricRenderState` 接口，委托 `Hook.renderState*`。
+- `CreativeModeTabs` 内部合成类：`MixinBridge` 扫描 `$...$<hex>` 并向 Mixin `generateClass` 请求字节，用同包已加载类作为 `privateLookupIn` 锚点。
+- `CreativeModeTab -> FabricCreativeModeTabImpl` 与 `CreativeModeTabAccessor` 强转：清 checkcast 后同步改写 StackMapTable；`setRow` / `setColumn` / `getPage` / `setPage` 改为 `Hook` 静态桥。
+- `Holder.Reference.value()` 性能回归：注入改为 `Hook.resolveHolderProbe`，`VarHandle` 快读已绑定值，未绑定才走缓存 `Field` 的 `resolveHolder`。
+- 实测日志：`docs/evidence/tacz-v0116-host.log`（610,394 B，SHA256 `46B59130C5E1837F543E9979D6D00CDDF0D5F507FCD6AA50DF8FE95DE56BB05B`），含 `paginate bridged`、`creative getPage bridged`、`[TaCZ Workbench Sync] ... decoded 203` 与 `entity id 105`。
+- 截图：`docs/evidence/tacz-v0116-inventory.png`（创造物品栏“建筑方块”页正常，430,919 B，SHA256 `4328814F798BF766C3479776728872182B498411A711291E41D74B37C1D17509`）。
+- 已知限制：`docs/evidence/tacz-v0116-search-missing.png`（404,099 B，SHA256 `6FA40B63FEFE0871B7F9925E6E1DC5AE0599B582A13B21C7D286854736B7BEBF`）显示“搜索物品”页物品格仍是黑紫缺失纹理，`TaczDynamicItemModel` 图标渲染未走通；开火/换弹未验证。
+

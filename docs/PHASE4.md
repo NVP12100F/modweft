@@ -81,7 +81,7 @@
 
 ### 3.2 官方 Fabric Loader 0.20.1
 
-同一 `mods-mixed6` 目录启动，在标题之前 mod resolution 失败：
+只用 `mods-mixed6` 原目录时，官方 Fabric 会在标题前因为 PAL 的 Fabric 元数据硬依赖而失败：
 
 ```text
 Immediate reason: [HARD_DEP_NO_CANDIDATE player_animation_library 1.2.10+mc.26.3
@@ -90,7 +90,26 @@ Reason: [HARD_DEP ... {depends fabric-resource-loader-v1 @ [*]},
   HARD_DEP ... {depends fabric-command-api-v2 @ [*]}]
 ```
 
-原因可解释：`PlayerAnimationLibMerged` 的 Fabric 侧元数据声明了两个 Fabric API 模块依赖，而该验收集刻意没有放 Fabric API。meta-loader 把 merged jar 交给 FML，Fabric 侧不再解析这份 Fabric 依赖，所以能继续启动。这正是 `filterFabricOnly` 的预期行为，不是隐藏差异。
+这不是 Fabric runtime 的问题，而是验收集刻意没有放 Fabric API；PAL 的 Fabric 入口实际调用了 `ResourceLoader.get` 与 `ClientCommandRegistrationCallback`，所以只补元数据也不够。
+
+v0.1.16 增加了官方 Fabric 的独立测试集 `versions\26.3-Fabric\fabric-mixed6\mods`：原 `mods-mixed6` 两个 jar + `fabric-api-0.167.0+26.3.jar`。不把 Fabric API 直接塞进 `mods-mixed6`，是因为 meta host 自身已嵌入 Fabric API，重复模块会带来 channel/registry 冲突；meta 与 Neo 仍使用原 `mods-mixed6`。
+
+实测日志 `docs/evidence/fabric-mixed6-title.log`（10,918 B，SHA256 `C56994ABAADBD8F1E357CFE1523E68E117E2C590058374FEA1D31CE8BBA44F09`）：
+
+```text
+Loading Minecraft 26.3 with Fabric Loader 0.20.1
+Loading 56 mods:
+  |-- fabric-command-api-v2 3.1.3+fcdff87f5d
+  |-- fabric-resource-loader-v1 3.1.1+5af7744b5d
+Setting user: SuperPlayer
+Backend library: LWJGL version 3.4.3-snapshot
+Reloading ResourceManager: ... fabric-command-api-v2 ... fabric-resource-loader-v1 ... player_animation_library
+OpenAL initialized ...
+Sound engine started
+Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+```
+
+依赖解析、PAL 入口、客户端资源重载、声音与图集初始化均通过；官方 Fabric 不再因缺 `fabric-resource-loader-v1` / `fabric-command-api-v2` 在标题前失败。该测试集与 `mods-mixed6` 的差异被明确记录为“官方 Fabric 额外需要 Fabric API”，不是 meta 路由差异。
 
 ### 3.3 官方 NeoForge 26.3.0.119
 
@@ -134,7 +153,7 @@ Loaded 1866 advancements
 
 | 观察 | 解释 | 状态 |
 |---|---|---|
-| 官方 Fabric 失败，meta 成功 | PAL 的 Fabric 元数据依赖 Fabric API；meta 将 merged jar 路由给 FML | 预期 |
+| 官方 Fabric 原 `mods-mixed6` 失败 | PAL 的 Fabric 元数据硬依赖 Fabric API；原目录刻意没有 API | 预期；v0.1.16 用独立 `fabric-mixed6` + Fabric API 验证通过 |
 | Fabric 只看到 1 个物理 mod | `filterFabricOnly` 排除了含 `neoforge.mods.toml` 的 PAL | 预期 |
 | Neo 只看到 PAL | FML 只接管带 Neo 元数据的 jar | 预期 |
 | 官方 Neo 跳过 `placeholder-api` | Fabric-only mod 不会被 NeoForge 加载 | 预期 |
@@ -148,8 +167,10 @@ Loaded 1866 advancements
 - 事件计数只覆盖共享 client tick mixin，不是每个 mod event bus 回调的逐项计数。
 - 注册表对比是 items / blocks / entityTypes + advancement 数，不是完整注册表逐项 dump。
 - Fabric API / Sodium 在 meta host 下仍有已知失败（`OrderedSubmitNodeCollector` 访问错误、Sodium 客户端入口未初始化），不在本验收集内。
-- TACZ `Prepared gun pack sync` 回归未定位；默认安装器 host 的质量门禁仍未通过。
-- 本机默认安装目录仍是 v0.1.13（`install.json` 未更新）；v0.1.15 安装器与资产用于 Phase 4 验证，未宣称解决 TACZ 回归。
+- TACZ `Prepared gun pack sync` 回归已定位并修复：旧部署的 agent/stubs 落后于 v0.1.15 构建，导致 `Version.parse` / `IConfigSpec.isEmpty` / `ItemModels.ID_MAPPER` 连锁失败；同时修复了 Iris `Options$Anonymous$...` 合成类在 Unsafe 失败后无法走 `privateLookupIn` 回退的问题。全量 mods 已进入世界，出现 `[TaCZ Workbench Sync] 212 table recipes ... decoded 203`，证据见 `docs/evidence/tacz-workbench-sync-host.log`。
+- TACZ 进世界后的 7 类连锁崩溃已修复到“可打开创造物品栏”：`WORLD_TEXT_SNIPPET` AW、`EntityRenderState.setData`、`CreativeModeTabs` 内部合成类、`FabricCreativeModeTabImpl` / `CreativeModeTabAccessor` 强转、`getPage` 强转与 `Holder.Reference.value()` 性能回归。最新证据见 `docs/evidence/tacz-v0116-host.log` 与 `docs/evidence/tacz-v0116-inventory.png`。
+- TACZ 的“搜索物品”页仍把所有物品格渲染成黑紫缺失纹理，`TaczDynamicItemModel` 图标/手持模型渲染未走通；开火、换弹与枪械 HUD 未验证。这是 v0.1.16 的已知限制，见 `docs/evidence/tacz-v0116-search-missing.png`。
+- 本机默认安装目录仍是 v0.1.13（`install.json` 未更新）；v0.1.15 是 Phase 4 验证版，v0.1.16 是这两个回归的修复版。发布资产不等于已覆盖本机默认安装。
 
 ## 7. 证据清单
 
@@ -168,5 +189,8 @@ Loaded 1866 advancements
 - `docs/evidence/meta-phase4-probe-meta.log`
 - `docs/evidence/meta-phase4-probe-comparison.json`
 - `docs/evidence/meta-phase4-verification.txt`
+- `docs/evidence/fabric-mixed6-title.log`（v0.1.16 官方 Fabric + Fabric API）
+- `docs/evidence/tacz-workbench-sync-host.log`（v0.1.16 全量 mods 进入世界并出现 Workbench Sync）
+- `docs/evidence/v0116-fixes.txt`（v0.1.16 两个回归的汇总证据）
 
 

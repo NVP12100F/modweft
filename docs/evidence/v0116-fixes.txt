@@ -1,0 +1,60 @@
+# ModWeft v0.1.16 三个回归的实测证据
+
+生成时间: 2026-12-10 (Asia/Shanghai)
+项目: C:\Users\朱洪毅\Doubao\chats\2026-11-22\new-chat-1\modweft
+部署 agent: out\jars\mcbridge-agent.jar -> E:\Minecraft\.minecraft\versions\26.3\mcbridge\mcbridge-agent.jar
+部署 stubs: out\jars\mcbridge-stubs.jar -> E:\Minecraft\.minecraft\versions\26.3\mcbridge\mcbridge-stubs.jar
+
+## A. TACZ Workbench Sync 回归
+日志: docs\evidence\tacz-workbench-sync-host.log
+SHA256: 1F42490381C7B63DBC28F1BC895D58B2E45157124F99D0F3A18145E041F7D5F3
+启动: E:\Minecraft\PCL\HostQuick.bat, 全量 mods, --quickPlaySingleplayer "新的世界 (2)"
+关键行:
+595:  [agent] access widener applied 1 rule(s) to net/minecraft/client/renderer/item/ItemModels
+3668: [mixin] anonymous synthetic define failed: net/minecraft/client/Options$Anonymous$96a1... -> InaccessibleObjectException (jdk.internal.misc)
+3679: [mixin] generated anonymous synthetic: net/minecraft/client/Options$Anonymous$96a1... (1122 bytes)
+3680: [mixin] anonymous synthetic defined: net/minecraft/client/Options$Anonymous$96a1... (1122 bytes)
+4209: Prepared gun pack sync: 259489 bytes -> 32862 compressed bytes, 1 part(s)
+4215: [Server thread/INFO]: Starting integrated minecraft server version 26.3
+4436: [Server thread/INFO]: SuperPlayer[local:E:515a2626] logged in with entity id 52 at (2.5, 69.0, 6.5)
+4850: [TaCZ Workbench Sync] 212 table recipes from server; tacz namespace: received 203 (gun=70, attachments=107, ammo=25), decoded 203 (gun=70, attachments=107, ammo=25); 4 workbenches
+
+结论: 世界已真正进入（有 logged in 行），TaCZ Workbench Sync 在进入世界后出现，且 gun pack 分片解码成功。此前“只到 Prepared 就停”的旧证据没有 logged in，不能单独证明回归；本次用完整进入世界的日志确认同步链正常。
+附注: ItemModels 的 access widener 已实际应用，TaczDynamicItemModel 的 IllegalAccessError 不再出现；Iris 的 Options 匿名合成类先走 Unsafe 失败，随后由 Options.<init> TAIL 的 privateLookupIn 路径成功定义。
+
+## B. 官方 Fabric 0.20.1 + mods-mixed6
+日志: docs\evidence\fabric-mixed6-title.log
+SHA256: C56994ABAADBD8F1E357CFE1523E68E117E2C590058374FEA1D31CE8BBA44F09
+测试集: E:\Minecraft\.minecraft\versions\26.3-Fabric\fabric-mixed6\mods
+  - [文本占位符 API] placeholder-api-3.2.0+26.3.jar
+  - PlayerAnimationLibMerged-1.2.10+mc.26.3.jar
+  - fabric-api-0.167.0+26.3.jar
+启动: tools\phase4\launch-fabric.ps1 -GameDir ...\fabric-mixed6
+关键行:
+1:   Loading Minecraft 26.3 with Fabric Loader 0.20.1
+3:   Loading 56 mods:
+11:    |-- fabric-command-api-v2 3.1.3+fcdff87f5d
+43:    |-- fabric-resource-loader-v1 3.1.1+5af7744b5d
+73:   Setting user: SuperPlayer
+75:   Backend library: LWJGL version 3.4.3-snapshot
+102:  Reloading ResourceManager: ... fabric-command-api-v2 ... fabric-resource-loader-v1 ... player_animation_library
+115:  OpenAL initialized ...
+116:  Sound engine started
+123:  Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+
+结论: 官方 Fabric 0.20.1 不再因缺 fabric-resource-loader-v1 / fabric-command-api-v2 在标题前失败；Fabric API 被加载为 56 个 mod 的一部分，PAL 正常进入资源重载并完成声音/图集初始化。mods-mixed6 本身仍不含 Fabric API，官方 Fabric 测试必须使用带 fabric-api 的独立测试集；meta 侧仍使用原 mods-mixed6，避免重复 Fabric API 模块。
+
+## C. TACZ 进世界后的连锁崩溃
+日志: docs\evidence\tacz-v0116-host.log
+SHA256: 46B59130C5E1837F543E9979D6D00CDDF0D5F507FCD6AA50DF8FE95DE56BB05B
+启动: E:\Minecraft\PCL\run-host-quick7.bat, 全量 mods, --quickPlaySingleplayer "新的世界 (2)"
+关键行:
+293:  [agent] CreativeModeTabs paginate bridged: casts=2/1 frames=4/5 set=2 get=1 row=1 column=1  92015 -> 92778
+1198: [Server thread/INFO]: SuperPlayer[local:E:73602602] logged in with entity id 105 at (2.5, 69.0, 6.5)
+1267: [TaCZ Workbench Sync] 212 table recipes from server; tacz namespace: received 203 (gun=70, attachments=107, ammo=25), decoded 203; 4 workbenches
+5818: [STDOUT]: [agent] creative getPage bridged in 51175 -> 51442
+截图:
+docs\evidence\tacz-v0116-inventory.png (430,919 B, SHA256 4328814F798BF766C3479776728872182B498411A711291E41D74B37C1D17509)
+docs\evidence\tacz-v0116-search-missing.png (404,099 B, SHA256 6FA40B63FEFE0871B7F9925E6E1DC5AE0599B582A13B21C7D286854736B7BEBF)
+
+结论: 世界已进入；TACZ Workbench Sync 完成 203 条目解码；按 E 打开创造物品栏不再崩溃，建筑方块页正常显示。已知限制：搜索物品页的物品格仍为黑紫缺失纹理，TaczDynamicItemModel 的图标渲染未走通；开火/换弹未验证。

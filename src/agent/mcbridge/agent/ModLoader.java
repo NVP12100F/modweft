@@ -459,6 +459,7 @@ public final class ModLoader {
             "fabric-screen-api-v1",
             "fabric-key-mapping-api-v1",
             "fabric-lifecycle-events-v1",
+            "fabric-rendering-v1",
             "fabric-resource-loader-v1",
             "fabric-resource-loader-v0",
             "fabric-block-getter-api-v2",
@@ -526,6 +527,11 @@ public final class ModLoader {
         AW_RULES.computeIfAbsent("net/minecraft/client/renderer/RenderPipelines", k -> new ArrayList<>())
                 .add(new String[]{"accessible", "field", "ENTITY_SNIPPET",
                         "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;"});
+        // TACZ 的 ScopeTextRenderTypes.<clinit> 直接读 WORLD_TEXT_SNIPPET；
+        // tacz.accesswidener 同样没有这条规则，26.3 运行时为 private。
+        AW_RULES.computeIfAbsent("net/minecraft/client/renderer/RenderPipelines", k -> new ArrayList<>())
+                .add(new String[]{"accessible", "field", "WORLD_TEXT_SNIPPET",
+                        "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;"});
         AW_RULES.computeIfAbsent("net/minecraft/client/renderer/item/ItemModels", k -> new ArrayList<>())
                 .add(new String[]{"accessible", "field", "ID_MAPPER",
                         "Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;"});
@@ -553,13 +559,14 @@ public final class ModLoader {
                 "fabric-screen-api-v1",
                 "fabric-key-mapping-api-v1",
                 "fabric-lifecycle-events-v1",
+                "fabric-creative-tab-api-v1",
+                "fabric-command-api-v2",
+                "fabric-networking-api-v1",
+                "fabric-rendering-v1",
                 "fabric-resource-loader-v1",
                 "fabric-resource-loader-v0",
                 "fabric-block-getter-api-v2",
-                "fabric-rendering-fluids-v1",
-                "fabric-command-api-v2",
-                "fabric-creative-tab-api-v1",
-                "fabric-networking-api-v1"
+                "fabric-rendering-fluids-v1"
         );
         Map<String, Object[]> found = new LinkedHashMap<>();
         for (Path jar : jars) {

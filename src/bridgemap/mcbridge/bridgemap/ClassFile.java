@@ -1663,6 +1663,173 @@ public final class ClassFile {
         return count;
     }
 
+    /** 把目标方法里的 checkcast target 替换成 3 个 nop，栈不变。 */
+    public int clearCheckcast(String methodName, String methodDesc, String targetInternal) {
+        int[] code = locateCode(methodName, methodDesc);
+        if (code == null) {
+            return 0;
+        }
+        int codeStart = code[0] + 8;
+        int count = 0;
+        for (int[] ins : instructions(methodName, methodDesc)) {
+            if (ins[1] != 0xC0) {                    // checkcast
+                continue;
+            }
+            int cpIndex = u2(body, codeStart + ins[0] + 1);
+            String cls = classInternal(cpIndex);
+            if (targetInternal.equals(cls)) {
+                body[codeStart + ins[0]] = 0;
+                body[codeStart + ins[0] + 1] = 0;
+                body[codeStart + ins[0] + 2] = 0;
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * 把方法 StackMapTable 里所有 Object_variable_info 的类从 from 改成 to。
+     * 配合 clearCheckcast：checkcast 被抹掉后，局部变量槽的真实类型变成了
+     * 父类，但 StackMapTable 仍写着子类，JVM 会 VerifyError；这里同步改掉。
+     */
+    public int retargetStackMapClass(String methodName, String methodDesc,
+                                     String fromInternal, String toInternal) {
+        int[] code = locateCode(methodName, methodDesc);
+        if (code == null) {
+            return 0;
+        }
+        int fromCp = addClass(fromInternal);
+        int toCp = addClass(toInternal);
+        int codeStart = code[0] + 8;
+        int codeLen = u4(body, code[0] + 4);
+        int exCountPos = codeStart + codeLen;
+        int exCount = u2(body, exCountPos);
+        int attrCountPos = exCountPos + 2 + exCount * 8;
+        int attrCount = u2(body, attrCountPos);
+        int p = attrCountPos + 2;
+        for (int i = 0; i < attrCount; i++) {
+            int nameIdx = u2(body, p);
+            int len = u4(body, p + 2);
+            int infoStart = p + 6;
+            if (!"StackMapTable".equals(utf8(nameIdx))) {
+                p = infoStart + len;
+                continue;
+            }
+            int frames = u2(body, infoStart);
+            int q = infoStart + 2;
+            int changed = 0;
+            for (int f = 0; f < frames; f++) {
+                int frameType = body[q++] & 0xFF;
+                if (frameType <= 63) {                       // same_frame
+                    continue;
+                }
+                if (frameType <= 127) {                      // same_locals_1_stack_item
+                    q = retargetVti(q, fromCp, toCp);
+                    continue;
+                }
+                if (frameType == 247) {                      // same_locals_1_stack_item_extended
+                    q += 2;
+                    q = retargetVti(q, fromCp, toCp);
+                } else if (frameType >= 248 && frameType <= 251) {
+                    q += 2;                                  // chop / same_frame_extended
+                } else if (frameType >= 252 && frameType <= 254) {
+                    q += 2;                                  // offset_delta
+                    int locals = frameType - 251;
+                    for (int k = 0; k < locals; k++) {
+                        q = retargetVti(q, fromCp, toCp);
+                    }
+                } else if (frameType == 255) {               // full_frame
+                    q += 2;
+                    int locals = u2(body, q);
+                    q += 2;
+                    for (int k = 0; k < locals; k++) {
+                        q = retargetVti(q, fromCp, toCp);
+                    }
+                    int stack = u2(body, q);
+                    q += 2;
+                    for (int k = 0; k < stack; k++) {
+                        q = retargetVti(q, fromCp, toCp);
+                    }
+                } else {
+                    return 0;                                // reserved，放弃
+                }
+            }
+            // 第二遍：真正改写（retargetVti 只算长度，下面按同逻辑再走一遍）
+            q = infoStart + 2;
+            for (int f = 0; f < frames; f++) {
+                int frameType = body[q++] & 0xFF;
+                if (frameType <= 63) {
+                    continue;
+                }
+                if (frameType <= 127) {
+                    changed += rewriteVti(q, fromCp, toCp);
+                    q = retargetVti(q, fromCp, toCp);
+                    continue;
+                }
+                if (frameType == 247) {
+                    q += 2;
+                    changed += rewriteVti(q, fromCp, toCp);
+                    q = retargetVti(q, fromCp, toCp);
+                } else if (frameType >= 248 && frameType <= 251) {
+                    q += 2;
+                } else if (frameType >= 252 && frameType <= 254) {
+                    q += 2;
+                    int locals = frameType - 251;
+                    for (int k = 0; k < locals; k++) {
+                        changed += rewriteVti(q, fromCp, toCp);
+                        q = retargetVti(q, fromCp, toCp);
+                    }
+                } else if (frameType == 255) {
+                    q += 2;
+                    int locals = u2(body, q);
+                    q += 2;
+                    for (int k = 0; k < locals; k++) {
+                        changed += rewriteVti(q, fromCp, toCp);
+                        q = retargetVti(q, fromCp, toCp);
+                    }
+                    int stack = u2(body, q);
+                    q += 2;
+                    for (int k = 0; k < stack; k++) {
+                        changed += rewriteVti(q, fromCp, toCp);
+                        q = retargetVti(q, fromCp, toCp);
+                    }
+                }
+            }
+            return changed;
+        }
+        return 0;
+    }
+
+    /** 读完一个 verification_type_info，返回下一项偏移。 */
+    private int retargetVti(int p, int fromCp, int toCp) {
+        int tag = body[p] & 0xFF;
+        if (tag <= 6) {
+            return p + 1;
+        }
+        if (tag == 7) {
+            return p + 3;
+        }
+        if (tag == 8) {
+            return p + 3;
+        }
+        return p + 1;
+    }
+
+    /** 若该 verification_type_info 是 Object 且指向 fromCp，则改成 toCp。 */
+    private int rewriteVti(int p, int fromCp, int toCp) {
+        int tag = body[p] & 0xFF;
+        if (tag != 7) {
+            return 0;
+        }
+        int cp = u2(body, p + 1);
+        if (cp != fromCp) {
+            return 0;
+        }
+        body[p + 1] = (byte) (toCp >> 8);
+        body[p + 2] = (byte) toCp;
+        return 1;
+    }
+
     /** 目标方法里所有访问 owner.name:desc 的 getfield/putfield 偏移（@Inject(FIELD) 用）。 */
     public List<Integer> fieldOffsets(String methodName, String methodDesc,
                                       String owner, String name, String fieldDesc) {
@@ -3214,6 +3381,47 @@ public final class ClassFile {
             out.writeByte(RETURN);
             out.writeShort(0);                      // exception_table_length
             out.writeShort(0);                      // attributes_count
+            out.flush();
+            appendMethod(bo.toByteArray());
+            return true;
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** 补一个 public (I)V 方法，方法体调用 Hook.<hookName>(this, int)。 */
+    public boolean addIntSetterIfMissing(String name, String hookName) throws IOException {
+        String descriptor = "(I)V";
+        if (methodFlags(name, descriptor) != -1) {
+            return false;
+        }
+        int hookRef = addMethodRef(addClass("mcbridge/agent/Hook"),
+                addNameAndType(hookName, "(Ljava/lang/Object;I)V"));
+        byte[] code = new byte[]{
+                (byte) 0x2A,                  // aload_0
+                (byte) 0x1B,                  // iload_1
+                (byte) 0xB8,                  // invokestatic
+                (byte) (hookRef >> 8), (byte) hookRef,
+                (byte) 0xB1                   // return
+        };
+        int nameIdx = addUtf8(name);
+        int descIdx = addUtf8(descriptor);
+        int codeIdx = addUtf8("Code");
+        try {
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bo);
+            out.writeShort(0x0001);              // public
+            out.writeShort(nameIdx);
+            out.writeShort(descIdx);
+            out.writeShort(1);                   // attributes_count
+            out.writeShort(codeIdx);
+            out.writeInt(12 + code.length);
+            out.writeShort(2);                   // max_stack
+            out.writeShort(2);                   // max_locals (this + int)
+            out.writeInt(code.length);
+            out.write(code);
+            out.writeShort(0);                   // exception_table_length
+            out.writeShort(0);                   // attributes_count
             out.flush();
             appendMethod(bo.toByteArray());
             return true;

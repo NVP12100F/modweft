@@ -26,6 +26,68 @@ public final class Hook {
     private static final java.util.Set<Object> MODMENU_TITLE_BUTTONS =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
+    /**
+     * Fabric Rendering API 的 EntityRenderState 扩展数据。
+     * 26.3 的 fabric-rendering-v1 通过多目标 RenderStateMixin 注入 setData；
+     * 若该 mixin 因目标类加载顺序没有生效，TACZ 的 NativeMuzzleEffects 会
+     * 直接 NoSuchMethodError。这里给 EntityRenderState 补一套等价的桥，
+     * 用弱引用状态对象 + IdentityHashMap 保存 RenderStateDataKey 值。
+     */
+    private static final java.util.Map<Object, java.util.IdentityHashMap<Object, Object>> RENDER_STATE_DATA =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    public static void renderStateSetData(Object state, Object key, Object value) {
+        synchronized (RENDER_STATE_DATA) {
+            java.util.IdentityHashMap<Object, Object> map = RENDER_STATE_DATA.get(state);
+            if (map == null) {
+                if (value == null) {
+                    return;
+                }
+                map = new java.util.IdentityHashMap<>();
+                RENDER_STATE_DATA.put(state, map);
+            }
+            if (value == null) {
+                map.remove(key);
+            } else {
+                map.put(key, value);
+            }
+        }
+    }
+
+    public static Object renderStateGetData(Object state, Object key) {
+        synchronized (RENDER_STATE_DATA) {
+            java.util.IdentityHashMap<Object, Object> map = RENDER_STATE_DATA.get(state);
+            return map == null ? null : map.get(key);
+        }
+    }
+
+    public static Object renderStateGetDataOrDefault(Object state, Object key, Object fallback) {
+        synchronized (RENDER_STATE_DATA) {
+            java.util.IdentityHashMap<Object, Object> map = RENDER_STATE_DATA.get(state);
+            Object value = map == null ? null : map.get(key);
+            return value == null ? fallback : value;
+        }
+    }
+
+    public static void renderStateClearData(Object state) {
+        synchronized (RENDER_STATE_DATA) {
+            RENDER_STATE_DATA.remove(state);
+        }
+    }
+
+    /** Fabric Creative Tab API 的分页字段；CreativeModeTabMixin 未生效时用它补桥。 */
+    private static final java.util.Map<Object, Integer> TAB_PAGES =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    public static int renderTabGetPage(Object tab) {
+        Integer page = TAB_PAGES.get(tab);
+        return page == null ? 0 : page;
+    }
+
+    public static void renderTabSetPage(Object tab, int page) {
+        TAB_PAGES.put(tab, page);
+    }
+
     public static Object getAttached(Object target, Object type) {
         synchronized (ATTACHMENTS) {
             java.util.IdentityHashMap<Object, Object> map = ATTACHMENTS.get(target);
@@ -1409,6 +1471,54 @@ public final class Hook {
         }
     }
 
+    private static volatile java.lang.invoke.VarHandle HOLDER_VALUE_VH;
+
+    /** Holder.Reference.value() 的极轻量探针：已绑定直接返回，未绑定才走反查。 */
+    public static void resolveHolderProbe(String marker, Object holder) {
+        if (holder == null) {
+            return;
+        }
+        try {
+            Class<?> hc = holder.getClass();
+            if (HOLDER_FIELD_CLASS != hc) {
+                cacheHolderFields(hc);
+            }
+            java.lang.invoke.VarHandle vh = HOLDER_VALUE_VH;
+            if (vh == null) {
+                vh = java.lang.invoke.MethodHandles.privateLookupIn(hc,
+                        java.lang.invoke.MethodHandles.lookup())
+                        .findVarHandle(hc, "value", Object.class);
+                HOLDER_VALUE_VH = vh;
+            }
+            if (vh.get(holder) != null) {
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
+        resolveHolder(holder);
+    }
+
+    private static volatile Class<?> HOLDER_FIELD_CLASS;
+    private static volatile java.lang.reflect.Field HOLDER_VALUE_F;
+    private static volatile java.lang.reflect.Field HOLDER_OWNER_F;
+    private static volatile java.lang.reflect.Field HOLDER_KEY_F;
+
+    private static synchronized void cacheHolderFields(Class<?> c) throws Exception {
+        if (HOLDER_FIELD_CLASS == c) {
+            return;
+        }
+        java.lang.reflect.Field v = c.getDeclaredField("value");
+        v.setAccessible(true);
+        java.lang.reflect.Field o = c.getDeclaredField("owner");
+        o.setAccessible(true);
+        java.lang.reflect.Field k = c.getDeclaredField("key");
+        k.setAccessible(true);
+        HOLDER_VALUE_F = v;
+        HOLDER_OWNER_F = o;
+        HOLDER_KEY_F = k;
+        HOLDER_FIELD_CLASS = c;
+    }
+
     /**
      * 后注册的 Holder.Reference 不会走 freeze() 的 bindValue 流程，value 一直是 null。
      * 在 value() 入口按 owner+key 反查注册表，把值写回 holder，再让原方法正常返回。
@@ -1418,15 +1528,17 @@ public final class Hook {
             return false;
         }
         try {
-            java.lang.reflect.Field valueF = holder.getClass().getDeclaredField("value");
-            valueF.setAccessible(true);
+            Class<?> hc = holder.getClass();
+            if (HOLDER_FIELD_CLASS != hc) {
+                cacheHolderFields(hc);
+            }
+            java.lang.reflect.Field valueF = HOLDER_VALUE_F;
             if (valueF.get(holder) != null) {
                 return true;
             }
-            java.lang.reflect.Field ownerF = holder.getClass().getDeclaredField("owner");
-            ownerF.setAccessible(true);
+            java.lang.reflect.Field ownerF = HOLDER_OWNER_F;
             Object owner = ownerF.get(holder);
-            java.lang.reflect.Field keyF = holder.getClass().getDeclaredField("key");
+            java.lang.reflect.Field keyF = HOLDER_KEY_F;
             keyF.setAccessible(true);
             Object key = keyF.get(holder);
             String keyStr = String.valueOf(key);
@@ -1603,7 +1715,44 @@ public final class Hook {
 
     /** 静态目标调用没有 receiver：桥直接压 marker 和参数数组。 */
     public static Object redirectStaticArgs(String marker, Object[] args) {
+        if ("mcbridge:tab-set-page".equals(marker)) {
+            renderTabSetPage(args[0], ((Number) args[1]).intValue());
+            return null;
+        }
+        if ("mcbridge:tab-get-page".equals(marker)) {
+            return renderTabGetPage(args[0]);
+        }
+        if ("mcbridge:tab-set-row".equals(marker)) {
+            renderTabSetRow(args[0], args[1]);
+            return null;
+        }
+        if ("mcbridge:tab-set-column".equals(marker)) {
+            renderTabSetColumn(args[0], ((Number) args[1]).intValue());
+            return null;
+        }
         return ModLoader.redirectValueStatic(marker, args);
+    }
+
+    /** CreativeModeTabAccessor 未织入时的兜底：直接改 CreativeModeTab.row 字段。 */
+    public static void renderTabSetRow(Object tab, Object row) {
+        try {
+            java.lang.reflect.Field f = tab.getClass().getDeclaredField("row");
+            f.setAccessible(true);
+            f.set(tab, row);
+        } catch (Throwable t) {
+            System.out.println("[loader] renderTabSetRow failed: " + t);
+        }
+    }
+
+    /** CreativeModeTabAccessor 未织入时的兜底：直接改 CreativeModeTab.column 字段。 */
+    public static void renderTabSetColumn(Object tab, int column) {
+        try {
+            java.lang.reflect.Field f = tab.getClass().getDeclaredField("column");
+            f.setAccessible(true);
+            f.setInt(tab, column);
+        } catch (Throwable t) {
+            System.out.println("[loader] renderTabSetColumn failed: " + t);
+        }
     }
 
     /** 目标类上的接口桥入口：转给共享 mixin 实例的同名方法。 */
@@ -2497,7 +2646,6 @@ public final class Hook {
     }
 
     public static void logHolder(String marker, Object holder) {
-        System.out.println("[hook] holder arg class=" + (holder == null ? "null" : holder.getClass().getName()));
         if (holder != null) {
             resolveHolder(holder);
         }

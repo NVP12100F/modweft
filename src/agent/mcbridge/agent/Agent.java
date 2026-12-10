@@ -66,6 +66,20 @@ public final class Agent {
         }
     }
 
+    /** 找一个已经加载、且位于指定包里的类，作为 privateLookupIn 的锚点。 */
+    public static Class<?> findLoadedClassInPackage(String pkg) {
+        Instrumentation inst = instrumentation;
+        if (inst == null || pkg == null) {
+            return null;
+        }
+        for (Class<?> c : inst.getAllLoadedClasses()) {
+            if (c.getPackageName().equals(pkg) && !c.isArray() && !c.isPrimitive()) {
+                return c;
+            }
+        }
+        return null;
+    }
+
     private Agent() {}
 
     /**
@@ -176,6 +190,9 @@ public final class Agent {
         // 先看到原始类字节，ModWeft 自己的补丁在它之后再改。
         // 配置要等 ModLoader.scan() 读取 mods 后才注册，Mixin 在第一次
         // transform 时再 selectConfigs，所以这里先创建 transformer 不会漏配置。
+        // CreativeModeTab 可能在 Mixin 初始化/模组扫描之前就被加载；
+        // 用一个只处理它的最早 transformer 保证接口和分页字段一定补上。
+        inst.addTransformer(new EarlyCreativeTabTransformer(), false);
         MixinBridge.prepare();
         MixinBridge.addConfiguration("modweft_agent.mixins.json");
         if (Boolean.getBoolean("mcbridge.meta")) {
@@ -217,6 +234,24 @@ public final class Agent {
     }
 
     /** 注意：transform 里抛出的异常会被 JVM 吞掉，所以自己全接住并打印。 */
+    /** 只补 CreativeModeTab；必须在 Mixin 初始化前注册，避开早期类加载。 */
+    static final class EarlyCreativeTabTransformer implements ClassFileTransformer {
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,
+                                ProtectionDomain domain, byte[] bytes) {
+            if (!"net/minecraft/world/item/CreativeModeTab".equals(className)) {
+                return null;
+            }
+            byte[] out = MainTransformer.patchCreativeModeTab(bytes);
+            if (out != null && !java.util.Arrays.equals(out, bytes)) {
+                System.out.println("[agent] early CreativeModeTab bridge  "
+                        + bytes.length + " -> " + out.length);
+                return out;
+            }
+            return null;
+        }
+    }
+
     static final class MainTransformer implements ClassFileTransformer {
 
         private static boolean hasSystemResource(String name) {
@@ -254,6 +289,24 @@ public final class Agent {
             // LinkageError: attempted duplicate class definition。
             if (className.startsWith("mcbridge/")) {
                 return null;
+            }
+            // fabric-rendering-v1 的 RenderStateMixin 是多目标 mixin；若它在
+            // 目标类加载之后才注册，EntityRenderState 不会获得 setData。
+            // TACZ 的 NativeMuzzleEffects 直接调用该方法，所以这里做等价补桥。
+            if ("net/minecraft/client/renderer/entity/state/EntityRenderState".equals(className)) {
+                byte[] patched = patchEntityRenderState(bytes);
+                if (patched != null && !java.util.Arrays.equals(patched, bytes)) {
+                    return patched;
+                }
+            }
+            // fabric-creative-tab-api-v1 的 CreativeModeTabMixin 若晚于类加载，
+            // CreativeModeTabs.paginateTabs 会把每个 tab 强转成 FabricCreativeModeTabImpl。
+            // 给 CreativeModeTab 补接口和分页字段，避免打开创造模式物品栏时 ClassCastException。
+            if ("net/minecraft/world/item/CreativeModeTab".equals(className)) {
+                byte[] patched = patchCreativeModeTab(bytes);
+                if (patched != null && !java.util.Arrays.equals(patched, bytes)) {
+                    return patched;
+                }
             }
             // 原版加载画面由 LoadingOverlayMixin 在 TAIL 补字标；这里不再手改
             // LoadingOverlay 的字节码，避免 StackMapTable 被破坏导致整块黑屏。
@@ -672,7 +725,21 @@ public final class Agent {
                             widenedAccess = true;
                         }
                     }
+                    if ("net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen".equals(className)
+                            || "net/fabricmc/fabric/impl/client/creativetab/FabricCreativeGuiComponents".equals(className)
+                            || "net/fabricmc/fabric/mixin/creativetab/client/CreativeModeInventoryScreenMixin".equals(className)) {
+                        byte[] pagePatched = patchCreativeGetPage(bytes);
+                        if (pagePatched != null && !java.util.Arrays.equals(pagePatched, bytes)) {
+                            bytes = pagePatched;
+                            widenedAccess = true;
+                        }
+                    }
                     if ("net/minecraft/world/item/CreativeModeTabs".equals(className)) {
+                        byte[] tabPatched = patchCreativeTabsPaginate(bytes);
+                        if (tabPatched != null && !java.util.Arrays.equals(tabPatched, bytes)) {
+                            bytes = tabPatched;
+                            widenedAccess = true;
+                        }
                         ClassFile cf = ClassFile.parse(bytes);
                         int n = cf.makeAllFieldsPublic();
                         if (n > 0) {
@@ -1152,7 +1219,7 @@ public final class Agent {
                     byte[] out = ClassFile.parse(cur).injectHeadWithThis(
                             "value", "()Ljava/lang/Object;",
                             "agent:resolve-holder",
-                            "mcbridge/agent/Hook", "recordCall",
+                            "mcbridge/agent/Hook", "resolveHolderProbe",
                             "(Ljava/lang/String;Ljava/lang/Object;)V");
                     if (out == null) {
                         System.out.println("[agent] Holder.Reference.value() missing");
@@ -1267,6 +1334,185 @@ public final class Agent {
             } catch (Throwable t) {
                 System.out.println("[agent] injection failed on " + className + ": " + t);
                 return null;
+            }
+        }
+
+        /**
+         * Fabric 的 CreativeModeInventoryScreenMixin / FabricCreativeGuiComponents
+         * 在 getPage(CreativeModeTab) 里直接 checkcast 到 FabricCreativeModeTabImpl。
+         * CreativeModeTab 没织入接口时，这里改成 Hook 的弱表查询。
+         */
+        private byte[] patchCreativeGetPage(byte[] bytes) {
+            try {
+                ClassFile cf = ClassFile.parse(bytes);
+                int changed = 0;
+                for (String[] m : cf.methods()) {
+                    if (!"getPage".equals(m[0])
+                            || !"(Lnet/minecraft/world/item/CreativeModeTab;)I".equals(m[1])) {
+                        continue;
+                    }
+                    int casts = cf.clearCheckcast(m[0], m[1],
+                            "net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl");
+                    int frames = cf.retargetStackMapClass(m[0], m[1],
+                            "net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl",
+                            "net/minecraft/world/item/CreativeModeTab");
+                    String bridge = cf.addStaticRedirectBridge(
+                            "mcbridge:tab-get-page",
+                            "(Lnet/minecraft/world/item/CreativeModeTab;)I");
+                    int calls = cf.redirectInvoke(m[0], m[1],
+                            "net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl",
+                            "fabric_getPage", "()I",
+                            bridge, "(Lnet/minecraft/world/item/CreativeModeTab;)I");
+                    changed += casts + frames + calls;
+                }
+                if (changed > 0) {
+                    byte[] out = cf.toBytes();
+                    System.out.println("[agent] creative getPage bridged in "
+                            + bytes.length + " -> " + out.length);
+                    return out;
+                }
+            } catch (Throwable t) {
+                System.out.println("[agent] creative getPage bridge failed: " + t);
+            }
+            return bytes;
+        }
+
+        /**
+         * CreativeModeTabsMixin 生成的 paginateTabs 会 checkcast 到
+         * FabricCreativeModeTabImpl 再调用 fabric_setPage/getPage。
+         * CreativeModeTab 若在 agent 注册前就已加载，接口补不上；这里直接
+         * 把这三个调用点改成 Hook 桥，避免打开创造物品栏时 ClassCastException。
+         */
+        private byte[] patchCreativeTabsPaginate(byte[] bytes) {
+            try {
+                ClassFile cf = ClassFile.parse(bytes);
+                for (String[] m : cf.methods()) {
+                    String name = m[0];
+                    if (!name.endsWith("$paginateTabs")) {
+                        continue;
+                    }
+                    String desc = m[1];
+                    int casts = cf.clearCheckcast(name, desc,
+                            "net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl");
+                    int frames = cf.retargetStackMapClass(name, desc,
+                            "net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl",
+                            "net/minecraft/world/item/CreativeModeTab");
+                    int casts2 = cf.clearCheckcast(name, desc,
+                            "net/fabricmc/fabric/mixin/creativetab/CreativeModeTabAccessor");
+                    int frames2 = cf.retargetStackMapClass(name, desc,
+                            "net/fabricmc/fabric/mixin/creativetab/CreativeModeTabAccessor",
+                            "net/minecraft/world/item/CreativeModeTab");
+                    String setBridge = cf.addStaticRedirectBridge(
+                            "mcbridge:tab-set-page",
+                            "(Lnet/minecraft/world/item/CreativeModeTab;I)V");
+                    int setCalls = cf.redirectInvoke(name, desc,
+                            "net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl",
+                            "fabric_setPage", "(I)V",
+                            setBridge, "(Lnet/minecraft/world/item/CreativeModeTab;I)V");
+                    String getBridge = cf.addStaticRedirectBridge(
+                            "mcbridge:tab-get-page",
+                            "(Lnet/minecraft/world/item/CreativeModeTab;)I");
+                    int getCalls = cf.redirectInvoke(name, desc,
+                            "net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl",
+                            "fabric_getPage", "()I",
+                            getBridge, "(Lnet/minecraft/world/item/CreativeModeTab;)I");
+                    String rowBridge = cf.addStaticRedirectBridge(
+                            "mcbridge:tab-set-row",
+                            "(Lnet/minecraft/world/item/CreativeModeTab;Lnet/minecraft/world/item/CreativeModeTab$Row;)V");
+                    String rowDesc = "(Lnet/minecraft/world/item/CreativeModeTab$Row;)V";
+                    int rowCalls = cf.redirectInvoke(name, desc,
+                            "net/fabricmc/fabric/mixin/creativetab/CreativeModeTabAccessor",
+                            "setRow", rowDesc,
+                            rowBridge,
+                            "(Lnet/minecraft/world/item/CreativeModeTab;Lnet/minecraft/world/item/CreativeModeTab$Row;)V");
+                    String columnBridge = cf.addStaticRedirectBridge(
+                            "mcbridge:tab-set-column",
+                            "(Lnet/minecraft/world/item/CreativeModeTab;I)V");
+                    int columnCalls = cf.redirectInvoke(name, desc,
+                            "net/fabricmc/fabric/mixin/creativetab/CreativeModeTabAccessor",
+                            "setColumn", "(I)V",
+                            columnBridge, "(Lnet/minecraft/world/item/CreativeModeTab;I)V");
+                    if (casts + setCalls + getCalls + rowCalls + columnCalls > 0) {
+                        byte[] out = cf.toBytes();
+                        System.out.println("[agent] CreativeModeTabs paginate bridged: casts="
+                                + casts + "/" + casts2 + " frames=" + frames + "/" + frames2
+                                + " set=" + setCalls + " get=" + getCalls
+                                + " row=" + rowCalls + " column=" + columnCalls
+                                + "  " + bytes.length + " -> " + out.length);
+                        return out;
+                    }
+                }
+            } catch (Throwable t) {
+                System.out.println("[agent] CreativeModeTabs paginate bridge failed: " + t);
+            }
+            return bytes;
+        }
+
+        /**
+         * 给 EntityRenderState 补 FabricRenderState 的四个方法。
+         * 只做方法链接与语义等价，不替换 Fabric 的 mixin；如果 mixin 后来生效，
+         * 它会因为方法已存在而跳过，不会重复注入。
+         */
+        private byte[] patchEntityRenderState(byte[] bytes) {
+            try {
+                ClassFile cf = ClassFile.parse(bytes);
+                byte[] cur = cf.addInterface(
+                        "net/fabricmc/fabric/api/client/rendering/v1/FabricRenderState");
+                boolean changed = cur != bytes;
+                ClassFile editor = ClassFile.parse(cur);
+                changed |= editor.addHookDelegateMethodIfMissing(
+                        "setData",
+                        "(Lnet/fabricmc/fabric/api/client/rendering/v1/RenderStateDataKey;Ljava/lang/Object;)V",
+                        "renderStateSetData",
+                        "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V");
+                changed |= editor.addHookDelegateMethodIfMissing(
+                        "getData",
+                        "(Lnet/fabricmc/fabric/api/client/rendering/v1/RenderStateDataKey;)Ljava/lang/Object;",
+                        "renderStateGetData",
+                        "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
+                changed |= editor.addHookDelegateMethodIfMissing(
+                        "getDataOrDefault",
+                        "(Lnet/fabricmc/fabric/api/client/rendering/v1/RenderStateDataKey;Ljava/lang/Object;)Ljava/lang/Object;",
+                        "renderStateGetDataOrDefault",
+                        "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
+                changed |= editor.addHookDelegateMethodIfMissing(
+                        "clearExtraData", "()V",
+                        "renderStateClearData", "(Ljava/lang/Object;)V");
+                if (!changed) {
+                    return bytes;
+                }
+                byte[] out = editor.toBytes();
+                System.out.println("[agent] EntityRenderState FabricRenderState bridge  "
+                        + bytes.length + " -> " + out.length);
+                return out;
+            } catch (Throwable t) {
+                System.out.println("[agent] EntityRenderState bridge failed: " + t);
+                return bytes;
+            }
+        }
+
+        static byte[] patchCreativeModeTab(byte[] bytes) {
+            try {
+                ClassFile cf = ClassFile.parse(bytes);
+                byte[] cur = cf.addInterface(
+                        "net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl");
+                boolean changed = cur != bytes;
+                ClassFile editor = ClassFile.parse(cur);
+                changed |= editor.addHookDelegateMethodIfMissing(
+                        "fabric_getPage", "()I",
+                        "renderTabGetPage", "(Ljava/lang/Object;)I");
+                changed |= editor.addIntSetterIfMissing(
+                        "fabric_setPage", "renderTabSetPage");
+                if (!changed) {
+                    return bytes;
+                }
+                byte[] out = editor.toBytes();
+                System.out.println("[agent] CreativeModeTab FabricCreativeModeTabImpl bridge  "
+                        + bytes.length + " -> " + out.length);
+                return out;
+            } catch (Throwable t) {
+                System.out.println("[agent] CreativeModeTab bridge failed: " + t);
+                return bytes;
             }
         }
 

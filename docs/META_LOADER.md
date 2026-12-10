@@ -214,7 +214,8 @@ Phase 2 的验收：
 
 - 官方 Fabric 0.20.1、官方 NeoForge 26.3.0.119、ModWeft meta 三条路线都已真实启动并到达标题。
 - meta 与官方 NeoForge 使用同一个 `mods-mixed6` 进入同一世界 `(2.5, 69.0, 6.5)`；官方 Neo 因 `placeholder-api` 是 Fabric-only 而给出 1 条预期 warning，meta 则同时加载 Fabric 的 placeholder 与 Neo 的 PAL。
-- 同一份 `mods-mixed6` 在官方 Fabric 上按预期在 mod resolution 阶段失败，缺少 `fabric-resource-loader-v1` 与 `fabric-command-api-v2`；这是 merged jar 的 Fabric 元数据硬依赖，不是隐藏差异。
+- 原 `mods-mixed6` 在官方 Fabric 上仍会因为缺 `fabric-resource-loader-v1` 与 `fabric-command-api-v2` 在 mod resolution 阶段失败；这是 merged jar 的 Fabric 元数据硬依赖，不是隐藏差异。
+- v0.1.16 新增官方 Fabric 的独立测试集 `fabric-mixed6`（原两个 jar + `fabric-api-0.167.0+26.3.jar`），同一 PAL 已通过依赖解析、PAL 入口、客户端资源重载、OpenAL 与图集初始化；日志见 `docs/evidence/fabric-mixed6-title.log`。不把 Fabric API 直接放进 `mods-mixed6`，避免 meta host 重复加载 Fabric API 模块。
 - 新增 `phase4probe-1.0.0.jar`（同一个 `@Mixin(Minecraft.class)` 同时写 Fabric/Neo 元数据），三个运行时都触发 tick 20/100，注册表快照完全一致：`items=1658`、`blocks=1286`、`entityTypes=161`。
 - `docs/evidence/meta-phase4-comparison.json` 的 `checks.pass=true`、`unexplainedDifferences=[]`；`docs/evidence/meta-phase4-probe-comparison.json` 的 `allThreeRegistryMatch=true`。
 
@@ -236,8 +237,8 @@ Phase 2 的验收：
 | Phase 1 | 通过 | FabricAdapter 接管 Fabric 发现，入口类由 GameClassLoader 加载，AW 目标过滤生效 |
 | Phase 2 | 通过 | NeoForgeAdapter 接管 FML 元数据 / ModList / Mixin 配置 / AT |
 | Phase 3 | 通过 | UnifiedMixinService + TransformerPipeline，Fabric AW → NeoForge AT 顺序执行 |
-| Phase 4 | 通过 | 官方 Fabric / 官方 NeoForge 26.3.0.119 / meta 三路实测；`mods-mixed6` 双发现并进入世界；共享 tick probe 在三个运行时得到相同注册表计数；官方 Fabric 对 merged jar 的失败可解释 |
+| Phase 4 | 通过 | 官方 Fabric / 官方 NeoForge 26.3.0.119 / meta 三路实测；`mods-mixed6` 双发现并进入世界；共享 tick probe 在三个运行时得到相同注册表计数；官方 Fabric 使用独立 `fabric-mixed6` + Fabric API 通过依赖解析与客户端资源重载 |
 
-Phase 4 的实测细节、差分表和限制见 `docs/PHASE4.md`。当前结论：meta host 能把 Fabric-only 与 merged 模组拆到两个 adapter，混合进入世界；官方 Fabric / 官方 NeoForge / meta 已经能做成同表对比，唯一保留的限制是事件计数只覆盖共享 tick handler、注册表对比不是完整逐项 dump。
+Phase 4 的实测细节、差分表和限制见 `docs/PHASE4.md`。当前结论：meta host 能把 Fabric-only 与 merged 模组拆到两个 adapter，混合进入世界；官方 Fabric / 官方 NeoForge / meta 已经能做成同表对比。官方 Fabric 对原 `mods-mixed6` 的依赖失败不是 runtime 坏，而是该目录刻意没有 Fabric API；v0.1.16 用独立测试集补上 API 后已通过。TACZ 全量 mods 的 Workbench Sync 回归也已恢复，进世界后的创造物品栏强转、合成类与 Holder 性能回归也已修到可打开物品栏；证据见 `docs/evidence/tacz-v0116-host.log` 与 `docs/evidence/tacz-v0116-inventory.png`。保留的限制是事件计数只覆盖共享 tick handler、注册表对比不是完整逐项 dump，以及 TACZ 搜索页物品图标仍缺纹理。
 
 现有 ModWeft host（原版 / NeoForge 方向）仍使用 `mcbridge-agent.jar` + stub + 自研转换器；meta-loader 是新增路线，不会直接替换现有 host，直到 Phase 3 验收通过。

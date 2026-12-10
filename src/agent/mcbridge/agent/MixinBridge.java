@@ -182,6 +182,7 @@ public final class MixinBridge {
                 byte[] generated = transformer.generateClass(
                         MixinEnvironment.getCurrentEnvironment(), dotted);
                 if (generated == null) {
+                    SYNTHETIC_DEFINED.remove(internal);
                     System.out.println("[mixin] anonymous synthetic not generated: " + dotted);
                     continue;
                 }
@@ -189,6 +190,9 @@ public final class MixinBridge {
                 System.out.println("[mixin] anonymous synthetic defined: " + defined.getName()
                         + " (" + generated.length + " bytes)");
             } catch (Throwable t) {
+                // 定义失败不能把它记成已完成：Options 构造器尾部还会再试一次
+                // MethodHandles.privateLookupIn 路径。
+                SYNTHETIC_DEFINED.remove(internal);
                 System.out.println("[mixin] anonymous synthetic define failed: " + internal + " -> " + t);
             }
         }
@@ -222,12 +226,14 @@ public final class MixinBridge {
         }
         for (String name : names) {
             if (!SYNTHETIC_DEFINED.add(name)) {
+                System.out.println("[mixin] anonymous synthetic already defined: " + name);
                 continue;
             }
             try {
                 byte[] generated = transformer.generateClass(
                         MixinEnvironment.getCurrentEnvironment(), name.replace('/', '.'));
                 if (generated == null) {
+                    SYNTHETIC_DEFINED.remove(name);
                     System.out.println("[mixin] anonymous synthetic missing: " + name);
                     continue;
                 }
@@ -238,6 +244,7 @@ public final class MixinBridge {
                 System.out.println("[mixin] anonymous synthetic defined: "
                         + defined.getName() + " (" + generated.length + " bytes)");
             } catch (Throwable t) {
+                SYNTHETIC_DEFINED.remove(name);
                 System.out.println("[mixin] anonymous synthetic define failed: " + name + " -> " + t);
                 t.printStackTrace(System.out);
             }
@@ -277,6 +284,63 @@ public final class MixinBridge {
                 }
             } catch (Throwable t) {
                 System.out.println("[mixin] synthetic class failed: " + internal + " -> " + t);
+            }
+        }
+    }
+
+    /**
+     * Mixin 还会在目标包内生成 {@code Target$1EnumType$<hash>} 这类合成类
+     * （典型：CreativeModeTabs 的 switch map）。它们不在原版 jar 里，JVM
+     * 不会调用 transformer，必须扫描转换后的目标字节并主动定义。
+     */
+    private static void defineMixinInnerSynthetics(byte[] classBytes, ClassLoader loader) {
+        if (classBytes == null || loader == null || transformer == null) return;
+        Set<String> names = new java.util.HashSet<>();
+        try {
+            String text = new String(classBytes, java.nio.charset.StandardCharsets.ISO_8859_1);
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                    .compile("(net/minecraft/[A-Za-z0-9_/$]+\\$[A-Za-z0-9_]+\\$[0-9a-f]{16,})")
+                    .matcher(text);
+            while (matcher.find()) names.add(matcher.group(1));
+        } catch (Throwable ignored) {
+            return;
+        }
+        for (String internal : names) {
+            if (!SYNTHETIC_DEFINED.add(internal)) continue;
+            try {
+                String dotted = internal.replace('/', '.');
+                byte[] generated = transformer.generateClass(
+                        MixinEnvironment.getCurrentEnvironment(), dotted);
+                if (generated == null) {
+                    SYNTHETIC_DEFINED.remove(internal);
+                    System.out.println("[mixin] inner synthetic not generated: " + dotted);
+                    continue;
+                }
+                Class<?> defined;
+                int slash = internal.lastIndexOf('/');
+                String pkg = slash > 0 ? internal.substring(0, slash).replace('/', '.') : "";
+                Class<?> anchor = Agent.findLoadedClassInPackage(pkg);
+                if (anchor == null) {
+                    // getAllLoadedClasses 在极早的 transform 里可能还看不到
+                    // 同包类；CreativeModeTab 是 CreativeModeTabs 的稳定同包锚点。
+                    try {
+                        anchor = Class.forName(pkg + ".CreativeModeTab", false,
+                                loader);
+                    } catch (Throwable ignored) {
+                    }
+                }
+                if (anchor != null) {
+                    defined = java.lang.invoke.MethodHandles.privateLookupIn(
+                            anchor, java.lang.invoke.MethodHandles.lookup())
+                            .defineClass(generated);
+                } else {
+                    defined = defineWithUnsafe(dotted, generated, loader);
+                }
+                System.out.println("[mixin] inner synthetic defined: " + defined.getName()
+                        + " (" + generated.length + " bytes)");
+            } catch (Throwable t) {
+                SYNTHETIC_DEFINED.remove(internal);
+                System.out.println("[mixin] inner synthetic define failed: " + internal + " -> " + t);
             }
         }
     }
@@ -370,6 +434,7 @@ public final class MixinBridge {
             if (out != null && out != bytes) {
                 defineSyntheticClasses(out);
                 defineAnonymousSynthetics(out, loader);
+                defineMixinInnerSynthetics(out, loader);
                 noteAnonymousSynthetics(internalName, out);
                 String dumpDir = System.getProperty("mcbridge.dumpDir");
                 if (dumpDir != null) {
