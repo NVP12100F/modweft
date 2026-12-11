@@ -189,6 +189,12 @@ public final class ResourcePackBridge {
         System.out.println("[respack] extracted " + files + " " + prefix.trim() + " file(s) from "
                 + jars + " jar(s) -> " + root);
         if (!data) {
+            // TACZ 26.3 把默认枪包放在 versions/<ver>/tacz/<pack>/assets 下，由
+            // AddPackFindersEvent 动态挂载；ModWeft 的 PackRepository 选择链没有把
+            // 这个动态包算进 selected packs，display/geo/texture 全部读不到，物品
+            // 模型就回退成 missing model（紫黑格）。这里直接把枪包 assets 并进
+            // mcbridge_mods 资源包，绕开 TACZ 自己的 pack 选择。
+            files += copyGunPackAssets(mods, root);
             rewriteCustomBlockStates(root);
         }
         if (files == 0) {
@@ -228,6 +234,39 @@ public final class ResourcePackBridge {
         fSources.set(repo, merged);
         System.out.println("[respack] mounted '" + packId + "', sources "
                 + existing.size() + " -> " + merged.size());
+    }
+
+    /**
+     * 把 versions/&lt;ver&gt;/tacz/&lt;pack&gt;/assets 合并进 mcbridge 资源包。
+     * TACZ 的枪包不是普通 mod jar，而是运行时从版本目录导出的文件夹；它的
+     * display/geo/textures 只有进入资源栈，TaczDynamicItemModel 才能拿到。
+     */
+    private static int copyGunPackAssets(Path mods, Path root) {
+        Path tacz = mods.getParent() == null ? null : mods.getParent().resolve("tacz");
+        if (tacz == null || !Files.isDirectory(tacz)) {
+            return 0;
+        }
+        int copied = 0;
+        try (Stream<Path> packs = Files.list(tacz)) {
+            for (Path pack : packs.filter(Files::isDirectory).toList()) {
+                Path assets = pack.resolve("assets");
+                if (!Files.isDirectory(assets)) {
+                    continue;
+                }
+                try (Stream<Path> walk = Files.walk(assets)) {
+                    for (Path src : walk.filter(Files::isRegularFile).toList()) {
+                        Path out = root.resolve("assets").resolve(assets.relativize(src));
+                        Files.createDirectories(out.getParent());
+                        Files.copy(src, out, StandardCopyOption.REPLACE_EXISTING);
+                        copied++;
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            System.out.println("[respack] tacz gun-pack assets copy failed: " + t);
+        }
+        System.out.println("[respack] copied " + copied + " tacz gun-pack asset(s)");
+        return copied;
     }
 
     /**

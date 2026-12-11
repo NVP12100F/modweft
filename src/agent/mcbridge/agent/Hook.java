@@ -36,6 +36,210 @@ public final class Hook {
     private static final java.util.Map<Object, java.util.IdentityHashMap<Object, Object>> RENDER_STATE_DATA =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
+    /**
+     * Fabric 的 ClientTooltipComponentCallback。原版 ClientTooltipComponent.create
+     * 只认 BundleTooltip / ActivePlayersTooltip；TACZ 的 GunTooltip 必须由这个回调
+     * 转成 ClientGunTooltip。fabric-rendering-v1 的 mixin 在某些加载顺序下没有织入，
+     * 这里直接在 create 头部问一次回调，拿到就返回，拿不到再走原版 switch。
+     */
+    private static Object tooltipInvoker;
+    private static java.lang.reflect.Method tooltipGetClient;
+    private static boolean tooltipProbeFailed;
+
+    public static Object createClientTooltip(Object component) {
+        try {
+            if (tooltipInvoker == null && !tooltipProbeFailed) {
+                ClassLoader cl = Thread.currentThread().getContextClassLoader();
+                Class<?> callback = Class.forName(
+                        "net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback",
+                        true, cl == null ? Hook.class.getClassLoader() : cl);
+                Object event = callback.getField("EVENT").get(null);
+                tooltipInvoker = event.getClass().getMethod("invoker").invoke(event);
+                Class<?> tooltip = Class.forName(
+                        "net.minecraft.world.inventory.tooltip.TooltipComponent",
+                        true, cl == null ? Hook.class.getClassLoader() : cl);
+                tooltipGetClient = callback.getMethod("getClientComponent", tooltip);
+            }
+            if (tooltipInvoker == null || tooltipGetClient == null) {
+                return null;
+            }
+            return tooltipGetClient.invoke(tooltipInvoker, component);
+        } catch (Throwable t) {
+            if (!tooltipProbeFailed) {
+                tooltipProbeFailed = true;
+                System.out.println("[agent] tooltip callback probe failed: " + t);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * TACZ 的 gun pack 资源不是普通资源包：它把 display/geo/texture 放在
+     * versions/&lt;ver&gt;/tacz/&lt;pack&gt;/assets 下，靠 Fabric ResourceLoader
+     * 的 reload listener 填 ClientAssetsManager。当前 host 的 Fabric mixin
+     * 没有织入 SimpleReloadInstanceMixin，listener 注册了但永远不会被调用，
+     * 于是 ClientIndexManager 只能看到 index，看不到 display，物品图标回退
+     * 成 missing texture。这里在 ClientIndexManager.reload() 头部手动跑一遍
+     * TACZ 自己注册的 listener：prepare(ResourceManager) + apply(...)。
+     * 只跑一次；gunDisplay 已经能查到就直接返回。
+     */
+    private static volatile boolean taczAssetsReady;
+
+    public static void reloadTaczAssets() {
+        if (taczAssetsReady) {
+            return;
+        }
+        ClassLoader cl = Thread.currentThread().getContextClassLoader();
+        if (cl == null) {
+            cl = Hook.class.getClassLoader();
+        }
+        try {
+            Class<?> camClass = Class.forName(
+                    "com.tacz.guns.client.resource.ClientAssetsManager", true, cl);
+            Object cam = camClass.getField("INSTANCE").get(null);
+            Class<?> idClass = Class.forName("net.minecraft.resources.Identifier", true, cl);
+            Object probe = idClass.getMethod("parse", String.class)
+                    .invoke(null, "tacz:glock_17_display");
+            Object before = camClass.getMethod("getGunDisplay", idClass).invoke(cam, probe);
+            if (before != null) {
+                taczAssetsReady = true;
+                return;
+            }
+
+            Class<?> mcClass = Class.forName("net.minecraft.client.Minecraft", true, cl);
+            Object mc = mcClass.getMethod("getInstance").invoke(null);
+            Object rm = mcClass.getMethod("getResourceManager").invoke(mc);
+            Class<?> rmClass = Class.forName(
+                    "net.minecraft.server.packs.resources.ResourceManager", true, cl);
+            Class<?> pfClass = Class.forName(
+                    "net.minecraft.util.profiling.ProfilerFiller", true, cl);
+            Object profiler = Class.forName(
+                    "net.minecraft.util.profiling.InactiveProfiler", true, cl)
+                    .getField("INSTANCE").get(null);
+
+            Object displayId = idClass.getMethod("parse", String.class)
+                    .invoke(null, "tacz:display/guns/glock_17_display.json");
+            java.util.List<?> stack = (java.util.List<?>) rmClass
+                    .getMethod("getResourceStack", idClass).invoke(rm, displayId);
+            System.out.println("[tacz] display resource stack=" + (stack == null ? -1 : stack.size()));
+
+            java.lang.reflect.Field f = camClass.getDeclaredField("listeners");
+            f.setAccessible(true);
+            java.util.List<?> listeners = (java.util.List<?>) f.get(cam);
+            if (listeners == null || listeners.isEmpty()) {
+                System.out.println("[tacz] no client asset listeners registered");
+                return;
+            }
+
+            int ok = 0;
+            int skip = 0;
+            int fail = 0;
+            for (Object listener : listeners) {
+                String simple = listener.getClass().getSimpleName();
+                if (simple.contains("GltfManager") || simple.contains("ClientAssetsManager$")) {
+                    skip++;
+                    continue;
+                }
+                java.lang.reflect.Method prepare = findListenerMethod(listener.getClass(), "prepare", 2);
+                java.lang.reflect.Method apply = findListenerMethod(listener.getClass(), "apply", 3);
+                if (prepare == null || apply == null) {
+                    skip++;
+                    continue;
+                }
+                try {
+                    Object prepared = prepare.invoke(listener, rm, profiler);
+                    apply.invoke(listener, prepared, rm, profiler);
+                    ok++;
+                } catch (Throwable t) {
+                    fail++;
+                    Throwable root = t;
+                    while (root.getCause() != null && root.getCause() != root) {
+                        root = root.getCause();
+                    }
+                    System.out.println("[tacz] reload " + simple + " failed: " + root);
+                }
+            }
+
+            Object after = camClass.getMethod("getGunDisplay", idClass).invoke(cam, probe);
+            taczAssetsReady = after != null;
+            System.out.println("[tacz] client assets reload ok=" + ok + " skip=" + skip
+                    + " fail=" + fail + " gunDisplay=" + (after != null));
+            debugTaczGunModels(cl, mc, idClass);
+        } catch (Throwable t) {
+            System.out.println("[tacz] client assets reload failed: " + t);
+        }
+    }
+
+    /** 诊断：打印快捷栏里每把枪的 display/common index/3D model 状态。 */
+    private static void debugTaczGunModels(ClassLoader cl, Object mc, Class<?> idClass) {
+        try {
+            Class<?> mcClass = Class.forName("net.minecraft.client.Minecraft", true, cl);
+            Object player = mcClass.getField("player").get(mc);
+            if (player == null) {
+                System.out.println("[tacz] model probe: no player");
+                return;
+            }
+            Object inv = player.getClass().getMethod("getInventory").invoke(player);
+            Class<?> stackClass = Class.forName("net.minecraft.world.item.ItemStack", true, cl);
+            Class<?> igunClass = Class.forName("com.tacz.guns.api.item.IGun", true, cl);
+            Class<?> apiClass = Class.forName("com.tacz.guns.api.TimelessAPI", true, cl);
+            java.lang.reflect.Method getItem = null;
+            for (java.lang.reflect.Method m : inv.getClass().getMethods()) {
+                if (m.getName().equals("getItem") && m.getParameterCount() == 1
+                        && m.getParameterTypes()[0] == int.class) {
+                    getItem = m;
+                    break;
+                }
+            }
+            if (getItem == null) {
+                System.out.println("[tacz] model probe: no Inventory.getItem");
+                return;
+            }
+            java.lang.reflect.Method getGunId = igunClass.getMethod("getGunId", stackClass);
+            java.lang.reflect.Method getDisplayId = igunClass.getMethod("getGunDisplayId", stackClass);
+            java.lang.reflect.Method getCommon = apiClass.getMethod("getCommonGunIndex", idClass);
+            java.lang.reflect.Method getDisplay = apiClass.getMethod("getGunDisplay", stackClass);
+            for (int i = 0; i < 9; i++) {
+                Object stack = getItem.invoke(inv, i);
+                if (stack == null || Boolean.TRUE.equals(stackClass.getMethod("isEmpty").invoke(stack))) {
+                    continue;
+                }
+                Object item = stackClass.getMethod("getItem").invoke(stack);
+                if (!igunClass.isInstance(item)) {
+                    continue;
+                }
+                Object gunId = getGunId.invoke(item, stack);
+                Object displayId = getDisplayId.invoke(item, stack);
+                Object common = getCommon.invoke(null, gunId);
+                boolean hasCommon = common instanceof java.util.Optional<?>
+                        && ((java.util.Optional<?>) common).isPresent();
+                Object display = getDisplay.invoke(null, stack);
+                String model = "no-display";
+                if (display instanceof java.util.Optional<?> opt && opt.isPresent()) {
+                    Object inst = opt.get();
+                    Object gm = inst.getClass().getMethod("getGunModel").invoke(inst);
+                    model = gm == null ? "null" : gm.getClass().getSimpleName();
+                }
+                System.out.println("[tacz] slot " + i + " gun=" + gunId
+                        + " displayId=" + displayId + " common=" + hasCommon + " model=" + model);
+            }
+        } catch (Throwable t) {
+            System.out.println("[tacz] model probe failed: " + t);
+        }
+    }
+
+    private static java.lang.reflect.Method findListenerMethod(Class<?> type, String name, int params) {
+        for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
+            for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                if (m.getName().equals(name) && m.getParameterCount() == params && !m.isBridge()) {
+                    m.setAccessible(true);
+                    return m;
+                }
+            }
+        }
+        return null;
+    }
+
     public static void renderStateSetData(Object state, Object key, Object value) {
         synchronized (RENDER_STATE_DATA) {
             java.util.IdentityHashMap<Object, Object> map = RENDER_STATE_DATA.get(state);
@@ -670,6 +874,10 @@ public final class Hook {
         }
     }
 
+    public static void recordCall(String marker) {
+        recordCall(marker, null);
+    }
+
     public static void recordCall(String marker, Object target) {
         Integer oldN = LOG_COUNTS.get(marker); int n = (oldN == null ? 0 : oldN) + 1; LOG_COUNTS.put(marker, n); logInjected(marker, n);
         if (marker.startsWith("agent:entity-id")) {
@@ -712,6 +920,9 @@ public final class Hook {
         record(marker);
         if ("agent:pack-reload".equals(marker)) {
             ResourcePackBridge.install(target);
+        }
+        if ("agent:tacz-reload".equals(marker)) {
+            reloadTaczAssets();
         }
     }
 
@@ -2580,6 +2791,21 @@ public final class Hook {
     }
 
     public static boolean recordInfo(String marker, Object info) {
+        // 持 TACZ 枪时把 Iris 的“手部 pass 已激活”伪装成 false，避免 TACZ 把
+        // 自定义 hand_cutout 管线交给 Iris；Iris 没有该 program 的 attachment plan。
+        if ("agent:iris-hand-active".equals(marker)) {
+            if (!taczHoldsGun()) {
+                return false;
+            }
+            try {
+                setReturnValue(Boolean.FALSE);
+                info.getClass().getMethod("cancel").invoke(info);
+                return true;
+            } catch (Throwable t) {
+                System.out.println("[hook] iris hand guard failed: " + t);
+                return false;
+            }
+        }
         // 无条件取消的 HEAD 注入：用来把宿主里的“只读守卫”变成空方法，
         // 例如 MappedRegistry.validateWrite 的 frozen 检查。
         if (marker.startsWith("agent:always-cancel")) {
@@ -2604,8 +2830,33 @@ public final class Hook {
         return isCancelled(info);
     }
 
-    public static Object getDefaultAttributesRegistry() {
+    /** 当前主手是否 TACZ 枪械（IGun）。不加载 TACZ 时安全返回 false。 */
+    private static boolean taczHoldsGun() {
         try {
+            Class<?> mcClass = Class.forName("net.minecraft.client.Minecraft");
+            Object mc = mcClass.getMethod("getInstance").invoke(null);
+            Object player = mcClass.getField("player").get(mc);
+            if (player == null) {
+                return false;
+            }
+            Object stack = player.getClass().getMethod("getMainHandItem").invoke(player);
+            if (stack == null) {
+                return false;
+            }
+            Class<?> stackClass = Class.forName("net.minecraft.world.item.ItemStack");
+            if (Boolean.TRUE.equals(stackClass.getMethod("isEmpty").invoke(stack))) {
+                return false;
+            }
+            Object item = stackClass.getMethod("getItem").invoke(stack);
+            Class<?> igun = Class.forName("com.tacz.guns.api.item.IGun", false,
+                    item.getClass().getClassLoader());
+            return igun.isInstance(item);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static Object getDefaultAttributesRegistry() {        try {
             Class<?> c = Class.forName("net.minecraft.world.entity.ai.attributes.DefaultAttributes");
             java.lang.reflect.Field f = c.getDeclaredField("SUPPLIERS");
             f.setAccessible(true);
@@ -2676,6 +2927,45 @@ public final class Hook {
      */
     public static boolean recordCallInfoArgs(String marker, Object target,
                                               Object[] args, Object info) {
+        // Iris 把 TACZ 的 illuminated_cutout_hand 匹配成 HAND_CUTOUT program，
+        // 但 Complementary 的 attachment plan 里没有 HAND_CUTOUT 组。这里让
+        // WorldRenderTargets 的 program 过滤器接受同 phase 的第一个 plan，
+        // 避免 setPipeline 抛 "no attachment group for hand_cutout"。
+        if ("agent:iris-plan-alias".equals(marker)) {
+            try {
+                String name = (String) args[0];
+                if ("hand_cutout".equalsIgnoreCase(name)) {
+                    Object plan = args[1];
+                    Object names = plan.getClass().getMethod("programNames").invoke(plan);
+                    System.out.println("[hook] iris plan alias hand_cutout -> " + names);
+                    setReturnValue(Boolean.TRUE);
+                    info.getClass().getMethod("cancel").invoke(info);
+                    return true;
+                }
+            } catch (Throwable t) {
+                System.out.println("[hook] iris plan alias failed: " + t);
+            }
+            return false;
+        }
+        // 没有 EntityRenderer 的自定义实体（TACZ 子弹等）直接跳过，
+        // 否则 EntityRenderDispatcher.shouldRender 会对 null renderer 调方法。
+        if ("agent:entity-renderer-guard".equals(marker)) {
+            try {
+                Object dispatcher = target;
+                Object entity = args[0];
+                Class<?> entityClass = Class.forName("net.minecraft.world.entity.Entity");
+                Object renderer = dispatcher.getClass().getMethod("getRenderer", entityClass)
+                        .invoke(dispatcher, entity);
+                if (renderer == null) {
+                    setReturnValue(Boolean.FALSE);
+                    info.getClass().getMethod("cancel").invoke(info);
+                    return true;
+                }
+            } catch (Throwable t) {
+                System.out.println("[hook] entity renderer guard failed: " + t);
+            }
+            return false;
+        }
         INFO_OVERRIDE.set(info);
         ARGS_OVERRIDE.set(args);
         try {

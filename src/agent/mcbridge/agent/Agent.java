@@ -283,6 +283,77 @@ public final class Agent {
             if (className == null) {
                 return null;
             }
+            // TACZ 26.3 的 IlluminatedMaterials$Translucent 直接读
+            // RenderPipelines.OIT_ENTITY_SNIPPET；该字段在 26.3 运行库里是
+            // private（26.2 开发库曾是可见的），触发 IllegalAccessError。
+            // 这里按 AW 语义把它改成 public。
+            if ("net/minecraft/client/renderer/RenderPipelines".equals(className)) {
+                try {
+                    ClassFile cf = ClassFile.parse(bytes);
+                    int widened = cf.makeAllFieldsPublic();
+                    if (widened > 0) {
+                        byte[] patched = cf.toBytes();
+                        System.out.println("[agent] RenderPipelines fields widened " + widened
+                                + "  " + bytes.length + " -> " + patched.length);
+                        return patched;
+                    }
+                } catch (Throwable t) {
+                    System.out.println("[agent] RenderPipelines widen failed: " + t);
+                }
+            }
+            // TACZ 的 IlluminatedMaterials 直接调 RenderType.create(String, RenderSetup)。
+            // 26.3 里它是 private，TACZ 的 AW 没声明，持枪渲染第一帧会 IllegalAccessError。
+            if ("net/minecraft/client/renderer/rendertype/RenderType".equals(className)) {
+                try {
+                    ClassFile cf = ClassFile.parse(bytes);
+                    if (cf.makeMethodPublic("create",
+                            "(Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)"
+                                    + "Lnet/minecraft/client/renderer/rendertype/RenderType;")) {
+                        byte[] patched = cf.toBytes();
+                        System.out.println("[agent] RenderType.create widened to public  "
+                                + bytes.length + " -> " + patched.length);
+                        return patched;
+                    }
+                } catch (Throwable t) {
+                    System.out.println("[agent] RenderType.create widen failed: " + t);
+                }
+            }
+            // Iris 的 HandRenderer.isActive() 一旦为 true，TACZ 会把自定义
+            // hand_cutout 管线交给 Iris 的手部 pass，而 Iris 没有对应的
+            // attachment plan，第一人称持枪直接崩。持 TACZ 枪时让 Iris 走
+            // 普通手部路径（等价于 Iris 关闭 shader 时的行为）。
+            if ("net/irisshaders/iris/pathways/HandRenderer".equals(className)) {
+                try {
+                    ClassFile cf = ClassFile.parse(bytes);
+                    byte[] patched = cf.injectHeadReturnable("isActive", "()Z",
+                            "agent:iris-hand-active", false);
+                    if (patched != null && !java.util.Arrays.equals(patched, bytes)) {
+                        System.out.println("[agent] Iris HandRenderer.isActive TACZ guard  "
+                                + bytes.length + " -> " + patched.length);
+                        return patched;
+                    }
+                } catch (Throwable t) {
+                    System.out.println("[agent] Iris HandRenderer guard failed: " + t);
+                }
+            }
+            // TACZ 的子弹/部分自定义实体在 host 下没有注册 EntityRenderer，
+            // EntityRenderDispatcher.shouldRender 会直接 NPE。渲染前先查一次，
+            // 没有 renderer 就跳过这个实体。
+            if ("net/minecraft/client/renderer/entity/EntityRenderDispatcher".equals(className)) {
+                try {
+                    ClassFile cf = ClassFile.parse(bytes);
+                    byte[] patched = cf.injectHeadCancelArgs("shouldRender",
+                            "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDDF)Z",
+                            "agent:entity-renderer-guard", true);
+                    if (patched != null && !java.util.Arrays.equals(patched, bytes)) {
+                        System.out.println("[agent] EntityRenderDispatcher missing-renderer guard  "
+                                + bytes.length + " -> " + patched.length);
+                        return patched;
+                    }
+                } catch (Throwable t) {
+                    System.out.println("[agent] EntityRenderDispatcher guard failed: " + t);
+                }
+            }
             // agent 自己的类永远不需要改写。更要紧的是：transform 里会调
             // ModLoader.awRulesFor，若此时正在定义的正是 ModLoader 本身，
             // 就会在同一线程里递归触发它的定义，抛
@@ -297,6 +368,48 @@ public final class Agent {
                 byte[] patched = patchEntityRenderState(bytes);
                 if (patched != null && !java.util.Arrays.equals(patched, bytes)) {
                     return patched;
+                }
+            }
+            // 原版 ClientTooltipComponent.create 只认 BundleTooltip / ActivePlayersTooltip。
+            // TACZ 的 GunTooltip 走 Fabric ClientTooltipComponentCallback；若
+            // fabric-rendering-v1 的 ClientTooltipComponentMixin 没织入，悬停枪械会抛
+            // Unknown TooltipComponent。这里在 create 头部直接问回调，拿到就返回。
+            if ("net/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent"
+                    .equals(className)) {
+                try {
+                    byte[] patched = ClassFile.parse(bytes).injectHeadObjectHook(
+                            "create",
+                            "(Lnet/minecraft/world/inventory/tooltip/TooltipComponent;)"
+                                    + "Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent;",
+                            "mcbridge/agent/Hook", "createClientTooltip",
+                            "(Ljava/lang/Object;)Ljava/lang/Object;",
+                            "net/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent");
+                    if (patched != null && !java.util.Arrays.equals(patched, bytes)) {
+                        System.out.println("[agent] ClientTooltipComponent.create hook  "
+                                + bytes.length + " -> " + patched.length);
+                        return patched;
+                    }
+                } catch (Throwable t) {
+                    System.out.println("[agent] ClientTooltipComponent hook failed: " + t);
+                }
+            }
+            // TACZ 的 gun pack display/geo/texture 依赖 Fabric ResourceLoader 的
+            // reload listener。host 的 SimpleReloadInstanceMixin 没有织入时，
+            // listener 注册了但从不执行，ClientIndexManager 只能看到 index。
+            // 在 ClientIndexManager.reload() 头部手动跑一遍 TACZ 自己的 listener。
+            if ("com/tacz/guns/client/resource/ClientIndexManager".equals(className)) {
+                try {
+                    byte[] patched = ClassFile.parse(bytes).injectHead(
+                            "reload", "()V",
+                            "agent:tacz-reload", "mcbridge/agent/Hook",
+                            "recordCall", "(Ljava/lang/String;)V");
+                    if (patched != null && !java.util.Arrays.equals(patched, bytes)) {
+                        System.out.println("[agent] ClientIndexManager.reload hook  "
+                                + bytes.length + " -> " + patched.length);
+                        return patched;
+                    }
+                } catch (Throwable t) {
+                    System.out.println("[agent] ClientIndexManager reload hook failed: " + t);
                 }
             }
             // fabric-creative-tab-api-v1 的 CreativeModeTabMixin 若晚于类加载，

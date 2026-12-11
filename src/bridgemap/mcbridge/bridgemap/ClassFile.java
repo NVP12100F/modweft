@@ -2959,6 +2959,117 @@ public final class ClassFile {
     }
 
     /**
+     * HEAD 注入：先问 Hook 要一个替代返回值，拿到了就直接返回，否则继续执行原方法。
+     *
+     * 适合“原版 switch 只认几个内置实现，模组通过 Fabric 回调追加实现”的场景。
+     * 例如 ClientTooltipComponent.create(TooltipComponent) 只认 BundleTooltip /
+     * ActivePlayersTooltip，TACZ 的 GunTooltip 必须走 ClientTooltipComponentCallback，
+     * 否则抛 Unknown TooltipComponent。
+     *
+     * <pre>
+     *   aload_0
+     *   invokestatic Hook.createClientTooltip(Object)Object
+     *   astore_1
+     *   aload_1
+     *   nop / nop               ; 补齐到 4 的倍数
+     *   ifnull L
+     *   aload_1
+     *   checkcast &lt;返回类型&gt;
+     *   areturn
+     * L: &lt;原方法字节码&gt;
+     * </pre>
+     *
+     * 返回值必须是引用类型；L 正好是原方法第一条指令，由
+     * rewriteAttributesWithLeadingFrame 补 same_frame。
+     */
+    public byte[] injectHeadObjectHook(String methodName, String methodDescriptor,
+                                       String hookOwner, String hookName, String hookDesc,
+                                       String returnTypeInternal) throws IOException {
+        int[] code = locateCode(methodName, methodDescriptor);
+        if (code == null) {
+            return null;
+        }
+        int infoStart = code[0];
+        int infoEnd = code[1];
+        int oldMaxStack = u2(body, infoStart);
+        int oldMaxLocals = u2(body, infoStart + 2);
+        int codeLength = u4(body, infoStart + 4);
+        int codeStart = infoStart + 8;
+
+        String retDesc = methodDescriptor.substring(methodDescriptor.indexOf(')') + 1);
+        if (retDesc.isEmpty() || (retDesc.charAt(0) != 'L' && retDesc.charAt(0) != '[')) {
+            throw new IllegalArgumentException("injectHeadObjectHook 只支持引用返回值: "
+                    + methodName + methodDescriptor);
+        }
+
+        int hookIdx = addMethodRef(addClass(hookOwner), addNameAndType(hookName, hookDesc));
+        int castIdx = addClass(returnTypeInternal);
+        int baseLen = 1 + 3 + 1 + 1 + 3 + 1 + 3 + 1; // 14
+        int prefixLen = ((baseLen + 3) / 4) * 4;      // 16
+        byte[] prefix = new byte[prefixLen];
+        int q = 0;
+        prefix[q++] = (byte) ALOAD_0;
+        prefix[q++] = (byte) INVOKESTATIC;
+        writeU2(prefix, q, hookIdx);
+        q += 2;
+        prefix[q++] = 0x4C;                            // astore_1
+        prefix[q++] = 0x2B;                            // aload_1
+        while (q < prefixLen - 3 - 1 - 3 - 1) {
+            prefix[q++] = (byte) NOP;
+        }
+        int branchPos = q;
+        prefix[q++] = (byte) 0xC6;                     // ifnull
+        writeU2(prefix, q, prefixLen - branchPos);
+        q += 2;
+        prefix[q++] = 0x2B;                            // aload_1
+        prefix[q++] = (byte) 0xC0;                     // checkcast
+        writeU2(prefix, q, castIdx);
+        q += 2;
+        prefix[q++] = (byte) ARETURN;
+
+        byte[] newCode = new byte[prefixLen + codeLength];
+        System.arraycopy(prefix, 0, newCode, 0, prefixLen);
+        System.arraycopy(body, codeStart, newCode, prefixLen, codeLength);
+
+        int etStart = codeStart + codeLength;
+        int etCount = u2(body, etStart);
+        int etEnd = etStart + 2 + etCount * 8;
+        byte[] newExceptionTable = new byte[2 + etCount * 8];
+        writeU2(newExceptionTable, 0, etCount);
+        for (int i = 0; i < etCount; i++) {
+            int src = etStart + 2 + i * 8;
+            int dst = 2 + i * 8;
+            writeU2(newExceptionTable, dst, u2(body, src) + prefixLen);
+            writeU2(newExceptionTable, dst + 2, u2(body, src + 2) + prefixLen);
+            writeU2(newExceptionTable, dst + 4, u2(body, src + 4) + prefixLen);
+            writeU2(newExceptionTable, dst + 6, u2(body, src + 6));
+        }
+
+        byte[] newAttributes = rewriteAttributesWithLeadingFrame(etEnd, codeLength, prefixLen);
+
+        ByteArrayOutputStream infoOut = new ByteArrayOutputStream();
+        DataOutputStream info = new DataOutputStream(infoOut);
+        info.writeShort(Math.max(oldMaxStack + 1, 1));
+        info.writeShort(Math.max(oldMaxLocals + 1, 1));
+        info.writeInt(newCode.length);
+        info.write(newCode);
+        info.write(newExceptionTable);
+        info.write(newAttributes);
+        info.flush();
+        byte[] newInfo = infoOut.toByteArray();
+
+        int lengthPos = infoStart - 4;
+        ByteArrayOutputStream bodyOut = new ByteArrayOutputStream(body.length + prefixLen + 32);
+        bodyOut.write(body, 0, lengthPos);
+        bodyOut.write(new byte[]{(byte) (newInfo.length >> 24), (byte) (newInfo.length >> 16),
+                (byte) (newInfo.length >> 8), (byte) newInfo.length}, 0, 4);
+        bodyOut.write(newInfo);
+        bodyOut.write(body, infoEnd, body.length - infoEnd);
+        this.body = bodyOut.toByteArray();
+        return toBytes();
+    }
+
+    /**
      * HEAD 注入 + 原始方法参数 + {@code CallbackInfo}。处理方法签名形如
      * {@code (args..., CallbackInfo)} 或 {@code (Target, args..., CallbackInfo)}。
      *

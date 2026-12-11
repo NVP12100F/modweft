@@ -105,6 +105,11 @@ public class ForgeConfigSpec implements IConfigSpec {
             return value;
         }
 
+        /** TACZ 的 TuningValues 会把默认值读出来做基准。 */
+        public T getDefault() {
+            return value;
+        }
+
         public void set(T value) {
             this.value = value;
         }
