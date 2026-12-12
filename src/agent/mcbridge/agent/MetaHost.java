@@ -23,6 +23,9 @@ public final class MetaHost {
     private static NeoForgeAdapter neo;
     private static MetaTransformer transformer;
     private static boolean installed;
+    private static boolean preLaunchRan;
+    private static boolean mainRan;
+    private static boolean clientRan;
 
     private MetaHost() { }
 
@@ -42,7 +45,7 @@ public final class MetaHost {
             AtomicBoolean fabricReady = new AtomicBoolean();
             TransformerPipeline pipeline = new TransformerPipeline();
             pipeline.add("fabric-class-tweaker", 100, true,
-                    (name, bytes) -> fabricReady.get()
+                    (name, bytes) -> fabricReady.get() && !"net/minecraft/client/Minecraft".equals(name)
                             ? fabric.bridge().applyClassTweaks(name, bytes) : bytes);
             // Fabric's own Mixin bootstrap may register a transformer while
             // FabricLoaderImpl.load() runs.  Install ours before discovery so
@@ -102,6 +105,50 @@ public final class MetaHost {
         }
     }
 
+    public static synchronized void startPreLaunch() {
+        if (fabric == null || preLaunchRan) return;
+        preLaunchRan = true;
+        try {
+            int count = fabric.invokePreLaunchEntrypoints();
+            System.out.println("[meta][fabric] preLaunch entrypoints=" + count);
+        } catch (Throwable t) {
+            System.out.println("[meta][fabric] preLaunch entrypoints failed: " + t);
+            t.printStackTrace(System.out);
+            throw new IllegalStateException("Fabric preLaunch entrypoints failed", t);
+        }
+    }
+
+    public static synchronized void startMain() {
+        if (fabric == null || mainRan) return;
+        mainRan = true;
+        try {
+            int count = fabric.invokeMainEntrypoints();
+            System.out.println("[meta][fabric] main entrypoints=" + count);
+        } catch (Throwable t) {
+            System.out.println("[meta][fabric] main entrypoints failed: " + t);
+            t.printStackTrace(System.out);
+            throw new IllegalStateException("Fabric main entrypoints failed", t);
+        }
+    }
+
+    /** Called from the injected setFullscreen callback in Minecraft.<init>. */
+    public static void onClientConstructed(Object minecraft) {
+        if (fabric == null) return;
+        synchronized (MetaHost.class) {
+            if (clientRan) return;
+            clientRan = true;
+            try {
+                int count = fabric.invokeClientEntrypoints(minecraft);
+                System.out.println("[meta][fabric] client entrypoints=" + count
+                        + " gameInstance=" + minecraft.getClass().getName());
+            } catch (Throwable t) {
+                System.out.println("[meta][fabric] client entrypoints failed: " + t);
+                t.printStackTrace(System.out);
+                throw new IllegalStateException("Fabric client entrypoints failed", t);
+            }
+        }
+    }
+
     public static synchronized void install(Instrumentation inst) {
         if (transformer == null || installed) return;
         inst.addTransformer(transformer, false);
@@ -113,6 +160,9 @@ public final class MetaHost {
         if (fabric == null) return "off";
         return "fabric=" + fabric.bridge().modCount()
                 + ", neo=" + (neo == null ? 0 : neo.bridge().modCount())
+                + ", preLaunch=" + preLaunchRan
+                + ", main=" + mainRan
+                + ", client=" + clientRan
                 + ", changed=" + (transformer == null ? 0 : transformer.changedCount())
                 + ", failed=" + (transformer == null ? 0 : transformer.failedCount());
     }

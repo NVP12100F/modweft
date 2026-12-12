@@ -15,10 +15,12 @@ import java.util.jar.Manifest;
 import mcbridge.meta.FabricBridge;
 import mcbridge.meta.GameClassLoader;
 
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
+import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import net.fabricmc.loader.impl.metadata.LoaderModMetadata;
@@ -33,11 +35,13 @@ import net.fabricmc.loader.impl.metadata.LoaderModMetadata;
 public final class FabricAdapterImpl implements FabricBridge {
     private FabricLoaderImpl loader;
     private GameClassLoader gameLoader;
+    private Path gameDir;
     private String runtimeNamespace = "official";
     private final Map<String, Path> nestedPaths = new HashMap<>();
 
     @Override
     public void discover(Path gameDir, Path modsDir, Path gameJar, List<Path> classpath) throws Exception {
+        this.gameDir = gameDir;
         gameLoader = new GameClassLoader(new java.net.URL[0], getClass().getClassLoader());
 
         AdapterLauncher launcher = new AdapterLauncher(gameLoader, gameDir, gameJar, classpath);
@@ -129,6 +133,38 @@ public final class FabricAdapterImpl implements FabricBridge {
             return entrypoint.getClass().getClassLoader().toString();
         }
         throw new IllegalStateException("entrypoint " + key + " not found for " + modId);
+    }
+
+    @Override
+    public int invokePreLaunchEntrypoints() {
+        int[] count = {0};
+        loader.invokeEntrypoints("preLaunch", PreLaunchEntrypoint.class, entrypoint -> {
+            count[0]++;
+            entrypoint.onPreLaunch();
+        });
+        return count[0];
+    }
+
+    @Override
+    public int invokeMainEntrypoints() {
+        loader.prepareModInit(gameDir, null);
+        int[] count = {0};
+        loader.invokeEntrypoints("main", ModInitializer.class, entrypoint -> {
+            count[0]++;
+            entrypoint.onInitialize();
+        });
+        return count[0];
+    }
+
+    @Override
+    public int invokeClientEntrypoints(Object gameInstance) {
+        loader.prepareModInit(gameDir, gameInstance);
+        int[] count = {0};
+        loader.invokeEntrypoints("client", ClientModInitializer.class, entrypoint -> {
+            count[0]++;
+            entrypoint.onInitializeClient();
+        });
+        return count[0];
     }
 
     @Override

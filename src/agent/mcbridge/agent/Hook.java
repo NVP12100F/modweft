@@ -5,6 +5,25 @@ import java.util.List;
 
 /** 被注入进 Minecraft 的指令最终调到这里。只用英文，免得日志编码出问题。 */
 public final class Hook {
+    /** Fabric entrypoint lifecycle hook, injected at the tail of Minecraft.<init>. */
+    public static void metaClientConstructed(Object minecraft) {
+        MetaHost.onClientConstructed(minecraft);
+    }
+
+    /**
+     * Injected at the entry of DebugScreenEntryList.&lt;init&gt;, which runs
+     * after Minecraft.options is assigned and before the GPU window exists.
+     */
+    public static void metaClientConstructed() {
+        try {
+            Class<?> minecraft = Class.forName("net.minecraft.client.Minecraft");
+            Object instance = minecraft.getMethod("getInstance").invoke(null);
+            if (instance != null) MetaHost.onClientConstructed(instance);
+        } catch (Throwable t) {
+            System.out.println("[meta][fabric] client entrypoint hook failed: " + t);
+            t.printStackTrace(System.out);
+        }
+    }
 
     private static boolean viewAreaRepairLogged;
     private static int sodiumFrameCounter;
@@ -586,6 +605,19 @@ public final class Hook {
                 System.out.println("[hook] ModsScreen cause: " + cause);
             }
         }
+    }
+
+    /** Main.main entry: Fabric main entrypoints must run before Minecraft.<init>. */
+    public static void metaMain(String marker) {
+        if (Boolean.getBoolean("mcbridge.meta")) {
+            try {
+                MetaHost.startMain();
+            } catch (Throwable t) {
+                System.out.println("[meta][fabric] Main.main startMain failed: " + t);
+                t.printStackTrace(System.out);
+            }
+        }
+        record(marker);
     }
 
     public static void record(String marker) {

@@ -233,6 +233,13 @@ Copy-Item (Join-Path $root "src\bridgemap\res\intermediary.tiny") `
 $agentDeps = (@($mixinJar, $mixinExtrasJar) + $asmJars) -join ";"
 & $Python (Join-Path $root "pack_agent.py") $root (Join-Path $jars "mcbridge-agent.jar") $agentDeps
 
+# Meta 模式：真实 Fabric Loader 会从 mods 加载 fabric-api。若 agent 里再带
+# fabricapi/forgeapi 桩，system loader 会先返回桩类，真实 API 的字段/方法
+# （如 PlayerBlockBreakEvents.CANCELED）就永远看不到。
+$env:MCBRIDGE_PACK_META = "1"
+& $Python (Join-Path $root "pack_agent.py") $root (Join-Path $jars "mcbridge-agent-meta.jar") $agentDeps
+Remove-Item Env:MCBRIDGE_PACK_META -ErrorAction SilentlyContinue
+
 # Fabric host 模式用的独立最小 agent。它只有 premain，没有 ASM/Mixin/stub，
 # 因此不会和 Fabric Loader 自带的 ASM/Mixin 在 classpath 上冲突。
 $fabricBootstrapDir = Join-Path $out "fabricbootstrap"

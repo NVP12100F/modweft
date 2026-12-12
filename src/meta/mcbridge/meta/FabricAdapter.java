@@ -74,6 +74,18 @@ public final class FabricAdapter implements AutoCloseable {
         return bridge;
     }
 
+    public int invokePreLaunchEntrypoints() throws Exception {
+        return bridge().invokePreLaunchEntrypoints();
+    }
+
+    public int invokeMainEntrypoints() throws Exception {
+        return bridge().invokeMainEntrypoints();
+    }
+
+    public int invokeClientEntrypoints(Object gameInstance) throws Exception {
+        return bridge().invokeClientEntrypoints(gameInstance);
+    }
+
     public boolean isDiscovered() {
         return bridge != null;
     }

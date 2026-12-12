@@ -23,7 +23,8 @@
 | Iris Fabric 1.12.3+mc26.3（+ Sodium） | 7 个 Iris mixin 配置真实 apply（136 条 `mixins.iris.*`）；进入标题界面；未选 shaderpack 时 Iris 自动禁用 |
 | Iris 设置界面 | ModMenu 的 Iris “配置”按钮可用，点击进入 Iris 光影包选择/设置界面（`ShaderPackScreen`）；同时暴露 `sodium:config_api_user` 入口 |
 | 进入世界（服务端同步） | Fabric Networking 的 `PacketListenerExtensions` 已挂到 `ServerGamePacketListenerImpl`；ForgeConfigAPIPort 的配置同步不再 `ClassCastException`；Sodium 的 `ChunkSectionsToRender` 构造器访问错误已消除 |
-| 主菜单水印 | 右下角显示“已修改 / ModWeft v0.1.13”，位于“退出游戏”按钮下方、版权行上方 |
+| Fabric 完整生命周期（TACZ / Sodium / Iris / Fabric API 共 64 个 mod） | **21 个 `main` 入口 + 18 个 `client` 入口全部执行**，进入世界并加载 TACZ 枪包 |
+| 主菜单水印 | 右下角显示“已修改 / ModWeft v0.1.18”，位于“退出游戏”按钮下方、版权行上方 |
 | 主基线 / 进世界基线断言 | 106 项 / 87 项，全部通过 |
 | 原版加载画面字标 | 在 `LoadingOverlay` 内嵌 `ModWeft`，使用原版 `ascii.png` 字模，白字居中、随加载页淡出；不另开窗口 |
 
@@ -42,7 +43,7 @@
 
 ## 快速开始
 
-不想自己构建的话，直接下 [Releases v0.1.13](https://github.com/NVP12100F/modweft/releases/tag/v0.1.13) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
+不想自己构建的话，直接下 [Releases v0.1.18](https://github.com/NVP12100F/modweft/releases/tag/v0.1.18) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
 
 ### 安装器（Windows）
 

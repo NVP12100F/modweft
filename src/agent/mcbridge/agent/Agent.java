@@ -181,7 +181,12 @@ public final class Agent {
                         "mcbridge.gameDir", System.getProperty("user.dir")));
                 java.nio.file.Path metaMods = args == null || args.isBlank()
                         ? null : java.nio.file.Path.of(args);
-                MetaHost.start(inst, metaGameDir, metaMods, metaGameDir.resolve("26.3.jar"));
+                java.nio.file.Path metaGameJar = java.nio.file.Path.of(
+                        System.getProperty("user.dir")).resolve("26.3.jar");
+                if (!java.nio.file.Files.isRegularFile(metaGameJar)) {
+                    metaGameJar = metaGameDir.resolve("versions/26.3/26.3.jar");
+                }
+                MetaHost.start(inst, metaGameDir, metaMods, metaGameJar);
             } catch (Throwable t) {
                 System.out.println("[meta] init exception: " + t);
             }
@@ -202,11 +207,24 @@ public final class Agent {
             } catch (Throwable t) {
                 System.out.println("[meta] mixin config flush failed: " + t);
             }
+            try {
+                MetaHost.startPreLaunch();
+            } catch (Throwable t) {
+                System.out.println("[meta] Fabric preLaunch failed: " + t);
+                t.printStackTrace(System.out);
+            }
         }
         LoadingScreen.update(26, "Mixin ready", MixinBridge.status());
         // MainTransformer 必须最后看到最终字节：它既做 AW 也做注入。
         // 先装 Mixin，再装 Main；后者拿到前者输出后再放宽访问。
         inst.addTransformer(new MixinBridge.Transformer(), false);
+        if (Boolean.getBoolean("mcbridge.meta")) {
+            // After Mixin: add the Fabric client lifecycle hook to the already
+            // woven Minecraft class, so Mixin's LVT generator sees the original
+            // constructor.  Must be before MainTransformer, which may reshape
+            // the same method.
+            inst.addTransformer(new FabricEntrypointTransformer(), false);
+        }
         inst.addTransformer(new MainTransformer(), false);
         if (Boolean.getBoolean("mcbridge.meta")) {
             // Added last so the JVM invokes it before Mixin/MainTransformer;
@@ -1393,9 +1411,9 @@ public final class Agent {
                 }
                 if (isRegistryWindow) {
                     byte[] out = ClassFile.parse(cur).injectHead(
-                            "validate", "(Lnet/minecraft/core/Registry;)V",
+                            "freeze", "()V",
                             "agent:registry-window",
-                            "mcbridge/agent/Hook", "record", "(Ljava/lang/String;)V");
+                            "mcbridge/agent/Hook", "metaMain", "(Ljava/lang/String;)V");
                     if (out == null) {
                         System.out.println("[agent] registry window point missing");
                     } else {

@@ -52,7 +52,7 @@ namespace ModWeftInstaller
 
     internal sealed class InstallerEngine
     {
-        public const string InstallerVersion = "0.1.17";
+        public const string InstallerVersion = "0.1.18";
         private const string AgentResource = "ModWeftInstaller.Payload.mcbridge-agent.jar";
         private const string StubsResource = "ModWeftInstaller.Payload.mcbridge-stubs.jar";
 

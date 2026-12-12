@@ -1,5 +1,6 @@
 # 把 agent、bridgemap 和真实 Mixin 依赖打进一个带 Premain-Class 的 jar。
 # 用 -javaagent 启动时，JVM 会读 MANIFEST 里的 Premain-Class 并调它的 premain。
+import os
 import pathlib
 import sys
 import zipfile
@@ -60,8 +61,13 @@ def main() -> int:
     # fabricstub 里是 net.fabricmc 的桩类，跟着 agent 一起进 bootstrap
     # fabricapi 是最小 Fabric API 运行期桩：它要引用 Minecraft 的类，
     # 所以只能放 system loader 能看见的 agent jar，不能塞进 bootstrap 的 stubs。
-    bases = [root / "out" / "agent", root / "out" / "bridgemap", root / "out" / "fabricapi",
-             root / "out" / "forgeapi", root / "out" / "meta"]
+    # meta 模式由真实 Fabric Loader 加载 fabric-api：再把这些桩塞进 system
+    # loader 会遮蔽真实 API（例如 PlayerBlockBreakEvents.CANCELED 不存在）。
+    meta_only = os.environ.get("MCBRIDGE_PACK_META") == "1"
+    bases = [root / "out" / "agent", root / "out" / "bridgemap"]
+    if not meta_only:
+        bases += [root / "out" / "fabricapi", root / "out" / "forgeapi"]
+    bases += [root / "out" / "meta"]
     stubs = root / "out" / "fabricstub"
     for base in bases + [stubs]:
         if not base.is_dir():

@@ -357,11 +357,75 @@ public final class ModLoader {
         try (Stream<Path> s = Files.list(modsDir)) {
             for (Path p : (Iterable<Path>) s
                     .filter(x -> x.getFileName().toString().toLowerCase().endsWith(".jar"))::iterator) {
+                // In meta mode Fabric Loader owns fabric-api and its nested
+                // modules.  Putting the same classes on the system loader makes
+                // entrypoints run against a second copy of the API statics
+                // (e.g. "fabric:all already registered").
+                if (Boolean.getBoolean("mcbridge.meta")
+                        && p.getFileName().toString().toLowerCase().startsWith("fabric-api")) {
+                    System.out.println("[loader] meta: fabric-api stays on Fabric loader, skip system append");
+                    appendFabricMixinClassesToSystem(inst, p, nestedDir);
+                    continue;
+                }
                 appendJarToSystem(inst, p.toFile());
                 appendNestedJarsToSystem(inst, p, nestedDir);
             }
         } catch (IOException e) {
             System.out.println("[loader] cannot append system jars: " + e);
+        }
+    }
+
+    /**
+     * Fabric API's accessor mixins add interfaces (e.g. MinecraftAccessor) to
+     * vanilla classes.  Minecraft itself is loaded by the system loader, so
+     * those interface classes must be visible there too; the API/impl classes
+     * stay on Fabric's own mod loaders to avoid duplicate static state.
+     */
+    private static void appendFabricMixinClassesToSystem(Instrumentation inst, Path outer, Path nestedDir) {
+        if (nestedDir == null) return;
+        try {
+            Files.createDirectories(nestedDir);
+            Path bridge = nestedDir.resolve("fabric-mixins-bridge.jar");
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            try (java.util.zip.ZipOutputStream zout = new java.util.zip.ZipOutputStream(
+                    Files.newOutputStream(bridge, java.nio.file.StandardOpenOption.CREATE,
+                            java.nio.file.StandardOpenOption.TRUNCATE_EXISTING));
+                 JarFile jf = new JarFile(outer.toFile())) {
+                java.util.Enumeration<java.util.jar.JarEntry> entries = jf.entries();
+                while (entries.hasMoreElements()) {
+                    java.util.jar.JarEntry entry = entries.nextElement();
+                    if (!entry.getName().toLowerCase().endsWith(".jar")) continue;
+                    try (java.util.zip.ZipInputStream zin = new java.util.zip.ZipInputStream(
+                            jf.getInputStream(entry))) {
+                        java.util.zip.ZipEntry e;
+                        while ((e = zin.getNextEntry()) != null) {
+                            String name = e.getName();
+                            if (e.isDirectory() || !name.endsWith(".class")
+                                    || !name.startsWith("net/fabricmc/fabric/")
+                                    || !seen.add(name)) {
+                                continue;
+                            }
+                            // Fabric API's mixins add interfaces to vanilla
+                            // classes loaded by the system loader; those
+                            // interfaces and the classes their default methods
+                            // reference must all resolve there.  Entrypoints
+                            // still run from Fabric's own mod loaders.
+                            byte[] data = zin.readAllBytes();
+                            // Vanilla classes loaded by the system loader must
+                            // be able to access these mixin interfaces, even
+                            // when the original interface is package-private.
+                            data = ClassFile.makeClassPublic(data);
+                            zout.putNextEntry(new java.util.zip.ZipEntry(name));
+                            zout.write(data);
+                            zout.closeEntry();
+                        }
+                    }
+                }
+            }
+            System.out.println("[loader] meta: fabric mixin classes on system = " + seen.size());
+            appendJarToSystem(inst, bridge.toFile());
+        } catch (Throwable t) {
+            System.out.println("[loader] cannot build fabric mixin bridge: " + t);
         }
     }
 
@@ -3358,7 +3422,12 @@ public final class ModLoader {
             return;
         }
         Agent.refreshLoadedClasses();
-        Hook.initFabricRecipe();
+        if (!Boolean.getBoolean("mcbridge.meta")) {
+            // In meta mode Fabric Loader runs fabric-recipe-api-v1's own
+            // ModInitializer.  Running this shim as well registers fabric:all
+            // twice.
+            Hook.initFabricRecipe();
+        }
         LATE_WINDOW = true;
         started = true;
         LoadingScreen.update(55, "Starting mods",
