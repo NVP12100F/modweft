@@ -95,6 +95,7 @@ SuperPlayer[local:E:86be61b7] logged in with entity id 59 at (2.5, 69.0, 6.5)
 |---|---:|---|
 | `ModWeftInstaller.exe` | 3,025,408 | `C90B674E7D31A75583F97B59515E84338952CF57EFC0F58473AE73CFC6A2E6CD` |
 | `mcbridge-agent.jar` | 2,975,597 | `408DC37A3BDE700361492A8BB175904127945FE99261DADDBBA3EFA909456D53` |
+| `mcbridge-agent-meta.jar` | 2,911,376 | `28B52E7C31995899D92B4E2C6BD26ACA3FE99D08DF18D1A2DAA5736116636CD1` |
 | `mcbridge-stubs.jar` | 21,977 | `69A184B500E67FA22E41B33E34430E22D90EB61AC7F83D3F9D098E739A4BDA0A` |
 | `mcbridge-meta.jar` | 33,945 | `680A2C5BDA836C9C28C381C4BBEBE2B3049C5846E23CB285054926CDC807FB6F` |
 | `mcbridge-fabric-adapter.jar` | 11,128 | `DFB699A4E2F3160DAE35220E3B39160BEAF1F2B132B89A65130C3AF1689C349C` |
@@ -102,6 +103,8 @@ SuperPlayer[local:E:86be61b7] logged in with entity id 59 at (2.5, 69.0, 6.5)
 | `mcbridge-fabric-guest.jar` | 378,512 | `C71B844D103117A70CCEF1AEC043D29B2C7E452324894072D36D3B57A2D5D07E` |
 | `mcbridge-fabric-bootstrap.jar` | 2,493 | `15ED363347F6FE810D514D5EBB7D349E5DD6D8485F1814C024DC495E6D26F6B2` |
 | `phase4probe-1.0.0.jar` | 2,087 | `4ADFF5F4661D9ECE192CD51F645DEB3429D95244C85440519A420D24E88359F5` |
+
+`fabric-v0118-world.png`、`fabric-v0118-title.png`、`fabric-v0118-host.log` 也作为 Release 资产上传，哈希见上方“证据”表。
 
 ## 安装
 
@@ -124,6 +127,6 @@ meta 模式启动参数：
 
 ## 发布复核
 
-- Release：`https://github.com/NVP12100F/modweft/releases/tag/v0.1.18`，id `479052568`，9 个资产，`draft=false`，`prerelease=false`。
-- 已用匿名 `releases/download/v0.1.18/...` 下载全部 9 个资产并复核：大小、SHA256 均与上方表格一致，资产状态均为 `uploaded`。
+- Release：`https://github.com/NVP12100F/modweft/releases/tag/v0.1.18`，id `479052568`，13 个资产，`draft=false`，`prerelease=false`。
+- 已用匿名 `releases/download/v0.1.18/...` 下载全部 13 个资产并复核：大小、SHA256 均与上方表格一致，资产状态均为 `uploaded`。
 - 复核时间：2026-12-12。
