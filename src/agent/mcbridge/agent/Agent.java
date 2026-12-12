@@ -336,6 +336,59 @@ public final class Agent {
                     System.out.println("[agent] RenderType.create widen failed: " + t);
                 }
             }
+            // Iris 原生 HAND_CUTOUT 只声明 OPAQUE 阶段；TACZ 的枪在第一人称
+            // translucent pass 里也会走 hand_cutout，导致 ExtendedShader 没有
+            // TRANSLUCENT variant。给 HAND_CUTOUT* 补上 TRANSLUCENT 阶段。
+            if ("net/irisshaders/iris/pipeline/programs/ShaderKey".equals(className)) {
+                try {
+                    ClassFile cf = ClassFile.parse(bytes);
+                    byte[] out = cf.injectHeadObjectHook("getRenderPhases", "()Ljava/util/List;",
+                            "mcbridge/agent/Hook", "irisRenderPhases",
+                            "(Ljava/lang/Object;)Ljava/lang/Object;", "java/util/List");
+                    if (out != null) {
+                        System.out.println("[agent] Iris hand_cutout render phases  "
+                                + bytes.length + " -> " + out.length);
+                        return out;
+                    }
+                    System.out.println("[agent] Iris hand_cutout render phases: "
+                            + "getRenderPhases not found");
+                } catch (Throwable t) {
+                    System.out.println("[agent] Iris hand_cutout render phases failed: " + t);
+                }
+            }
+            // Iris 的 ColorAttachmentPlan.Builder 把 program 名映射到
+            // attachment targets。TACZ 的 illuminated_cutout_hand 在 Iris 里
+            // 被匹配成 hand_cutout，但 Complementary 的 builder 只登记了
+            // hand / hand_translucent。构建 plan 之前把 hand_cutout 作为
+            // hand 的别名写进 requests，plan 里就有同 targets 的 program，
+            // getAttachmentPlan 与 ColorAttachmentPlan.program 都能命中。
+            if ("net/irisshaders/iris/targets/ColorAttachmentPlan$Builder".equals(className)) {
+                try {
+                    ClassFile cf = ClassFile.parse(bytes);
+                    byte[] patched = cf.injectHeadWithThis("buildGroups", "(I)Ljava/util/List;",
+                            "agent:iris-hand-cutout-alias", "mcbridge/agent/Hook",
+                            "irisAliasBuilder", "(Ljava/lang/String;Ljava/lang/Object;)V");
+                    if (patched != null) {
+                        ClassFile cf2 = ClassFile.parse(patched);
+                        byte[] out = cf2.injectHeadWithThis("build",
+                                "(I)Lnet/irisshaders/iris/targets/ColorAttachmentPlan;",
+                                "agent:iris-hand-cutout-alias", "mcbridge/agent/Hook",
+                                "irisAliasBuilder", "(Ljava/lang/String;Ljava/lang/Object;)V");
+                        if (out != null) {
+                            System.out.println("[agent] Iris hand_cutout plan alias  "
+                                    + bytes.length + " -> " + out.length);
+                            return out;
+                        }
+                        System.out.println("[agent] Iris hand_cutout plan alias: "
+                                + "build hook only (buildGroups)");
+                        return patched;
+                    }
+                    System.out.println("[agent] Iris hand_cutout plan alias: "
+                            + "buildGroups not found");
+                } catch (Throwable t) {
+                    System.out.println("[agent] Iris hand_cutout plan alias failed: " + t);
+                }
+            }
             // Iris 的 HandRenderer.isActive() 一旦为 true，TACZ 会把自定义
             // hand_cutout 管线交给 Iris 的手部 pass，而 Iris 没有对应的
             // attachment plan，第一人称持枪直接崩。持 TACZ 枪时让 Iris 走

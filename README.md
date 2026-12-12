@@ -20,11 +20,11 @@
 | 三加载器混加 9 个 Mod（Fabric + Forge + NeoForge 同目录、同进程） | **9/9** 进世界并截图 |
 | 暮色森林 Re26（Twilight Forest 4.8.4216） | 真实传送门双向、连续行走、截图、退出重开；首次建门 23 秒，同门复用 2 秒 |
 | Sodium Fabric 0.9.4（+ fabric-api） | 进世界、Sodium 区块渲染器接管、截图 |
-| Iris Fabric 1.12.3+mc26.3（+ Sodium） | 7 个 Iris mixin 配置真实 apply（136 条 `mixins.iris.*`）；进入标题界面；未选 shaderpack 时 Iris 自动禁用 |
+| Iris Fabric 1.12.3+mc26.3（+ Sodium） | 7 个 Iris mixin 配置真实 apply（136 条 `mixins.iris.*`）；进入标题界面；`enableShaders=true` + ComplementaryReimagined r5.10.1 可进世界并正常渲染第一人称 TACZ 枪械 |
 | Iris 设置界面 | ModMenu 的 Iris “配置”按钮可用，点击进入 Iris 光影包选择/设置界面（`ShaderPackScreen`）；同时暴露 `sodium:config_api_user` 入口 |
 | 进入世界（服务端同步） | Fabric Networking 的 `PacketListenerExtensions` 已挂到 `ServerGamePacketListenerImpl`；ForgeConfigAPIPort 的配置同步不再 `ClassCastException`；Sodium 的 `ChunkSectionsToRender` 构造器访问错误已消除 |
 | Fabric 完整生命周期（TACZ / Sodium / Iris / Fabric API 共 64 个 mod） | **21 个 `main` 入口 + 18 个 `client` 入口全部执行**，进入世界并加载 TACZ 枪包 |
-| 主菜单水印 | 右下角显示“已修改 / ModWeft v0.1.18”，位于“退出游戏”按钮下方、版权行上方 |
+| 主菜单水印 | 右下角显示“已修改 / ModWeft v0.1.19”，位于“退出游戏”按钮下方、版权行上方 |
 | 主基线 / 进世界基线断言 | 106 项 / 87 项，全部通过 |
 | 原版加载画面字标 | 在 `LoadingOverlay` 内嵌 `ModWeft`，使用原版 `ascii.png` 字模，白字居中、随加载页淡出；不另开窗口 |
 
@@ -43,7 +43,7 @@
 
 ## 快速开始
 
-不想自己构建的话，直接下 [Releases v0.1.18](https://github.com/NVP12100F/modweft/releases/tag/v0.1.18) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
+不想自己构建的话，直接下 [Releases v0.1.19](https://github.com/NVP12100F/modweft/releases/tag/v0.1.19) 里的 `ModWeftInstaller.exe`，双击运行；也可以只拿 `mcbridge-agent.jar` 与 `mcbridge-stubs.jar` 手动启动。
 
 ### 安装器（Windows）
 
@@ -187,13 +187,16 @@ pwsh -NoProfile -File .\test-twilight.ps1   # 暮色森林；-Reload 复用存�
 - Fabric attachment 只桥了 `getAttached/setAttached/hasAttached`，没有 NBT 持久化与同步。
 - 暮色森林的首次建门做了性能裁剪（`loadSurroundingArea` 1×1、落点扫描 16→4），极端地形会更早走 fallback。
 - Lithium 在混加场景是降级运行：区块锁、tick、实体导航等优化被跳过。
+- **Iris + TACZ 光影**：v0.1.19 已实测 `enableShaders=true` + ComplementaryReimagined r5.10.1，第一人称 TACZ 枪械正常渲染；其他 shaderpack 的 attachment plan 布局尚未逐一验证。
+- **ModMenu / TACZ 上游问题**：TACZ 的 `ModMenuApi` 在缺少 `cloth-config` 时返回 null，ModMenu 21 会打印 `broken implementation of ModMenuApi` 的 NPE；不影响游戏。
+- **TACZ 默认枪包音效**：`m1014/cloth_move_3.ogg` 引用存在但文件缺失，属于枪包资源问题，不影响枪械与 HUD。
 - 不提供盗版/离线账号支持以外的东西；请自备正版游戏与合法模组。
 
 ## 为什么做这个
 
 三家加载器各自都很成熟，但它们的存在方式决定了"混装"不是配置问题：入口、转换链、元数据、模块系统四层都冲突。现实里的方案通常是"选一家，另一家模组用 Connector 转"。这个项目想验证另一条路：**不改模组、不搬加载器，只在类加载这一层把缺的接口和方法补齐**，到底能走多远。
 
-目前走到：常用优化/信息类模组可以同日而语，暮色森林这种带 Access Widener、Attachment、自定义传送门的大型内容模组也能真实进出；Mixin 已由真实 SpongePowered Mixin 接管，标准注入族和 MixinExtras 都跑通；Iris 1.12.3+mc26.3 已经能真实加载并进入标题界面。再往上（Forge 能力系统全量、Iris shaderpack 的完整渲染管线、跨加载器事件总线）还没打穿。
+目前走到：常用优化/信息类模组可以同日而语，暮色森林这种带 Access Widener、Attachment、自定义传送门的大型内容模组也能真实进出；Mixin 已由真实 SpongePowered Mixin 接管，标准注入族和 MixinExtras 都跑通；Iris 1.12.3+mc26.3 的 shaderpack 已能加载并渲染 TACZ 第一人称枪械。再往上（Forge 能力系统全量、跨加载器事件总线）还没打穿。
 
 ## License
 

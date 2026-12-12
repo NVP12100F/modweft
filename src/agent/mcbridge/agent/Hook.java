@@ -2862,6 +2862,81 @@ public final class Hook {
         return isCancelled(info);
     }
 
+    /**
+     * 在 ColorAttachmentPlan.Builder 构建 plan 之前补一个 hand_cutout 别名。
+     * TACZ 的 illuminated_cutout_hand 被 Iris 匹配成 hand_cutout，但
+     * Complementary 只登记了 hand / hand_translucent；共用同一组 targets
+     * 就能让 getAttachmentPlan 和 ColorAttachmentPlan.program 都命中。
+     */
+    public static void irisAliasBuilder(String marker, Object builder) {
+        if (!"agent:iris-hand-cutout-alias".equals(marker) || builder == null) {
+            return;
+        }
+        try {
+            java.lang.reflect.Field field = builder.getClass().getDeclaredField("requests");
+            field.setAccessible(true);
+            Object raw = field.get(builder);
+            if (!(raw instanceof java.util.Map<?, ?>)) {
+                return;
+            }
+            @SuppressWarnings("unchecked")
+            java.util.Map<Object, Object> requests = (java.util.Map<Object, Object>) raw;
+            if (requests.containsKey("hand_cutout")) {
+                return;
+            }
+            Object targets = requests.get("hand");
+            if (targets == null) {
+                targets = requests.get("hand_translucent");
+            }
+            if (targets == null) {
+                return;
+            }
+            requests.put("hand_cutout", targets);
+            if (!irisAliasLogged) {
+                irisAliasLogged = true;
+                System.out.println("[hook] iris builder added hand_cutout alias");
+            }
+        } catch (Throwable t) {
+            if (!irisAliasFailedLogged) {
+                irisAliasFailedLogged = true;
+                System.out.println("[hook] iris builder alias failed: " + t);
+            }
+        }
+    }
+
+    private static boolean irisAliasLogged;
+    private static boolean irisAliasFailedLogged;
+
+    /**
+     * ShaderKey.getRenderPhases() 的 HEAD 钩子。TACZ 的 hand_cutout 管线
+     * 会同时出现在 hand solid 和 hand translucent 两个阶段；Iris 原生
+     * HAND_CUTOUT 只声明 OPAQUE，导致 ExtendedShader 没有 TRANSLUCENT
+     * variant，第一人称持枪报 “world shader used in wrong phase”。
+     */
+    public static Object irisRenderPhases(Object shaderKey) {
+        try {
+            Object nameValue = shaderKey.getClass().getMethod("name").invoke(shaderKey);
+            String name = String.valueOf(nameValue);
+            if (!name.startsWith("HAND_CUTOUT")) {
+                return null;
+            }
+            Class<?> phaseType = Class.forName("net.irisshaders.iris.targets.WorldRenderTargets$Phase");
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            Object opaque = Enum.valueOf((Class<? extends Enum>) phaseType, "OPAQUE");
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            Object translucent = Enum.valueOf((Class<? extends Enum>) phaseType, "TRANSLUCENT");
+            if (!irisRenderPhasesLogged) {
+                irisRenderPhasesLogged = true;
+                System.out.println("[hook] iris render phases " + name + " += TRANSLUCENT");
+            }
+            return java.util.List.of(opaque, translucent);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static boolean irisRenderPhasesLogged;
+
     /** 当前主手是否 TACZ 枪械（IGun）。不加载 TACZ 时安全返回 false。 */
     private static boolean taczHoldsGun() {
         try {
