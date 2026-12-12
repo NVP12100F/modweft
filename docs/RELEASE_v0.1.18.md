@@ -2,6 +2,7 @@
 
 日期：2026-12-12
 基线：v0.1.17（TACZ 图标、Tooltip、第一人称模型可用）
+提交：`5667c9b587a11e4fa43338d895d334c86c4c5d10`
 
 ## 这次修了什么
 
@@ -120,3 +121,9 @@ meta 模式启动参数：
 ```
 
 安装后 `install.json` 的 `installerVersion` 应为 `0.1.18`。
+
+## 发布复核
+
+- Release：`https://github.com/NVP12100F/modweft/releases/tag/v0.1.18`，id `479052568`，9 个资产，`draft=false`，`prerelease=false`。
+- 已用匿名 `releases/download/v0.1.18/...` 下载全部 9 个资产并复核：大小、SHA256 均与上方表格一致，资产状态均为 `uploaded`。
+- 复核时间：2026-12-12。
