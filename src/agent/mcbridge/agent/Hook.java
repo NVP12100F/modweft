@@ -5,6 +5,13 @@ import java.util.List;
 
 /** 被注入进 Minecraft 的指令最终调到这里。只用英文，免得日志编码出问题。 */
 public final class Hook {
+    /** 这些 hook 只有 Fabric API 在场才有意义；纯 NeoForge 模式直接走原版路径。 */
+    private static boolean hasFabricClass(String resource) {
+        return ClassLoader.getSystemResource(resource) != null
+                || Hook.class.getClassLoader() != null
+                && Hook.class.getClassLoader().getResource(resource) != null;
+    }
+
     /** Fabric entrypoint lifecycle hook, injected at the tail of Minecraft.<init>. */
     public static void metaClientConstructed(Object minecraft) {
         MetaHost.onClientConstructed(minecraft);
@@ -772,6 +779,13 @@ public final class Hook {
                     (java.util.Map<Object, Object>) defs.getMethod("createRoots").invoke(null));
             all.clear();
             all.addAll(saved);
+            if (!hasFabricClass("net/fabricmc/fabric/impl/client/rendering/ModelLayerImpl.class")) {
+                Class<?> setC = Class.forName("net.minecraft.client.model.geom.EntityModelSet");
+                Object result = setC.getConstructor(java.util.Map.class).newInstance(roots);
+                ENTITY_MODEL_SET = result;
+                System.out.println("[hook] vanilla EntityModelSet, roots=" + roots.size());
+                return result;
+            }
             Class<?> impl = Class.forName(
                     "net.fabricmc.fabric.impl.client.rendering.ModelLayerImpl");
             java.util.Map<Object, Object> providers =
@@ -859,6 +873,9 @@ public final class Hook {
             java.lang.reflect.Field f = c.getDeclaredField("KNOWN_ATLASES");
             f.setAccessible(true);
             List<Object> vanilla = new java.util.ArrayList<>((List<Object>) f.get(null));
+            if (!hasFabricClass("net/fabricmc/fabric/impl/client/rendering/AtlasRegistryImpl.class")) {
+                return vanilla;
+            }
             try {
                 Class<?> impl = Class.forName(
                         "net.fabricmc.fabric.impl.client.rendering.AtlasRegistryImpl");
@@ -1082,6 +1099,9 @@ public final class Hook {
     }
 
     public static void applyFabricIngredientCodec() {
+        if (!hasFabricClass("net/fabricmc/fabric/mixin/recipe/ingredient/IngredientMixin.class")) {
+            return;
+        }
         try {
             Class<?> mixin = Class.forName("net.fabricmc.fabric.mixin.recipe.ingredient.IngredientMixin");
             Class<?> ingredient = Class.forName("net.minecraft.world.item.crafting.Ingredient");
@@ -1103,6 +1123,9 @@ public final class Hook {
     }
 
     public static void initFabricRecipe() {
+        if (!hasFabricClass("net/fabricmc/fabric/impl/recipe/ingredient/CustomIngredientInit.class")) {
+            return;
+        }
         try {
             Class<?> c = Class.forName("net.fabricmc.fabric.impl.recipe.ingredient.CustomIngredientInit");
             Object init = c.getConstructor().newInstance();

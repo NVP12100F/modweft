@@ -2458,7 +2458,9 @@ public final class ClassFile {
             int nameIdx = u2(body, p + 2);
             int descIdx = u2(body, p + 4);
             int end = skipMember(p);
-            if (name.equals(utf8(nameIdx)) && descriptor.equals(utf8(descIdx))) {
+            if (name.equals(utf8(nameIdx))
+                    && (descriptor == null || descriptor.isEmpty()
+                    || descriptor.equals(utf8(descIdx)))) {
                 return new int[]{start, end, flags, nameIdx, descIdx};
             }
             p = end;

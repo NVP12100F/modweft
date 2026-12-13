@@ -457,6 +457,17 @@ def build(
     chain = load_chain(game_dir, version_id)
     rv = merge_chain(chain, game_dir)
 
+    # 版本 json 可能已经写死了一条 -javaagent:...mcbridge-agent.jar=...。
+    # 测试脚本再传自己的 agent 时，两条会同时进 JVM；Agent.premain 会让
+    # 第一条独占，第二条直接退出，结果测到的还是旧 agent、旧 mods 目录。
+    # 显式传入 agent 时以显式那条为准，把 json 里的旧 agent 去掉。
+    if extra_jvm and any("mcbridge-agent.jar" in a for a in extra_jvm):
+        rv.jvm_args = [
+            a for a in rv.jvm_args
+            if not (isinstance(a, str) and a.startswith("-javaagent:")
+                    and "mcbridge-agent.jar" in a)
+        ]
+
     sep = os.pathsep
     natives_dir = game_dir / "natives" / version_id
     natives_path = natives_target(rv, natives_dir)

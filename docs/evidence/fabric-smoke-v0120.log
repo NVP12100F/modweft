@@ -1,0 +1,34 @@
+===== lithium =====
+
+Mod    : lithium
+Status : PASS
+Loaded : True
+World  : True
+Shot   : True
+Crash  : False
+Issues : 1
+Reason : partial(5)
+
+
+elapsed 142.1s log 108,898 bytes
+===== appleskin =====
+
+Mod    : appleskin
+Status : PASS
+Loaded : True
+World  : True
+Shot   : True
+Crash  : False
+Issues : 2
+Reason : partial(1)
+
+
+elapsed 142.0s log 89,570 bytes
+===== SUMMARY =====
+
+Mod       Status Loaded World Shot Crash Issues Reason
+---       ------ ------ ----- ---- ----- ------ ------
+lithium   PASS     True  True True False      1 partial(5)
+appleskin PASS     True  True True False      2 partial(1)
+
+

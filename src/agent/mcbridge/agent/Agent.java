@@ -257,7 +257,8 @@ public final class Agent {
         @Override
         public byte[] transform(ClassLoader loader, String className, Class<?> beingRedefined,
                                 ProtectionDomain domain, byte[] bytes) {
-            if (!"net/minecraft/world/item/CreativeModeTab".equals(className)) {
+            if (!"net/minecraft/world/item/CreativeModeTab".equals(className)
+                    || !MainTransformer.hasFabricCreativeTab()) {
                 return null;
             }
             byte[] out = MainTransformer.patchCreativeModeTab(bytes);
@@ -300,6 +301,20 @@ public final class Agent {
                                       ProtectionDomain domain, byte[] bytes) {
             if (className == null) {
                 return null;
+            }
+            boolean atApplied = false;
+            // NeoForge / Forge 的 accesstransformer.cfg 在扫描 mods 时收集；
+            // 这里先改访问级别，后面的 Mixin / 专用补丁都基于改过的字节。
+            if (!className.startsWith("mcbridge/")) {
+                try {
+                    byte[] at = ModLoader.applyAccessTransformers(className, bytes);
+                    if (at != null) {
+                        bytes = at;
+                        atApplied = true;
+                    }
+                } catch (Throwable t) {
+                    System.out.println("[agent] AT dispatch failed for " + className + ": " + t);
+                }
             }
             // TACZ 26.3 的 IlluminatedMaterials$Translucent 直接读
             // RenderPipelines.OIT_ENTITY_SNIPPET；该字段在 26.3 运行库里是
@@ -435,7 +450,8 @@ public final class Agent {
             // fabric-rendering-v1 的 RenderStateMixin 是多目标 mixin；若它在
             // 目标类加载之后才注册，EntityRenderState 不会获得 setData。
             // TACZ 的 NativeMuzzleEffects 直接调用该方法，所以这里做等价补桥。
-            if ("net/minecraft/client/renderer/entity/state/EntityRenderState".equals(className)) {
+            if ("net/minecraft/client/renderer/entity/state/EntityRenderState".equals(className)
+                    && hasFabricClass("net/fabricmc/fabric/api/client/rendering/v1/FabricRenderState.class")) {
                 byte[] patched = patchEntityRenderState(bytes);
                 if (patched != null && !java.util.Arrays.equals(patched, bytes)) {
                     return patched;
@@ -486,7 +502,8 @@ public final class Agent {
             // fabric-creative-tab-api-v1 的 CreativeModeTabMixin 若晚于类加载，
             // CreativeModeTabs.paginateTabs 会把每个 tab 强转成 FabricCreativeModeTabImpl。
             // 给 CreativeModeTab 补接口和分页字段，避免打开创造模式物品栏时 ClassCastException。
-            if ("net/minecraft/world/item/CreativeModeTab".equals(className)) {
+            if ("net/minecraft/world/item/CreativeModeTab".equals(className)
+                    && hasFabricCreativeTab()) {
                 byte[] patched = patchCreativeModeTab(bytes);
                 if (patched != null && !java.util.Arrays.equals(patched, bytes)) {
                     return patched;
@@ -518,7 +535,10 @@ public final class Agent {
                         cur = frame;
                     }
                     if (cur != bytes) {
-                        return cur;
+                        // 不能在这里 return：后面还有通用 specs 注入，
+                        // hello 的 WorldEntryMixin 就挂在 TitleScreen#init TAIL。
+                        // 早退会把它的注入吞掉，测试世界永远不建。
+                        bytes = cur;
                     }
                 } catch (Throwable t) {
                     System.out.println("[agent] TitleScreen splash hooks failed: " + t);
@@ -1087,7 +1107,7 @@ public final class Agent {
                     && specs.isEmpty()
                     && redirects.isEmpty() && modifyArgs.isEmpty() && fieldRedirects.isEmpty()
                     && interfaceBridges.isEmpty() && extraInterfaces.isEmpty()) {
-                return widenedAccess ? bytes : null;
+                return (widenedAccess || atApplied) ? bytes : null;
             }
             try {
                 byte[] cur = bytes;
@@ -1507,7 +1527,7 @@ public final class Agent {
                     System.out.println("[agent] widen " + className + " cur=" + cur.length
                             + " publicChanged=" + (publicBytes != cur));
                 }
-                if (publicBytes == cur && cur == bytes && !widenedAccess) {
+                if (publicBytes == cur && cur == bytes && !widenedAccess && !atApplied) {
                     return null;
                 }
                 if (publicBytes != cur) {
@@ -1673,6 +1693,19 @@ public final class Agent {
                 System.out.println("[agent] EntityRenderState bridge failed: " + t);
                 return bytes;
             }
+        }
+
+        /** 只有 Fabric API 在场时才给 CreativeModeTab 补 Fabric 接口；纯 Neo 模式不能补。 */
+        static boolean hasFabricCreativeTab() {
+            return hasFabricClass(
+                    "net/fabricmc/fabric/impl/creativetab/FabricCreativeModeTabImpl.class");
+        }
+
+        /** 资源可见性检查：不初始化类，也不假设 agent 自己的 loader。 */
+        static boolean hasFabricClass(String resource) {
+            return ClassLoader.getSystemResource(resource) != null
+                    || Agent.class.getClassLoader() != null
+                    && Agent.class.getClassLoader().getResource(resource) != null;
         }
 
         static byte[] patchCreativeModeTab(byte[] bytes) {

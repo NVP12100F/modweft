@@ -10,4 +10,6 @@ import net.neoforged.api.distmarker.Dist;
 @Target(ElementType.TYPE)
 public @interface EventBusSubscriber {
     Dist[] value() default {};
+
+    String modid() default "";
 }

@@ -2,16 +2,32 @@ package net.neoforged.bus.api;
 
 import java.util.function.Consumer;
 
-/** 最小 NeoForge 事件总线桩。 */
+/** NeoForge 事件总线。实现与官方 EventBus 的常用方法签名保持一致。 */
 public interface IEventBus {
-    void addListener(Consumer<?> listener);
+    void register(Object target);
 
-    default void addListener(Class<?> eventType, Consumer<?> listener) {
-    }
+    <T extends Event> void addListener(Consumer<T> listener);
 
-    default void register(Object target) {
-    }
+    <T extends Event> void addListener(Class<T> eventType, Consumer<T> listener);
 
-    default void post(Object event) {
-    }
+    <T extends Event> void addListener(EventPriority priority, Consumer<T> listener);
+
+    <T extends Event> void addListener(EventPriority priority, Class<T> eventType, Consumer<T> listener);
+
+    <T extends Event> void addListener(EventPriority priority, boolean receiveCanceled, Consumer<T> listener);
+
+    <T extends Event> void addListener(EventPriority priority, boolean receiveCanceled,
+                                       Class<T> eventType, Consumer<T> listener);
+
+    <T extends Event> void addListener(boolean receiveCanceled, Consumer<T> listener);
+
+    <T extends Event> void addListener(boolean receiveCanceled, Class<T> eventType, Consumer<T> listener);
+
+    void unregister(Object target);
+
+    <T extends Event> T post(T event);
+
+    <T extends Event> T post(EventPriority priority, T event);
+
+    void start();
 }

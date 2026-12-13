@@ -480,6 +480,15 @@ public final class ModLoader {
     private static final Map<String, List<String>> DEPENDS = new LinkedHashMap<>();
     /** modid -> fabric / forge / neoforge；诊断报告按加载器分组用。 */
     private static final Map<String, String> PLATFORMS = new LinkedHashMap<>();
+    /** NeoForge 模组 jar：@EventBusSubscriber 扫描和生命周期派发用。 */
+    private static final Map<String, Path> NEO_JARS = new LinkedHashMap<>();
+    /** modid -> jar 内带 @EventBusSubscriber 的类名；真正实例化延迟到 startAll。 */
+    private static final Map<String, List<String>> NEO_SUBSCRIBERS = new LinkedHashMap<>();
+    /** 类内部名 -> AT 规则；规则格式和 Fabric AW 共用 ClassFile.applyAccessWidener。 */
+    private static final Map<String, List<String[]>> ACCESS_TRANSFORMERS = new LinkedHashMap<>();
+    private static boolean neoCommonSetupFired;
+    private static boolean neoClientSetupFired;
+    private static boolean neoLoadCompleteFired;
     /** 这些不是"模组"，是平台自报的名字，依赖表里出现它们直接忽略，不算缺失。 */
     private static final List<String> PLATFORM_IDS = List.of(
             "fabricloader", "fabric", "minecraft", "java", "forge", "neoforge", "minecraftforge");
@@ -1119,7 +1128,13 @@ public final class ModLoader {
             return;
         }
 
-        // 真 Forge 的 mods.toml 里没有 entrypoint —— 入口是类上的 @Mod("id")。
+        if (label.contains("neoforge")) {
+            NEO_JARS.put(id, jar);
+            NEO_SUBSCRIBERS.put(id, scanNeoSubscribers(jar));
+        }
+        if (!"fabric.mod.json".equals(label)) {
+            loadAccessTransformers(jar);
+        }
         // 我们的演示清单早期为了验证方便写了一个自定义键，两条路现在都认：
         // 有 entrypoint 就按它调方法；没有就扫 jar 里的 @Mod 类，届时构造它。
         // Xaero's Minimap 这类纯 Mixin Forge Mod 没有 @Mod 类，入口信息只在
@@ -3416,6 +3431,220 @@ public final class ModLoader {
         return ENTRIES.size();
     }
 
+    /** 读 META-INF/accesstransformer.cfg；失败就当这个 mod 没有 AT。 */
+    private static void loadAccessTransformers(Path jar) {
+        try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(jar.toFile())) {
+            java.util.zip.ZipEntry entry = zf.getEntry("META-INF/accesstransformer.cfg");
+            if (entry == null) return;
+            String text;
+            try (java.io.InputStream in = zf.getInputStream(entry)) {
+                text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            }
+            int added = 0;
+            for (String raw : text.split("\\R")) {
+                String line = raw;
+                int hash = line.indexOf('#');
+                if (hash >= 0) line = line.substring(0, hash);
+                line = line.trim();
+                if (line.isEmpty()) continue;
+                String[] parts = line.split("\\s+");
+                if (parts.length < 2) continue;
+                String access = parts[0];
+                if (!access.startsWith("public") && !access.startsWith("protected")) continue;
+                String target = parts[1].replace('.', '/');
+                if (parts.length == 2) {
+                    ACCESS_TRANSFORMERS.computeIfAbsent(target, k -> new ArrayList<>())
+                            .add(new String[]{"accessible", "class", "", ""});
+                    added++;
+                    continue;
+                }
+                String member = parts[2];
+                int paren = member.indexOf('(');
+                if (paren >= 0) {
+                    String name = member.substring(0, paren);
+                    String desc = member.substring(paren);
+                    ACCESS_TRANSFORMERS.computeIfAbsent(target, k -> new ArrayList<>())
+                            .add(new String[]{"accessible", "method", name, desc});
+                } else {
+                    ACCESS_TRANSFORMERS.computeIfAbsent(target, k -> new ArrayList<>())
+                            .add(new String[]{"accessible", "field", member, ""});
+                }
+                added++;
+            }
+            if (added > 0) {
+                System.out.println("[loader] NeoForge/Forge AT loaded " + added
+                        + " rule(s) from " + jar.getFileName());
+            }
+        } catch (Throwable t) {
+            System.out.println("[loader] AT read failed for " + jar.getFileName() + ": " + t);
+        }
+    }
+
+    /** 在 Agent 的 transform 里调用；返回 null 表示这个类没有匹配的 AT。 */
+    public static byte[] applyAccessTransformers(String internalName, byte[] bytes) {
+        List<String[]> rules = ACCESS_TRANSFORMERS.get(internalName);
+        if (rules == null || rules.isEmpty()) return null;
+        try {
+            mcbridge.bridgemap.ClassFile cf = mcbridge.bridgemap.ClassFile.parse(bytes);
+            int changed = cf.applyAccessWidener(rules);
+            if (changed > 0) {
+                System.out.println("[loader] AT applied " + changed + " change(s) to "
+                        + internalName.replace('/', '.'));
+                return cf.toBytes();
+            }
+        } catch (Throwable t) {
+            System.out.println("[loader] AT apply failed for " + internalName + ": " + t);
+        }
+        return null;
+    }
+
+    /** 扫 NeoForge jar 里的 @EventBusSubscriber 类；不在这里加载，避免注册表未就绪。 */
+    private static List<String> scanNeoSubscribers(Path jar) {
+        List<String> out = new ArrayList<>();
+        String marker = "Lnet/neoforged/fml/common/EventBusSubscriber;";
+        try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(jar.toFile())) {
+            java.util.Enumeration<? extends java.util.zip.ZipEntry> entries = zf.entries();
+            while (entries.hasMoreElements()) {
+                java.util.zip.ZipEntry entry = entries.nextElement();
+                String name = entry.getName();
+                if (!name.endsWith(".class")) continue;
+                try (java.io.InputStream in = zf.getInputStream(entry)) {
+                    byte[] bytes = in.readAllBytes();
+                    if (!containsAscii(bytes, marker)) continue;
+                }
+                out.add(name.substring(0, name.length() - ".class".length()).replace('/', '.'));
+            }
+        } catch (Throwable t) {
+            System.out.println("[loader] neo subscriber scan failed for " + jar.getFileName()
+                    + ": " + t);
+        }
+        return out;
+    }
+
+    private static boolean containsAscii(byte[] data, String text) {
+        byte[] needle = text.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        outer:
+        for (int i = 0; i + needle.length <= data.length; i++) {
+            for (int j = 0; j < needle.length; j++) {
+                if (data[i + j] != needle[j]) continue outer;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** 把 @EventBusSubscriber 类注册进 NeoForge 的事件总线。 */
+    private static void registerNeoSubscribers() {
+        if (NEO_SUBSCRIBERS.isEmpty()) return;
+        Class<?> busClass;
+        Object bus;
+        try {
+            busClass = Class.forName("net.neoforged.bus.api.EventBus");
+            bus = busClass.getField("INSTANCE").get(null);
+        } catch (Throwable t) {
+            System.out.println("[loader] neo event bus unavailable: " + t);
+            return;
+        }
+        for (Map.Entry<String, List<String>> e : NEO_SUBSCRIBERS.entrySet()) {
+            ClassLoader loader = LOADERS.get(e.getKey());
+            if (loader == null) continue;
+            for (String className : e.getValue()) {
+                try {
+                    Class<?> c = Class.forName(className, false, loader);
+                    Object instance = c.getDeclaredConstructor().newInstance();
+                    busClass.getMethod("register", Object.class).invoke(bus, instance);
+                } catch (NoSuchMethodException noCtor) {
+                    try {
+                        busClass.getMethod("register", Class.class).invoke(bus, c(className, loader));
+                    } catch (Throwable t) {
+                        System.out.println("[loader] neo subscriber skipped " + className + ": " + t);
+                    }
+                } catch (Throwable t) {
+                    Throwable cause = t.getCause() == null ? t : t.getCause();
+                    System.out.println("[loader] neo subscriber failed " + className + ": " + cause);
+                }
+            }
+        }
+    }
+
+    private static Class<?> c(String name, ClassLoader loader) throws ClassNotFoundException {
+        return Class.forName(name, false, loader);
+    }
+
+    /** 反射派发 NeoForge 生命周期事件；没有 forgeapi（meta 模式）时静默跳过。 */
+    private static void fireNeoLifecycle(String eventClassName, String label) {
+        if (!PLATFORMS.containsValue("neoforge")) return;
+        if (label.equals("FMLCommonSetupEvent") && neoCommonSetupFired) return;
+        if (label.equals("FMLClientSetupEvent") && neoClientSetupFired) return;
+        if (label.equals("FMLLoadCompleteEvent") && neoLoadCompleteFired) return;
+        try {
+            Class<?> busClass = Class.forName("net.neoforged.bus.api.EventBus");
+            Object bus = busClass.getField("INSTANCE").get(null);
+            Class<?> eventClass = Class.forName(eventClassName);
+            Object event = eventClass.getConstructor().newInstance();
+            Class<?> base = Class.forName("net.neoforged.bus.api.Event");
+            busClass.getMethod("post", base).invoke(bus, event);
+            if (label.equals("FMLCommonSetupEvent")) neoCommonSetupFired = true;
+            if (label.equals("FMLClientSetupEvent")) neoClientSetupFired = true;
+            if (label.equals("FMLLoadCompleteEvent")) neoLoadCompleteFired = true;
+            int count = 0;
+            try {
+                count = (int) busClass.getMethod("listenerCount").invoke(bus);
+            } catch (Throwable ignored) {
+            }
+            System.out.println("[loader] neo " + label + " dispatched to " + count + " listener(s)");
+        } catch (ClassNotFoundException e) {
+            // meta 模式没有把 forgeapi 放进 system loader，不是错误。
+        } catch (Throwable t) {
+            Throwable cause = t.getCause() == null ? t : t.getCause();
+            System.out.println("[loader] neo " + label + " failed: " + cause);
+        }
+    }
+
+    /**
+     * NeoForge 的注册窗口：模组构造完成后，对每个注册表派发 RegisterEvent。
+     * 真实 FML 在注册表冻结前做这件事；ModWeft 的注册窗口在 bootStrap 尾部，
+     * 注册表已冻结，但 MappedRegistry.validateWrite 已被 Agent 空化，
+     * Registry.register 仍能写入。
+     */
+    private static void fireNeoRegisterEvents() {
+        if (NEO_JARS.isEmpty()) {
+            return;
+        }
+        try {
+            Class<?> eventClass = Class.forName("net.neoforged.neoforge.registries.RegisterEvent");
+            Class<?> busClass = Class.forName("net.neoforged.bus.api.EventBus");
+            Class<?> eventBase = Class.forName("net.neoforged.bus.api.Event");
+            Object bus = busClass.getField("INSTANCE").get(null);
+            java.lang.reflect.Method post = busClass.getMethod("post", eventBase);
+            java.lang.reflect.Constructor<?> ctor = eventClass.getConstructor(
+                    Class.forName("net.minecraft.resources.ResourceKey"),
+                    Class.forName("net.minecraft.core.Registry"));
+
+            Class<?> bir = Class.forName("net.minecraft.core.registries.BuiltInRegistries");
+            Object root = bir.getField("REGISTRY").get(null);
+            java.lang.reflect.Method keySet = root.getClass().getMethod("registryKeySet");
+            java.lang.reflect.Method getValue = root.getClass().getMethod(
+                    "getValue", Class.forName("net.minecraft.resources.ResourceKey"));
+            java.util.Set<?> keys = (java.util.Set<?>) keySet.invoke(root);
+            int fired = 0;
+            for (Object key : keys) {
+                Object registry = getValue.invoke(root, key);
+                if (registry == null) {
+                    continue;
+                }
+                Object event = ctor.newInstance(key, registry);
+                post.invoke(bus, event);
+                fired++;
+            }
+            System.out.println("[loader] neo RegisterEvent dispatched for " + fired + " registries");
+        } catch (ClassNotFoundException e) {
+            // 纯 Fabric / 原版环境没有 NeoForge，静默跳过。
+        } catch (Throwable t) {
+            System.out.println("[loader] neo RegisterEvent dispatch failed: " + t);
+        }
+    }
+
     public static void startAll() {
         if (started) {
             System.out.println("[loader] startAll already started");
@@ -3430,12 +3659,16 @@ public final class ModLoader {
         }
         LATE_WINDOW = true;
         started = true;
+        registerNeoSubscribers();
         LoadingScreen.update(55, "Starting mods",
                 (ENTRIES.size() - CLIENT_ONLY.size()) + " main entr(y/ies)");
         LoadingScreen.log("registry window open");
         runEntries(false, "[loader] starting "
                 + (ENTRIES.size() - CLIENT_ONLY.size()) + " main mod(s)");
         System.out.println("[loader] all main mods started");
+        fireNeoRegisterEvents();
+        fireNeoLifecycle("net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent",
+                "FMLCommonSetupEvent");
         LoadingScreen.update(76, "Main mods started", "waiting for client window");
         if (ENTRIES.containsKey("twilightforest")) {
             Hook.installFabricDynamicRegistries();
@@ -3461,9 +3694,13 @@ public final class ModLoader {
         }
         clientStarted = true;
         LoadingScreen.update(82, "Starting client", "Minecraft window is ready");
+        fireNeoLifecycle("net.neoforged.fml.event.lifecycle.FMLClientSetupEvent",
+                "FMLClientSetupEvent");
         if (CLIENT_ENTRIES.isEmpty()) {
             LoadingScreen.update(96, "Client ready", "no client entrypoints");
             fireFabricClientStarted();
+            fireNeoLifecycle("net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent",
+                    "FMLLoadCompleteEvent");
             LoadingScreen.finishAndClose("Minecraft is starting");
             return;
         }
@@ -3489,10 +3726,13 @@ public final class ModLoader {
         System.out.println("[loader] all client entrypoints started");
         LoadingScreen.update(96, "Client entrypoints started", "dispatching Fabric CLIENT_STARTED");
         fireFabricClientStarted();
+        fireNeoLifecycle("net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent",
+                "FMLLoadCompleteEvent");
         LoadingScreen.finishAndClose("Minecraft is starting");
     }
 
     private static boolean fabricClientStartedFired;
+    private static boolean fabricClientStoppingFired;
 
     /**
      * Fabric API 的 CLIENT_STARTED 事件。ModWeft 不执行 fabric-api 各模块的初始化，
@@ -3505,31 +3745,50 @@ public final class ModLoader {
             return;
         }
         fabricClientStartedFired = true;
+        fireFabricClientEvent("CLIENT_STARTED", "onClientStarted");
+        try {
+            Runtime.getRuntime().addShutdownHook(
+                    new Thread(ModLoader::fireFabricClientStopping, "ModWeft-Fabric-ClientStopping"));
+        } catch (Throwable t) {
+            System.out.println("[loader] fabric CLIENT_STOPPING hook not installed: " + t);
+        }
+    }
+
+    private static void fireFabricClientStopping() {
+        if (fabricClientStoppingFired) {
+            return;
+        }
+        fabricClientStoppingFired = true;
+        fireFabricClientEvent("CLIENT_STOPPING", "onClientStopping");
+    }
+
+    /** 反射调用 ClientLifecycleEvents.<field>.invoker().<method>(Minecraft)。 */
+    private static void fireFabricClientEvent(String field, String invokerMethod) {
         try {
             Class<?> events = Class.forName(
                     "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents");
-            Object event = events.getField("CLIENT_STARTED").get(null);
+            Object event = events.getField(field).get(null);
             Object invoker = event.getClass().getMethod("invoker").invoke(event);
             Class<?> mcClass = Class.forName("net.minecraft.client.Minecraft");
             Object mc = mcClass.getMethod("getInstance").invoke(null);
             if (mc == null) {
-                System.out.println("[loader] fabric CLIENT_STARTED skipped: no Minecraft instance");
+                System.out.println("[loader] fabric " + field + " skipped: no Minecraft instance");
                 return;
             }
             for (java.lang.reflect.Method m : invoker.getClass().getMethods()) {
-                if (m.getName().equals("onClientStarted") && m.getParameterCount() == 1) {
+                if (m.getName().equals(invokerMethod) && m.getParameterCount() == 1) {
                     // Lambda 生成的实现类本身不是 public，直接 invoke 会 IllegalAccessException。
                     m.setAccessible(true);
                     m.invoke(invoker, mc);
-                    System.out.println("[loader] fabric CLIENT_STARTED dispatched");
+                    System.out.println("[loader] fabric " + field + " dispatched");
                     return;
                 }
             }
-            System.out.println("[loader] fabric CLIENT_STARTED: invoker method not found");
+            System.out.println("[loader] fabric " + field + ": invoker method not found");
         } catch (ClassNotFoundException e) {
             // 没有安装 fabric-api：正常情况，不是错误。
         } catch (Throwable t) {
-            System.out.println("[loader] fabric CLIENT_STARTED failed: " + t);
+            System.out.println("[loader] fabric " + field + " failed: " + t);
         }
     }
 

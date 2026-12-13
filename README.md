@@ -4,9 +4,18 @@
 
 不改模组 jar，不安装完整的 Fabric/Forge/NeoForge 加载器，也不把 Forge 模组转成 Fabric 模组。ModWeft 用 `-javaagent` 在类加载阶段改字节码，把三家加载器需要的东西补上。
 
-**当前版本：v0.1.19。这是一个研究原型，不是生产级加载器。**
+**当前版本：v0.1.20。这是一个研究原型，不是生产级加载器。**
 
 它不是整合包，不包含 Minecraft、Fabric、Forge、NeoForge 或任何第三方模组的代码和资源。
+
+## v0.1.20 修了什么
+
+- NeoForge 10 个常用模组现在 10/10 通过，MouseTweaks 的 `ScreenEvent` 类缺失已补。
+- NeoForge 的 `accesstransformer.cfg` 现在会真正应用，AppleSkin 不再因为 `DebugScreenEntries.register` 是 private 抛 `IllegalAccessError`。
+- NeoForge 事件总线补了优先级、取消、`@SubscribeEvent` 扫描和生命周期派发。
+- NeoForge `RegisterEvent` 现在会对 95 个注册表派发。
+- AppleSkin 需要的 `RenderTooltipEvent.GatherComponents` 已补，工具提示监听器不再 `NoClassDefFoundError`。
+- Fabric 客户端 `CLIENT_STOPPING` 已在 JVM 退出时派发；Fabric 冒烟测试仍是 PASS。
 
 ## 现在能做什么
 
@@ -19,7 +28,7 @@
 - 暮色森林 4.8.4216：传送门双向可用、连续行走、退出重开；首次建门约 23 秒，同门复用约 2 秒
 - Sodium 0.9.4：区块渲染器正常接管
 - Iris 1.12.3 + ComplementaryReimagined r5.10.1：`enableShaders=true` 能进世界，第一人称 TACZ 枪械、HUD、弹药计数正常
-- 主菜单右下角显示 `已修改 / ModWeft v0.1.19`
+- 主菜单右下角显示 `已修改 / ModWeft v0.1.20`
 
 这里的“进世界”不是停在主菜单。测试会创建世界，在服务端线程检查注册表、方块状态、配方和实体，再由客户端截图。
 
@@ -27,7 +36,7 @@
 
 最简单的用法：
 
-1. 从 [Releases v0.1.19](https://github.com/NVP12100F/modweft/releases/tag/v0.1.19) 下载 `ModWeftInstaller.exe`。
+1. 从 [Releases v0.1.20](https://github.com/NVP12100F/modweft/releases/tag/v0.1.20) 下载 `ModWeftInstaller.exe`。
 2. 选择 `.minecraft` 游戏目录。
 3. 选择原版版本，默认 `26.3`。
 4. 选择模组目录，默认 `<gameDir>\mods`。
