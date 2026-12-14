@@ -3755,11 +3755,153 @@ public final class ModLoader {
     }
 
     private static void fireFabricClientStopping() {
+        // 退出游戏时服务端也跟着停；先补服务端的两个停机事件再派发客户端停止。
+        fireFabricServerStoppedIfNeeded(true);
         if (fabricClientStoppingFired) {
             return;
         }
         fabricClientStoppingFired = true;
         fireFabricClientEvent("CLIENT_STOPPING", "onClientStopping");
+    }
+
+    private static boolean fabricServerStartingFired;
+    private static boolean fabricServerStartedFired;
+    private static boolean fabricServerStoppingFired;
+    private static boolean fabricServerStoppedFired;
+
+    /**
+     * 世界退出时补发 SERVER_STOPPING / SERVER_STOPPED。
+     *
+     * <p>MinecraftServer 整个类会被 Mixin 重写，我们的 stopServer 钩子留不住；
+     * 回到主菜单时服务端一定已经停了，用它当收尾点。
+     */
+    public static void fireFabricServerStoppedIfNeeded() {
+        fireFabricServerStoppedIfNeeded(false);
+    }
+
+    /**
+     * @param force JVM 退出时强制派发，不去查当前是否还在世界里
+     */
+    public static void fireFabricServerStoppedIfNeeded(boolean force) {
+        if (!fabricServerStartedFired || fabricServerStoppedFired) {
+            return;
+        }
+        Object server = null;
+        try {
+            Class<?> mcClass = Class.forName("net.minecraft.client.Minecraft");
+            Object mc = mcClass.getMethod("getInstance").invoke(null);
+            if (mc != null) {
+                java.lang.reflect.Method get = mcClass.getMethod("getSingleplayerServer");
+                server = get.invoke(mc);
+            }
+        } catch (Throwable ignored) {
+            // 没进过世界或没有单人服务端
+        }
+        if (server != null && !force) {
+            // 还在世界里，不是退出。
+            return;
+        }
+        Object last = lastServer;
+        if (last == null) {
+            return;
+        }
+        if (!fabricServerStoppingFired) {
+            fabricServerStoppingFired = true;
+            fireFabricServerEvent("SERVER_STOPPING", "onServerStopping", last);
+        }
+        fabricServerStoppedFired = true;
+        fireFabricServerEvent("SERVER_STOPPED", "onServerStopped", last);
+    }
+
+    private static Object lastServer;
+
+    /** MinecraftServer 生命周期钩子的统一入口，marker 由 Agent 注入。 */
+    public static void fireFabricServerMarker(String marker, Object server) {
+        if (server == null) {
+            return;
+        }
+        lastServer = server;
+        switch (marker) {
+            case "agent:fabric-server-starting" -> {
+                if (fabricServerStartingFired) {
+                    return;
+                }
+                fabricServerStartingFired = true;
+                fireFabricServerEvent("SERVER_STARTING", "onServerStarting", server);
+            }
+            case "agent:fabric-server-started" -> {
+                if (fabricServerStartedFired) {
+                    return;
+                }
+                fabricServerStartedFired = true;
+                fireFabricServerEvent("SERVER_STARTED", "onServerStarted", server);
+            }
+            case "agent:fabric-server-stopping" -> {
+                if (fabricServerStoppingFired) {
+                    return;
+                }
+                fabricServerStoppingFired = true;
+                fireFabricServerEvent("SERVER_STOPPING", "onServerStopping", server);
+            }
+            case "agent:fabric-server-stopped" -> {
+                if (fabricServerStoppedFired) {
+                    return;
+                }
+                fabricServerStoppedFired = true;
+                fireFabricServerEvent("SERVER_STOPPED", "onServerStopped", server);
+            }
+            default -> {
+            }
+        }
+    }
+
+    /**
+     * 反射调用 ServerLifecycleEvents.&lt;field&gt;.invoker().&lt;method&gt;(MinecraftServer)。
+     *
+     * <p>真实 Fabric API 的 invoker 是动态代理，直接调方法即可；如果只有我们自己的
+     * Event 桩（invoker 为空），退回到 listeners() 逐个调用。
+     */
+    private static void fireFabricServerEvent(String field, String invokerMethod, Object server) {
+        try {
+            Class<?> events = Class.forName(
+                    "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents");
+            Object event = events.getField(field).get(null);
+            Object invoker = event.getClass().getMethod("invoker").invoke(event);
+            if (invoker != null) {
+                for (java.lang.reflect.Method m : invoker.getClass().getMethods()) {
+                    if (m.getName().equals(invokerMethod) && m.getParameterCount() == 1
+                            && m.getParameterTypes()[0].isInstance(server)) {
+                        m.setAccessible(true);
+                        m.invoke(invoker, server);
+                        System.out.println("[loader] fabric " + field + " dispatched");
+                        return;
+                    }
+                }
+            }
+            int n = 0;
+            try {
+                java.lang.reflect.Method ls = event.getClass().getMethod("listeners");
+                java.util.List<?> listeners = (java.util.List<?>) ls.invoke(event);
+                for (Object l : listeners) {
+                    for (java.lang.reflect.Method m : l.getClass().getMethods()) {
+                        if (m.getName().equals(invokerMethod) && m.getParameterCount() == 1
+                                && m.getParameterTypes()[0].isInstance(server)) {
+                            m.setAccessible(true);
+                            m.invoke(l, server);
+                            n++;
+                            break;
+                        }
+                    }
+                }
+            } catch (NoSuchMethodException ignored) {
+                // 真实 Fabric API 的 ArrayBackedEvent 不暴露 listeners()
+            }
+            System.out.println("[loader] fabric " + field + " dispatched to " + n + " listener(s)");
+        } catch (ClassNotFoundException e) {
+            // 没有安装 fabric-api：正常情况，不是错误。
+        } catch (Throwable t) {
+            System.out.println("[loader] fabric " + field + " failed: " + t);
+        }
     }
 
     /** 反射调用 ClientLifecycleEvents.<field>.invoker().<method>(Minecraft)。 */

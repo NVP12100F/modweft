@@ -663,6 +663,8 @@ public final class Hook {
             LoadingScreen.titleReady();
             addModMenuButton();
             addVersionWatermark();
+            // 回到主菜单意味着世界已经关掉；服务端停机的两个事件在这里收尾。
+            ModLoader.fireFabricServerStoppedIfNeeded();
         }
         Runnable hook = ModLoader.hookFor(marker);
         if (hook != null) {
@@ -929,6 +931,10 @@ public final class Hook {
 
     public static void recordCall(String marker, Object target) {
         Integer oldN = LOG_COUNTS.get(marker); int n = (oldN == null ? 0 : oldN) + 1; LOG_COUNTS.put(marker, n); logInjected(marker, n);
+        if (marker.startsWith("agent:fabric-server-")) {
+            ModLoader.fireFabricServerMarker(marker, target);
+            return;
+        }
         if (marker.startsWith("agent:entity-id")) {
             ensureEntityId(target);
         }

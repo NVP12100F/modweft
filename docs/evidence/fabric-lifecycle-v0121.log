@@ -1,0 +1,1127 @@
+[agent] loaded, args=E:\Minecraft\.minecraft\mods-fabric-lifecycle
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[agent] bootstrap path += mcbridge-stubs.jar
+[mixin] MixinExtras initialized
+[mixin] real SpongePowered Mixin active, version=0.8.7, compatibility=JAVA_17
+[mixin] config registered: modweft_agent.mixins.json
+[loader] system classpath += fabric-api-0.167.0+26.3.jar
+[loader] system classpath += META-INF_jars_fabric-advancement-api-v1-1.0.2+38c7a2d55d.jar
+[loader] system classpath += META-INF_jars_fabric-api-base-2.0.7+fcdff87f5d.jar
+[loader] system classpath += META-INF_jars_fabric-api-lookup-api-v1-2.0.25+3434d6d95d.jar
+[loader] system classpath += META-INF_jars_fabric-biome-api-v1-20.2.1+423307765d.jar
+[loader] system classpath += META-INF_jars_fabric-block-api-v1-3.1.1+0ae6f9115d.jar
+[loader] system classpath += META-INF_jars_fabric-block-getter-api-v2-2.0.10+3434d6d95d.jar
+[loader] system classpath += META-INF_jars_fabric-command-api-v2-3.1.3+fcdff87f5d.jar
+[loader] system classpath += META-INF_jars_fabric-content-registries-v0-15.0.8+74ed1ea55d.jar
+[loader] system classpath += META-INF_jars_fabric-convention-tags-v2-4.10.6+187b64905d.jar
+[loader] system classpath += META-INF_jars_fabric-crash-report-info-v1-1.0.8+fcdff87f5d.jar
+[loader] system classpath += META-INF_jars_fabric-creative-tab-api-v1-5.0.23+fcdff87f5d.jar
+[loader] system classpath += META-INF_jars_fabric-data-attachment-api-v1-2.2.36+af2d4d095d.jar
+[loader] system classpath += META-INF_jars_fabric-data-generation-api-v1-27.4.4+187b64905d.jar
+[loader] system classpath += META-INF_jars_fabric-debug-api-v1-1.0.6+5af7744b5d.jar
+[loader] system classpath += META-INF_jars_fabric-dimensions-v1-5.1.21+5af7744b5d.jar
+[loader] system classpath += META-INF_jars_fabric-entity-events-v1-6.0.5+3434d6d95d.jar
+[loader] system classpath += META-INF_jars_fabric-events-interaction-v0-5.3.11+b9b88df45d.jar
+[loader] system classpath += META-INF_jars_fabric-game-rule-api-v1-4.0.11+3434d6d95d.jar
+[loader] system classpath += META-INF_jars_fabric-item-api-v1-14.8.2+8f511c9f5d.jar
+[loader] system classpath += META-INF_jars_fabric-key-mapping-api-v1-2.1.0+eef706a05d.jar
+[loader] system classpath += META-INF_jars_fabric-lifecycle-events-v1-4.1.10+ffef5f675d.jar
+[loader] system classpath += META-INF_jars_fabric-loot-api-v3-4.0.10+4068fd645d.jar
+[loader] system classpath += META-INF_jars_fabric-menu-api-v1-2.0.32+ed66f0a35d.jar
+[loader] system classpath += META-INF_jars_fabric-message-api-v1-7.1.1+3e5b46335d.jar
+[loader] system classpath += META-INF_jars_fabric-mod-protocol-api-v1-1.0.0+35b73b605d.jar
+[loader] system classpath += META-INF_jars_fabric-model-loading-api-v1-8.1.2+54bb04825d.jar
+[loader] system classpath += META-INF_jars_fabric-networking-api-v1-6.4.2+c58129785d.jar
+[loader] system classpath += META-INF_jars_fabric-object-builder-api-v1-24.1.14+e2f63d3e5d.jar
+[loader] system classpath += META-INF_jars_fabric-particles-v1-5.0.29+3434d6d95d.jar
+[loader] system classpath += META-INF_jars_fabric-permission-api-v1-1.0.9+fcdff87f5d.jar
+[loader] system classpath += META-INF_jars_fabric-recipe-api-v1-10.0.13+b9b88df45d.jar
+[loader] system classpath += META-INF_jars_fabric-registry-sync-v0-8.0.6+1ca9f6365d.jar
+[loader] system classpath += META-INF_jars_fabric-renderer-api-v1-17.0.20+79385d0b5d.jar
+[loader] system classpath += META-INF_jars_fabric-renderer-indigo-9.1.28+b9d63e335d.jar
+[loader] system classpath += META-INF_jars_fabric-rendering-fluids-v1-6.0.7+3434d6d95d.jar
+[loader] system classpath += META-INF_jars_fabric-rendering-v1-27.3.2+28694c565d.jar
+[loader] system classpath += META-INF_jars_fabric-resource-conditions-api-v1-6.2.2+fd3b1d565d.jar
+[loader] system classpath += META-INF_jars_fabric-resource-loader-v0-3.3.28+4fc5413f5d.jar
+[loader] system classpath += META-INF_jars_fabric-resource-loader-v1-3.1.1+5af7744b5d.jar
+[loader] system classpath += META-INF_jars_fabric-screen-api-v1-5.2.5+48607d035d.jar
+[loader] system classpath += META-INF_jars_fabric-serialization-api-v1-2.0.9+bb0d41e65d.jar
+[loader] system classpath += META-INF_jars_fabric-sound-api-v1-2.0.8+3434d6d95d.jar
+[loader] system classpath += META-INF_jars_fabric-tag-api-v1-2.1.12+fcdff87f5d.jar
+[loader] system classpath += META-INF_jars_fabric-transfer-api-v1-8.0.28+c8357e785d.jar
+[loader] system classpath += META-INF_jars_fabric-transitive-access-wideners-v1-8.1.18+e2f63d3e5d.jar
+[loader] system classpath += hello-1.0.0.jar
+[loader] system classpath += lithium-fabric-0.26.4+mc26.3.jar
+[mixin] lithium -> lithium.mixins.json (288 class(es), package net.caffeinemc.mods.lithium.mixin)
+[mixin] config registered: lithium.mixins.json
+[mixin] lithium -> lithium-fabric.mixins.json (5 class(es), package net.caffeinemc.mods.lithium.fabric.mixin)
+[mixin] config registered: lithium-fabric.mixins.json
+[loader] pre-registered 2 top-level mixin config(s) before entrypoints
+[loader] access widener lithium.accesswidener -> 28 rule(s)
+[loader] fabric-api-0.167.0_26.3.jar nested jars = 45
+[loader] registering nested Fabric module fabric-api-base from fabric-api-base-2.0.7+fcdff87f5d.jar
+[loader] registering nested Fabric module fabric-screen-api-v1 from fabric-screen-api-v1-5.2.5+48607d035d.jar
+[mixin] fabric-screen-api-v1 -> fabric-screen-api-v1.mixins.json (8 class(es), package net.fabricmc.fabric.mixin.screen)
+[mixin] config registered: fabric-screen-api-v1.mixins.json
+[loader] access widener fabric-key-mapping-api-v1.classtweaker -> 4 rule(s)
+[23:25:03] [main/INFO]: Loaded configuration file for Lithium: 170 options available, 0 override(s) found.
+[loader] registering nested Fabric module fabric-key-mapping-api-v1 from fabric-key-mapping-api-v1-2.1.0+eef706a05d.jar
+[mixin] fabric-key-mapping-api-v1 -> fabric-key-mapping-api-v1.mixins.json (6 class(es), package net.fabricmc.fabric.mixin.client.keymapping)
+[mixin] config registered: fabric-key-mapping-api-v1.mixins.json
+[loader] access widener fabric-lifecycle-events-v1.classtweaker -> 3 rule(s)
+[loader] registering nested Fabric module fabric-lifecycle-events-v1 from fabric-lifecycle-events-v1-4.1.10+ffef5f675d.jar
+[mixin] fabric-lifecycle-events-v1 -> fabric-lifecycle-events-v1.mixins.json (16 class(es), package net.fabricmc.fabric.mixin.event.lifecycle)
+[mixin] config registered: fabric-lifecycle-events-v1.mixins.json
+[mixin] fabric-lifecycle-events-v1 -> fabric-lifecycle-events-v1.client.mixins.json (7 class(es), package net.fabricmc.fabric.mixin.event.lifecycle.client)
+[mixin] config registered: fabric-lifecycle-events-v1.client.mixins.json
+[loader] access widener fabric-creative-tab-api-v1.classtweaker -> 2 rule(s)
+[loader] registering nested Fabric module fabric-creative-tab-api-v1 from fabric-creative-tab-api-v1-5.0.23+fcdff87f5d.jar
+[mixin] fabric-creative-tab-api-v1 -> fabric-creative-tab-api-v1.mixins.json (3 class(es), package net.fabricmc.fabric.mixin.creativetab)
+[mixin] config registered: fabric-creative-tab-api-v1.mixins.json
+[mixin] fabric-creative-tab-api-v1 -> fabric-creative-tab-api-v1.client.mixins.json (1 class(es), package net.fabricmc.fabric.mixin.creativetab.client)
+[mixin] config registered: fabric-creative-tab-api-v1.client.mixins.json
+[loader] access widener fabric-command-api-v2.classtweaker -> 0 rule(s)
+[loader] registering nested Fabric module fabric-command-api-v2 from fabric-command-api-v2-3.1.3+fcdff87f5d.jar
+[mixin] fabric-command-api-v2 -> fabric-command-api-v2.mixins.json (5 class(es), package net.fabricmc.fabric.mixin.command)
+[mixin] config registered: fabric-command-api-v2.mixins.json
+[mixin] fabric-command-api-v2 -> fabric-command-api-v2.client.mixins.json (3 class(es), package net.fabricmc.fabric.mixin.command.client)
+[mixin] config registered: fabric-command-api-v2.client.mixins.json
+[mixin] fabric-networking-api-v1 -> fabric-networking-api-v1.mixins.json (27 class(es), package net.fabricmc.fabric.mixin.networking)
+[mixin] config registered: fabric-networking-api-v1.mixins.json
+[mixin] fabric-networking-api-v1 -> fabric-networking-api-v1.client.mixins.json (10 class(es), package net.fabricmc.fabric.mixin.networking.client)
+[mixin] config registered: fabric-networking-api-v1.client.mixins.json
+[loader] access widener fabric-networking-api-v1.classtweaker -> 4 rule(s)
+[mixin] apply fabric-networking-api-v1.mixins.json:ConnectionMixin from mod (unknown) from net.minecraft.network.Connection
+[mixin] apply fabric-networking-api-v1.client.mixins.json:ClientConfigurationPacketListenerImplMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl
+[mixin] apply fabric-lifecycle-events-v1.client.mixins.json:ClientConfigurationPacketListenerImplMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl
+[mixin] apply fabric-networking-api-v1.client.mixins.json:accessor.ClientConfigurationPacketListenerImplAccessor from mod (unknown) from net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl
+[mixin] apply fabric-networking-api-v1.client.mixins.json:accessor.ClientCommonPacketListenerImplAccessor from mod (unknown) from net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl
+[mixin] apply fabric-networking-api-v1.client.mixins.json:ClientCommonPacketListenerImplMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl
+[mixin] apply fabric-networking-api-v1.client.mixins.json:accessor.ClientHandshakePacketListenerImplAccessor from mod (unknown) from net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl
+[mixin] apply fabric-networking-api-v1.client.mixins.json:ClientHandshakePacketListenerImplMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl
+[mixin] apply fabric-networking-api-v1.client.mixins.json:ClientPacketListenerMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientPacketListener
+[mixin] apply fabric-lifecycle-events-v1.client.mixins.json:ClientPacketListenerMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientPacketListener
+[mixin] apply fabric-command-api-v2.client.mixins.json:ClientPacketListenerAccessor from mod (unknown) from net.minecraft.client.multiplayer.ClientPacketListener
+[mixin] apply fabric-command-api-v2.client.mixins.json:ClientPacketListenerMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientPacketListener
+[loader] registering nested Fabric module fabric-networking-api-v1 from fabric-networking-api-v1-6.4.2+c58129785d.jar
+[mixin] duplicate config fabric-networking-api-v1.mixins.json from fabric-networking-api-v1, keeping first
+[mixin] duplicate config fabric-networking-api-v1.client.mixins.json from fabric-networking-api-v1, keeping first
+[loader] access widener fabric-rendering-v1.classtweaker -> 0 rule(s)
+[loader] registering nested Fabric module fabric-rendering-v1 from fabric-rendering-v1-27.3.2+28694c565d.jar
+[mixin] fabric-rendering-v1 -> fabric-rendering-v1.mixins.json (57 class(es), package net.fabricmc.fabric.mixin.client.rendering)
+[mixin] config registered: fabric-rendering-v1.mixins.json
+[loader] access widener fabric-resource-loader-v1.classtweaker -> 4 rule(s)
+[loader] registering nested Fabric module fabric-resource-loader-v1 from fabric-resource-loader-v1-3.1.1+5af7744b5d.jar
+[mixin] fabric-resource-loader-v1 -> fabric-resource-loader-v1.mixins.json (15 class(es), package net.fabricmc.fabric.mixin.resource)
+[mixin] config registered: fabric-resource-loader-v1.mixins.json
+[mixin] fabric-resource-loader-v1 -> fabric-resource-loader-v1.client.mixins.json (10 class(es), package net.fabricmc.fabric.mixin.resource.client)
+[mixin] config registered: fabric-resource-loader-v1.client.mixins.json
+[loader] registering nested Fabric module fabric-resource-loader-v0 from fabric-resource-loader-v0-3.3.28+4fc5413f5d.jar
+[loader] access widener fabric-block-getter-api-v2.classtweaker -> 0 rule(s)
+[loader] registering nested Fabric module fabric-block-getter-api-v2 from fabric-block-getter-api-v2-2.0.10+3434d6d95d.jar
+[mixin] fabric-block-getter-api-v2 -> fabric-block-getter-api-v2.mixins.json (3 class(es), package net.fabricmc.fabric.mixin.blockgetter)
+[mixin] config registered: fabric-block-getter-api-v2.mixins.json
+[mixin] fabric-block-getter-api-v2 -> fabric-block-getter-api-v2.client.mixins.json (3 class(es), package net.fabricmc.fabric.mixin.blockgetter.client)
+[mixin] config registered: fabric-block-getter-api-v2.client.mixins.json
+[loader] access widener fabric-rendering-fluids-v1.classtweaker -> 0 rule(s)
+[loader] registering nested Fabric module fabric-rendering-fluids-v1 from fabric-rendering-fluids-v1-6.0.7+3434d6d95d.jar
+[mixin] fabric-rendering-fluids-v1 -> fabric-rendering-fluids-v1.mixins.json (2 class(es), package net.fabricmc.fabric.mixin.client.rendering.fluid)
+[mixin] config registered: fabric-rendering-fluids-v1.mixins.json
+[mixin] apply fabric-networking-api-v1.mixins.json:ServerCommonPacketListenerImplMixin from mod (unknown) from net.minecraft.server.network.ServerCommonPacketListenerImpl
+[mixin] apply fabric-networking-api-v1.mixins.json:accessor.ServerCommonPacketListenerImplAccessor from mod (unknown) from net.minecraft.server.network.ServerCommonPacketListenerImpl
+[loader] preloaded net.minecraft.server.network.ServerCommonPacketListenerImpl interfaces=[interface net.minecraft.network.protocol.common.ServerCommonPacketListener, interface net.fabricmc.fabric.api.networking.v1.context.PacketContextProvider, interface net.fabricmc.fabric.impl.networking.PacketListenerExtensions, interface net.fabricmc.fabric.mixin.networking.accessor.ServerCommonPacketListenerImplAccessor]
+[mixin] apply fabric-networking-api-v1.mixins.json:ServerGamePacketListenerImplMixin from mod (unknown) from net.minecraft.server.network.ServerGamePacketListenerImpl
+[loader] preloaded net.minecraft.server.network.ServerGamePacketListenerImpl interfaces=[interface net.minecraft.network.protocol.game.ServerGamePacketListener, interface net.minecraft.server.network.ServerPlayerConnection, interface net.minecraft.network.TickablePacketListener, interface net.minecraft.network.protocol.game.GameProtocols$Context, interface net.fabricmc.fabric.impl.networking.PacketListenerExtensions]
+[loader] fabric-api has no entrypoint, loading mixins only
+[loader] fabric-api-0.167.0_26.3.jar nested jars = 45
+[loader] registered mixin-only fabric-api from fabric-api-0.167.0+26.3.jar
+[loader] loaded hello from hello-1.0.0.jar
+[loader] mixin HEAD net/minecraft/client/Minecraft#run -> example.mixin.ScreenMixin::onScreen
+[loader] mixin HEAD net/minecraft/core/registries/BuiltInRegistries#bootStrap -> example.mixin.BootstrapMixin::beforeRegistryBootstrap
+[loader] mixin TAIL net/minecraft/core/registries/BuiltInRegistries#createContents -> example.mixin.BootstrapMixin::afterRegistryContents
+[loader] mixin TAIL net/minecraft/client/resources/language/LanguageManager#onResourceManagerReload -> example.mixin.LangMixin::afterLanguageReload
+[loader] mixin TAIL net/minecraft/client/gui/screens/TitleScreen#init -> example.mixin.WorldEntryMixin::onTitleScreenInit
+[loader] mixin TAIL net/minecraft/server/MinecraftServer#loadLevel -> example.mixin.ServerMixin::afterLevelLoaded
+[loader] loaded lithium from lithium-fabric-0.26.4+mc26.3.jar
+[mixin] duplicate config lithium.mixins.json from lithium, keeping first
+[mixin] duplicate config lithium-fabric.mixins.json from lithium, keeping first
+[loader] loading embedded particles module META-INF_jars_fabric-particles-v1-5.0.29+3434d6d95d.jar
+[loader] access widener fabric-particles-v1.classtweaker -> 5 rule(s)
+[loader] loaded fabric-particles-v1 from META-INF_jars_fabric-particles-v1-5.0.29+3434d6d95d.jar
+[mixin] fabric-particles-v1 -> fabric-particles-v1.mixins.json (8 class(es), package net.fabricmc.fabric.mixin.particle)
+[mixin] config registered: fabric-particles-v1.mixins.json
+[mixin] fabric-particles-v1 -> fabric-particles-v1.client.mixins.json (4 class(es), package net.fabricmc.fabric.mixin.client.particle)
+[mixin] config registered: fabric-particles-v1.client.mixins.json
+[loader] scanned 3 jar(s), 5 mod(s), 0 problem(s)
+[loader] report -> E:\Minecraft\.minecraft\logs\mcbridge-report.txt
+[agent] mixin backend = real
+[agent] injected Main.main  21788 -> 21863 bytes (+75)
+[injected] agent:Main.main
+[loader] mods scanned, init deferred to registry window
+[mixin] apply lithium.mixins.json:math.sine_lut.MthMixin from mod (unknown) from net.minecraft.util.Mth
+[agent] access widener applied 1 rule(s) to net/minecraft/util/Mth
+[mixin] apply lithium.mixins.json:alloc.nbt.CompoundTagMixin from mod (unknown) from net.minecraft.nbt.CompoundTag
+[agent] access widener applied 1 rule(s) to net/minecraft/nbt/CompoundTag
+[23:25:09] [Datafixer Bootstrap #0/INFO]: 307 Datafixer optimizations took 853 milliseconds
+[23:25:09] [main/WARN]: Invalid registry value type detected for PerfOS counters. Should be REG_DWORD. Ignoring: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PerfOS\Performance\Disable Performance Counters.
+[agent] injected net/minecraft/core/registries/BuiltInRegistries#bootStrap HEAD  42659 -> 42782
+[agent] injected net/minecraft/core/registries/BuiltInRegistries#createContents TAIL  42782 -> 42859
+[agent] injected registry window  42859 -> 42915
+[mixin] apply lithium.mixins.json:util.initialization.MappedRegistryMixin from mod (unknown) from net.minecraft.core.MappedRegistry
+[agent] MappedRegistry write guard disabled
+[agent] MappedRegistry intrusive holder guard patched
+[agent] MappedRegistry freeze holder binder patched
+[agent] Holder.Reference unbound resolver installed
+[mixin] apply fabric-command-api-v2.mixins.json:ArgumentTypeInfosAccessor from mod (unknown) from net.minecraft.commands.synchronization.ArgumentTypeInfos
+[mixin] apply lithium-fabric.mixins.json:collections.poi_types.PoiTypesMixin from mod (unknown) from net.minecraft.world.entity.ai.village.poi.PoiTypes
+[mixin] apply fabric-creative-tab-api-v1.mixins.json:CreativeModeTabsMixin from mod (unknown) from net.minecraft.world.item.CreativeModeTabs
+[mixin] generate net.minecraft.world.item.CreativeModeTabs$1CreativeModeTabPosition$0e98f82501ab3a9692342fe737dd0eec from inner
+[mixin] inner synthetic defined: net.minecraft.world.item.CreativeModeTabs$1CreativeModeTabPosition$0e98f82501ab3a9692342fe737dd0eec (2724 bytes)
+[agent] access widener applied 1 rule(s) to net/minecraft/world/item/CreativeModeTabs
+[agent] CreativeModeTabs paginate bridged: casts=2/1 frames=4/5 set=2 get=1 row=1 column=1  92015 -> 92778
+[agent] CreativeModeTabs fields widened 18
+[mixin] apply lithium.mixins.json:shapes.blockstate_cache.BlockMixin from mod (unknown) from net.minecraft.world.level.block.Block
+[mixin] apply lithium.mixins.json:block.hopper.BlockBehaviourMixin from mod (unknown) from net.minecraft.world.level.block.state.BlockBehaviour
+[mixin] apply lithium.mixins.json:math.fast_blockpos.BlockPosMixin from mod (unknown) from net.minecraft.core.BlockPos
+[mixin] apply lithium.mixins.json:world.raycast.BlockGetterMixin from mod (unknown) from net.minecraft.world.level.BlockGetter
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Block$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Block$2
+[mixin] apply lithium.mixins.json:alloc.deep_passengers.EntityMixin from mod (unknown) from net.minecraft.world.entity.Entity
+[mixin] apply lithium.mixins.json:block.hopper.EntityAccessor from mod (unknown) from net.minecraft.world.entity.Entity
+[mixin] apply lithium.mixins.json:entity.collisions.movement.EntityMixin from mod (unknown) from net.minecraft.world.entity.Entity
+[mixin] apply lithium.mixins.json:entity.collisions.unpushable_cramming.EntityMixin from mod (unknown) from net.minecraft.world.entity.Entity
+[mixin] apply lithium.mixins.json:entity.sprinting_particles.EntityMixin from mod (unknown) from net.minecraft.world.entity.Entity
+[mixin] apply lithium.mixins.json:util.in_world_tracking.entity.EntityMixin from mod (unknown) from net.minecraft.world.entity.Entity
+[mixin] apply fabric-lifecycle-events-v1.mixins.json:EntityMixin from mod (unknown) from net.minecraft.world.entity.Entity
+[agent] Entity.dimensions widened to public
+[agent] AttachmentTarget added to Entity
+[mixin] apply lithium.mixins.json:entity.collisions.unpushable_cramming.LivingEntityMixin from mod (unknown) from net.minecraft.world.entity.LivingEntity
+[mixin] apply lithium.mixins.json:entity.equipment_tracking.enchantment_ticking.LivingEntityMixin from mod (unknown) from net.minecraft.world.entity.LivingEntity
+[mixin] apply lithium.mixins.json:entity.equipment_tracking.equipment_changes.LivingEntityMixin from mod (unknown) from net.minecraft.world.entity.LivingEntity
+[mixin] apply lithium.mixins.json:entity.fast_elytra_check.LivingEntityMixin from mod (unknown) from net.minecraft.world.entity.LivingEntity
+[mixin] apply lithium.mixins.json:entity.fast_powder_snow_check.LivingEntityMixin from mod (unknown) from net.minecraft.world.entity.LivingEntity
+[mixin] apply lithium.mixins.json:entity.inactive_navigations.LivingEntityMixin from mod (unknown) from net.minecraft.world.entity.LivingEntity
+[mixin] apply lithium.mixins.json:util.in_world_tracking.entity.LivingEntityMixin from mod (unknown) from net.minecraft.world.entity.LivingEntity
+[mixin] apply lithium.mixins.json:client_tick.entity.unused_brain.LivingEntityMixin from mod (unknown) from net.minecraft.world.entity.LivingEntity
+[mixin] apply fabric-lifecycle-events-v1.mixins.json:LivingEntityMixin from mod (unknown) from net.minecraft.world.entity.LivingEntity
+[mixin] apply lithium.mixins.json:util.chunk_access.LevelReaderMixin from mod (unknown) from net.minecraft.world.level.LevelReader
+[mixin] apply lithium.mixins.json:alloc.chunk_random.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:entity.collisions.intersection.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:entity.collisions.unpushable_cramming.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:minimal_nonvanilla.collisions.empty_space.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:util.accessors.LevelAccessor from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:util.block_entity_retrieval.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:util.data_storage.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.chunk_tickable.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:world.chunk_access.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:world.inline_block_access.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:world.inline_height.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium-fabric.mixins.json:block.hopper.LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply fabric-lifecycle-events-v1.mixins.json:LevelMixin from mod (unknown) from net.minecraft.world.level.Level
+[mixin] apply lithium.mixins.json:entity.collisions.intersection.EntityGetterMixin from mod (unknown) from net.minecraft.world.level.EntityGetter
+[mixin] apply lithium.mixins.json:alloc.chunk_random.ServerLevelMixin from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply lithium.mixins.json:entity.inactive_navigations.ServerLevelMixin from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply lithium.mixins.json:minimal_nonvanilla.spawning.ServerLevelAccessor from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply lithium.mixins.json:util.accessors.ServerLevelAccessor from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply lithium.mixins.json:util.entity_movement_tracking.ServerLevelAccessor from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.ServerLevelMixin from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply lithium.mixins.json:world.chunk_ticking.precipitation.ServerLevelMixin from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply lithium.mixins.json:world.chunk_ticking.random_block_ticking.ServerLevelMixin from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply fabric-lifecycle-events-v1.mixins.json:ServerLevelMixin from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply lithium.mixins.json:world.explosions.block_raycast.skip_air.no_air_counting.ServerLevelMixin from mod (unknown) from net.minecraft.server.level.ServerLevel
+[mixin] apply fabric-networking-api-v1.mixins.json:ServerPlayerMixin from mod (unknown) from net.minecraft.server.level.ServerPlayer
+[mixin] apply lithium.mixins.json:util.accessors.ItemEntityAccessor from mod (unknown) from net.minecraft.world.entity.item.ItemEntity
+[mixin] apply lithium.mixins.json:util.item_component_and_count_tracking.ItemEntityMixin from mod (unknown) from net.minecraft.world.entity.item.ItemEntity
+[mixin] apply lithium.mixins.json:ai.pathing.BlockStateBaseMixin from mod (unknown) from net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase
+[mixin] apply lithium.mixins.json:util.block_tracking.BlockStateBaseMixin from mod (unknown) from net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase
+[mixin] apply lithium.mixins.json:math.fast_blockpos.DirectionMixin from mod (unknown) from net.minecraft.core.Direction
+[mixin] apply lithium.mixins.json:math.fast_util.DirectionMixin from mod (unknown) from net.minecraft.core.Direction
+[mixin] apply lithium.mixins.json:block.moving_block_shapes.VoxelShapeMixin from mod (unknown) from net.minecraft.world.phys.shapes.VoxelShape
+[mixin] apply lithium.mixins.json:shapes.specialized_shapes.VoxelShapeMixin from mod (unknown) from net.minecraft.world.phys.shapes.VoxelShape
+[agent] access widener applied 2 rule(s) to net/minecraft/world/phys/shapes/VoxelShape
+[mixin] apply lithium.mixins.json:shapes.optimized_matching.ShapesMixin from mod (unknown) from net.minecraft.world.phys.shapes.Shapes
+[mixin] apply lithium.mixins.json:shapes.shape_merging.ShapesMixin from mod (unknown) from net.minecraft.world.phys.shapes.Shapes
+[mixin] apply lithium.mixins.json:shapes.specialized_shapes.ShapesMixin from mod (unknown) from net.minecraft.world.phys.shapes.Shapes
+[agent] access widener applied 1 rule(s) to net/minecraft/world/phys/shapes/Shapes
+[mixin] apply lithium.mixins.json:minimal_nonvanilla.collisions.empty_space.BitSetDiscreteVoxelShapeAccessor from mod (unknown) from net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape
+[mixin] apply lithium.mixins.json:minimal_nonvanilla.collisions.empty_space.ArrayVoxelShapeInvoker from mod (unknown) from net.minecraft.world.phys.shapes.ArrayVoxelShape
+[mixin] apply lithium.mixins.json:shapes.precompute_shape_arrays.CubeVoxelShapeMixin from mod (unknown) from net.minecraft.world.phys.shapes.CubeVoxelShape
+[agent] access widener applied 1 rule(s) to net/minecraft/world/phys/shapes/CubeVoxelShape
+[mixin] apply lithium.mixins.json:shapes.precompute_shape_arrays.CubePointRangeMixin from mod (unknown) from net.minecraft.world.phys.shapes.CubePointRange
+[mixin] apply fabric-networking-api-v1.mixins.json:RegistryFriendlyByteBufMixin from mod (unknown) from net.minecraft.network.RegistryFriendlyByteBuf
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CopperGolemStatueBlock$Pose
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseEntityBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PipeBlock
+[agent] Blocks methods widened 465
+[agent] block constructors widened 1 in net/minecraft/world/level/block/StairBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SaplingBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/VegetationBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LiquidBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SignBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DoorBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TorchBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseTorchBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChestBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AbstractChestBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WallTorchBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/FarmlandBlock
+[mixin] apply lithium.mixins.json:alloc.enum_values.piston_block.PistonBaseBlockMixin from mod (unknown) from net.minecraft.world.level.block.piston.PistonBaseBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DirectionalBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PressurePlateBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BasePressurePlateBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AttachedStemBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TrapDoorBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/HorizontalDirectionalBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ButtonBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/FaceAttachedHorizontalDirectionalBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/StemBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/FlowerBedBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CandleCakeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AbstractCandleBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CoralFanBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseCoralFanBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseCoralPlantTypeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CoralWallFanBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseCoralWallFanBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/NetherFungusBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/NetherRootsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CoralPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChorusFlowerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeightedPressurePlateBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PathBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WallSkullBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SkullBlock
+[mixin] apply lithium.mixins.json:math.fast_util.AABBMixin from mod (unknown) from net.minecraft.world.phys.AABB
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopper$WeatherState
+[mixin] apply fabric-lifecycle-events-v1.mixins.json:EntityTypeMixin from mod (unknown) from net.minecraft.world.entity.EntityType
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[agent] access widener applied 1 rule(s) to net/minecraft/world/level/material/Fluid
+[agent] Fluid.isEmpty widened to public
+[mixin] apply lithium.mixins.json:block.fluid.flow.FlowingFluidMixin from mod (unknown) from net.minecraft.world.level.material.FlowingFluid
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[mixin] apply lithium.mixins.json:block.flatten_states.FluidStateMixin from mod (unknown) from net.minecraft.world.level.material.FluidState
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive ... (further logs suppressed)
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SpreadingSnowyBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SnowyBlock
+[mixin] apply lithium.mixins.json:collections.mob_spawning.WeightedListMixin from mod (unknown) from net.minecraft.util.random.WeightedList
+[mixin] apply lithium.mixins.json:minimal_nonvanilla.world.block_entity_ticking.support_cache.BlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.BlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_comparator_tracking.BlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.BlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BlockEntity
+[mixin] apply lithium-fabric.mixins.json:util.inventory_change_listening.BlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BlockEntity
+[agent] RenderDataBlockEntity added to BlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MangroveRootsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SpongeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WetSpongeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TransparentBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/HalfTransparentBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DispenserBlock
+[mixin] apply lithium.mixins.json:block.hopper.InventoryAccessors$DispenserBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.DispenserBlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.StackListReplacementTracking$DispenserBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.DispenserBlockEntity
+[mixin] apply lithium.mixins.json:block.hopper.ContainerMixin from mod (unknown) from net.minecraft.world.Container
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.BaseContainerBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BaseContainerBlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.StackListReplacementTracking$BaseContainerBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BaseContainerBlockEntity
+[mixin] apply lithium.mixins.json:math.fast_util.AxisCycleDirectionMixin$ForwardMixin from mod (unknown) from net.minecraft.core.AxisCycle$2
+[mixin] apply lithium.mixins.json:math.fast_util.AxisCycleDirectionMixin$BackwardMixin from mod (unknown) from net.minecraft.core.AxisCycle$3
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PoweredRailBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseRailBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TallGrassBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DryVegetationBlock
+[agent] block constructors widened 2 in net/minecraft/world/level/block/BushBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ShortDryGrassBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TallDryGrassBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SeagrassBlock
+[mixin] apply lithium.mixins.json:block.moving_block_shapes.PistonMovingBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.piston.PistonMovingBlockEntity
+[mixin] apply lithium.mixins.json:ai.useless_sensors.baby_specific_sensors.AgeableMobMixin from mod (unknown) from net.minecraft.world.entity.AgeableMob
+[mixin] apply lithium.mixins.json:entity.inactive_navigations.MobMixin from mod (unknown) from net.minecraft.world.entity.Mob
+[mixin] apply lithium.mixins.json:client_tick.entity.base_tick.unused_ambient_sound.MobMixin from mod (unknown) from net.minecraft.world.entity.Mob
+[mixin] apply lithium.mixins.json:block.hopper.ChiseledBookShelfBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SpawnerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CreakingHeartBlock
+[mixin] apply lithium-fabric.mixins.json:util.inventory_change_listening.ChestBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.ChestBlockEntity
+[mixin] apply lithium.mixins.json:block.hopper.ChestBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.ChestBlockEntity
+[mixin] apply lithium.mixins.json:block.hopper.InventoryAccessors$ChestBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.ChestBlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.StackListReplacementTracking$ChestBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.ChestBlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.chest_animation.ChestBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.ChestBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChestBlock$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChestBlock$2
+[agent] BlockEntityType.addValidBlock stub added
+[mixin] apply lithium.mixins.json:alloc.enum_values.redstone_wire.RedstoneWireBlockMixin from mod (unknown) from net.minecraft.world.level.block.RedstoneWireBlock
+[mixin] apply lithium.mixins.json:block.redstone_wire.RedstoneWireBlockMixin from mod (unknown) from net.minecraft.world.level.block.RedstoneWireBlock
+[mixin] apply lithium.mixins.json:block.redstone_wire.RedstoneWireEvaluatorMixin from mod (unknown) from net.minecraft.world.level.redstone.RedstoneWireEvaluator
+[agent] access widener applied 1 rule(s) to net/minecraft/world/level/redstone/RedstoneWireEvaluator
+[mixin] apply lithium.mixins.json:block.redstone_wire.DefaultRedstoneWireEvaluatorMixin from mod (unknown) from net.minecraft.world.level.redstone.DefaultRedstoneWireEvaluator
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Mirror
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Rotation
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CraftingTableBlock
+[mixin] apply lithium.mixins.json:block.hopper.AbstractContainerMenuMixin from mod (unknown) from net.minecraft.world.inventory.AbstractContainerMenu
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CropBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/FurnaceBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AbstractFurnaceBlock
+[mixin] apply lithium.mixins.json:block.hopper.InventoryAccessors$AbstractFurnaceBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.StackListReplacementTracking$AbstractFurnaceBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.furnace.AbstractFurnaceBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LadderBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RailBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LeverBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RedstoneTorchBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RedstoneWallTorchBlock
+[mixin] apply lithium.mixins.json:entity.projectile_projectile_collisions.AbstractArrowMixin from mod (unknown) from net.minecraft.world.entity.projectile.arrow.AbstractArrow
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SnowLayerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CactusBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SugarCaneBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/JukeboxBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CrossCollisionBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CarvedPumpkinBlock
+[mixin] apply lithium.mixins.json:client_tick.entity.unused_brain.CopperGolemMixin from mod (unknown) from net.minecraft.world.entity.animal.golem.CopperGolem
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CakeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RepeaterBlock
+[mixin] apply lithium.mixins.json:util.inventory_comparator_tracking.DiodeBlockMixin from mod (unknown) from net.minecraft.world.level.block.DiodeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DiodeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/IronBarsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperBarsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperChainBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PumpkinBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MultifaceSpreader$SpreadType
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MultifaceSpreader$SpreadType$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MultifaceSpreader$SpreadType$2
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MultifaceSpreader$SpreadType$3
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LilyPadBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/NetherWartBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EnchantingTableBlock
+[mixin] apply lithium.mixins.json:block.hopper.InventoryAccessors$BrewingStandBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BrewingStandBlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.StackListReplacementTracking$BrewingStandBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BrewingStandBlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.brewing_stand.BrewingStandBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BrewingStandBlockEntity
+[mixin] apply lithium.mixins.json:world.chunk_ticking.spread_ice.BiomeMixin from mod (unknown) from net.minecraft.world.level.biome.Biome
+[mixin] apply lithium.mixins.json:world.temperature_cache.BiomeMixin from mod (unknown) from net.minecraft.world.level.biome.Biome
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EndPortalBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EnderChestBlock
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.chest_animation.EnderChestBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.EnderChestBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SkullBlock$Types
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WitherSkullBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WitherWallSkullBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PlayerHeadBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PlayerWallHeadBlock
+[mixin] apply lithium.mixins.json:block.hopper.HopperBlockMixin from mod (unknown) from net.minecraft.world.level.block.HopperBlock
+[mixin] apply lithium.mixins.json:block.hopper.HopperBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.HopperBlockEntity
+[mixin] apply lithium.mixins.json:block.hopper.InventoryAccessors$HopperBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.HopperBlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.StackListReplacementTracking$HopperBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.HopperBlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.hopper.HopperBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.HopperBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BarrierBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WoolCarpetBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AbstractBannerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EndRodBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RodBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChorusPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EndGatewayBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/StructureVoidBlock
+[mixin] apply lithium.mixins.json:block.hopper.InventoryAccessors$ShulkerBoxBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.StackListReplacementTracking$ShulkerBoxBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.shulker_box.ShulkerBoxBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/KelpBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/GrowingPlantHeadBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/GrowingPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/KelpPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/GrowingPlantBodyBlock
+[mixin] apply lithium.mixins.json:entity.inactive_navigations.HappyGhastMixin from mod (unknown) from net.minecraft.world.entity.animal.happyghast.HappyGhast
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseCoralPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SeaPickleBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ScaffoldingBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LoomBlock
+[mixin] apply lithium.mixins.json:block.hopper.InventoryAccessors$BarrelBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BarrelBlockEntity
+[mixin] apply lithium.mixins.json:util.inventory_change_listening.StackListReplacementTracking$BarrelBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.BarrelBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SmokerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BlastFurnaceBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CartographyTableBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/GrindstoneBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LecternBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SmithingTableBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringLanternBlock
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.campfire.CampfireBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.CampfireBlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.campfire.lit.CampfireBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.CampfireBlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.campfire.unlit.CampfireBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.CampfireBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/NyliumBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/StructureBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/JigsawBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RespawnAnchorBlock$1
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.sculk_sensor_shrieker.SculkSensorBlockMixin from mod (unknown) from net.minecraft.world.level.block.SculkSensorBlock
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.sculk_sensor_shrieker.SculkSensorBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.SculkSensorBlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.sculk_sensor_shrieker.CalibratedSculkSensorBlockMixin from mod (unknown) from net.minecraft.world.level.block.CalibratedSculkSensorBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SculkBehaviour$1
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.sculk_catalyst.SculkCatalystBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.SculkCatalystBlockEntity
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.sculk_sensor_shrieker.SculkShriekerBlockMixin from mod (unknown) from net.minecraft.world.level.block.SculkShriekerBlock
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.sculk_sensor_shrieker.SculkShriekerBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.SculkShriekerBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperDoorBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperTrapDoorBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WaterloggedTransparentBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperGrateBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringLightningRodBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AzaleaBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BigDripleafBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BigDripleafStemBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/HangingRootsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DecoratedPotBlock
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.crafter.CrafterBlockEntityMixin from mod (unknown) from net.minecraft.world.level.block.entity.CrafterBlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EyeblossomBlock$Type
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SupportType
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SupportType$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SupportType$2
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SupportType$3
+[mixin] apply lithium.mixins.json:shapes.lazy_shape_context.EntityCollisionContextMixin from mod (unknown) from net.minecraft.world.phys.shapes.EntityCollisionContext
+[mixin] apply lithium.mixins.json:util.item_component_and_count_tracking.ItemStackMixin from mod (unknown) from net.minecraft.world.item.ItemStack
+[mixin] apply lithium.mixins.json:block.hopper.NonNullListAccessor from mod (unknown) from net.minecraft.core.NonNullList
+[mixin] apply lithium.mixins.json:util.item_component_and_count_tracking.PatchedDataComponentMapMixin from mod (unknown) from net.minecraft.core.component.PatchedDataComponentMap
+[mixin] apply lithium.mixins.json:alloc.nbt.CompoundTagMixin$Type from mod (unknown) from net.minecraft.nbt.CompoundTag$1
+[mixin] apply lithium.mixins.json:world.inline_block_access.LevelChunkMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk
+[mixin] apply lithium.mixins.json:collections.block_entity_tickers.LevelChunkMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk
+[mixin] apply lithium.mixins.json:minimal_nonvanilla.world.block_entity_ticking.support_cache.LevelChunkMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk
+[mixin] apply lithium.mixins.json:util.chunk_status_tracking.LevelChunkMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.LevelChunkMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk
+[mixin] apply lithium.mixins.json:world.combined_heightmap_update.LevelChunkMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk
+[mixin] apply lithium.mixins.json:world.game_events.dispatch.LevelChunkMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk
+[mixin] apply lithium.mixins.json:world.inline_height.LevelChunkMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk
+[mixin] apply fabric-lifecycle-events-v1.client.mixins.json:LevelChunkMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk
+[mixin] apply lithium.mixins.json:entity.collisions.unpushable_cramming.AbstractBoatMixin from mod (unknown) from net.minecraft.world.entity.vehicle.boat.AbstractBoat
+[mixin] apply lithium.mixins.json:block.hopper.AbstractChestBoatMixin from mod (unknown) from net.minecraft.world.entity.vehicle.boat.AbstractChestBoat
+[mixin] apply lithium.mixins.json:client_tick.entity.unused_brain.AllayMixin from mod (unknown) from net.minecraft.world.entity.animal.allay.Allay
+[mixin] apply lithium.mixins.json:entity.inactive_navigations.PathNavigationMixin from mod (unknown) from net.minecraft.world.entity.ai.navigation.PathNavigation
+[mixin] apply lithium.mixins.json:entity.replace_entitytype_predicates.ArmorStandMixin from mod (unknown) from net.minecraft.world.entity.decoration.ArmorStand
+[mixin] apply lithium.mixins.json:entity.projectile_projectile_collisions.AbstractHurtingProjectileMixin from mod (unknown) from net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile
+[mixin] apply lithium.mixins.json:ai.non_poi_block_search.MoveToBlockGoalMixin from mod (unknown) from net.minecraft.world.entity.ai.goal.MoveToBlockGoal
+[mixin] apply lithium.mixins.json:block.hopper.InventoryAccessors$AbstractMinecartContainerMixin from mod (unknown) from net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer
+[mixin] apply lithium.mixins.json:block.hopper.OldMinecartBehaviorMixin from mod (unknown) from net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior
+[mixin] apply lithium.mixins.json:entity.collisions.unpushable_cramming.OldMinecartBehaviorMixin from mod (unknown) from net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior
+[mixin] apply lithium.mixins.json:entity.replace_entitytype_predicates.OldMinecartBehaviorMixin from mod (unknown) from net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior
+[mixin] apply lithium.mixins.json:client_tick.entity.base_tick.unused_water_supply.AgeableWaterCreatureMixin from mod (unknown) from net.minecraft.world.entity.animal.AgeableWaterCreature
+[mixin] apply lithium.mixins.json:ai.non_poi_block_search.RemoveBlockGoalMixin from mod (unknown) from net.minecraft.world.entity.ai.goal.RemoveBlockGoal
+[mixin] apply lithium.mixins.json:entity.projectile_projectile_collisions.ThrowableProjectileMixin from mod (unknown) from net.minecraft.world.entity.projectile.ThrowableProjectile
+[mixin] apply lithium.mixins.json:ai.raid.RaiderMixin from mod (unknown) from net.minecraft.world.entity.raid.Raider
+[mixin] apply lithium.mixins.json:ai.raid.Raider$ObtainRaidLeaderBannerGoalMixin from mod (unknown) from net.minecraft.world.entity.raid.Raider$ObtainRaidLeaderBannerGoal
+[mixin] apply lithium.mixins.json:ai.poi.tasks.RaiderEntityAttackHomeGoalMixin from mod (unknown) from net.minecraft.world.entity.raid.Raider$RaiderMoveThroughVillageGoal
+[mixin] apply lithium.mixins.json:entity.projectile_projectile_collisions.FireworkRocketEntityMixin from mod (unknown) from net.minecraft.world.entity.projectile.FireworkRocketEntity
+[mixin] apply lithium.mixins.json:ai.useless_sensors.goat_item_sensor.GoatMixin from mod (unknown) from net.minecraft.world.entity.animal.goat.Goat
+[mixin] apply lithium.mixins.json:entity.replace_entitytype_predicates.GolemRandomStrollInVillageGoalMixin from mod (unknown) from net.minecraft.world.entity.ai.goal.GolemRandomStrollInVillageGoal
+[mixin] apply lithium.mixins.json:entity.projectile_projectile_collisions.LlamaSpitMixin from mod (unknown) from net.minecraft.world.entity.projectile.LlamaSpit
+[mixin] apply lithium.mixins.json:entity.replace_entitytype_predicates.LlamaFollowCaravanGoalMixin from mod (unknown) from net.minecraft.world.entity.ai.goal.LlamaFollowCaravanGoal
+[mixin] apply lithium.mixins.json:entity.projectile_projectile_collisions.ShulkerBulletMixin from mod (unknown) from net.minecraft.world.entity.projectile.ShulkerBullet
+[mixin] apply lithium.mixins.json:entity.projectile_projectile_collisions.FishingHookMixin from mod (unknown) from net.minecraft.world.entity.projectile.FishingHook
+[mixin] apply fabric-command-api-v2.mixins.json:EntitySelectorOptionsAccessor from mod (unknown) from net.minecraft.commands.arguments.selector.options.EntitySelectorOptions
+[mixin] apply fabric-command-api-v2.mixins.json:EntitySelectorParserMixin from mod (unknown) from net.minecraft.commands.arguments.selector.EntitySelectorParser
+[injected] mixin:hello:example.mixin.BootstrapMixin::beforeRegistryBootstrap
+[hello] BuiltInRegistries.bootStrap() entering, registering...
+[hello] registered item -> hello:test_item
+[hello] containsKey? true
+[hello] getValue -> hello:test_item
+[mixin] apply lithium.mixins.json:world.combined_heightmap_update.HeightmapAccessor from mod (unknown) from net.minecraft.world.level.levelgen.Heightmap
+[agent] MenuType constructors widened 1
+[agent] widen net/minecraft/world/inventory/MenuType$MenuSupplier to public
+[agent] Ingredient opened for Fabric custom ingredients: final=true ctors=1 codec-tail=yes
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by mcbridge.agent.Hook (file:/C:/Users/%e6%9c%b1%e6%b4%aa%e6%af%85/Doubao/chats/2026-11-22/new-chat-1/modweft/out/jars/mcbridge-agent.jar)
+WARNING: Please consider reporting this to the maintainers of class mcbridge.agent.Hook
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[hook] Ingredient.CODEC extended at class init
+[mixin] apply lithium.mixins.json:ai.useless_sensors.SensorAccessor from mod (unknown) from net.minecraft.world.entity.ai.sensing.Sensor
+[mixin] apply lithium.mixins.json:ai.sensor.secondary_poi.SecondaryPoiSensorMixin from mod (unknown) from net.minecraft.world.entity.ai.sensing.SecondaryPoiSensor
+[mixin] apply lithium.mixins.json:ai.non_poi_block_search.PiglinSpecificSensorMixin from mod (unknown) from net.minecraft.world.entity.ai.sensing.PiglinSpecificSensor
+[mixin] apply lithium.mixins.json:ai.non_poi_block_search.HoglinSpecificSensorMixin from mod (unknown) from net.minecraft.world.entity.ai.sensing.HoglinSpecificSensor
+[mixin] apply lithium.mixins.json:ai.sensor.replace_streams.tempting.TemptingSensorMixin from mod (unknown) from net.minecraft.world.entity.ai.sensing.TemptingSensor
+[mixin] apply lithium.mixins.json:minimal_nonvanilla.ai.sensor.frog_attackables.FrogAttackablesSensorMixin from mod (unknown) from net.minecraft.world.entity.ai.sensing.FrogAttackablesSensor
+[mixin] apply lithium.mixins.json:client_tick.particle.biome_particles.AmbientParticleSettingsMixin from mod (unknown) from net.minecraft.world.attribute.AmbientParticle
+[mixin] apply lithium.mixins.json:collections.mob_spawning.MobSpawnSettingsMixin from mod (unknown) from net.minecraft.world.level.biome.MobSpawnSettings
+[mixin] apply lithium.mixins.json:gen.cached_generator_settings.NoiseBasedChunkGeneratorMixin from mod (unknown) from net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator
+[injected] mixin:hello:example.mixin.BootstrapMixin::afterRegistryContents
+[hello] createContents done, registry still writable
+[hello] air state id = 0 (������ 0������ id ����˳���Ѿ�����)
+[hello] registered block -> hello:init_block BLOCK? true ITEM? true states=1 id=35723
+[hello] no item, skip tab
+[injected] agent:registry-window
+[hook] registry window hit, entries=5
+[agent] refresh start, loaded=20751
+[agent] retransformed net.minecraft.world.entity.Entity
+[agent] retransformed net.minecraft.core.MappedRegistry
+[hook] Fabric custom ingredient serializers initialized
+[hook] Ingredient.CODEC extended with Fabric custom ingredients
+[loader] starting 3 main mod(s)
+[loader] lithium declares dependency 'mixinextras' which is not loaded
+[loader] order: hello
+[loader] order: lithium
+[loader] dependency cycle, falling back to id order: fabric-lifecycle-events-v1
+[loader] dependency cycle, falling back to id order: fabric-networking-api-v1
+[loader] dependency cycle, falling back to id order: fabric-particles-v1
+[loader] dependency cycle, falling back to id order: fabric-key-mapping-api-v1
+[loader] dependency cycle, falling back to id order: fabric-rendering-v1
+[loader] lithium declares dependency 'mixinextras' which is not loaded
+[loader] order: hello
+[loader] order: lithium
+[loader] dependency cycle, falling back to id order: fabric-lifecycle-events-v1
+[loader] dependency cycle, falling back to id order: fabric-networking-api-v1
+[loader] dependency cycle, falling back to id order: fabric-particles-v1
+[loader] dependency cycle, falling back to id order: fabric-key-mapping-api-v1
+[loader] dependency cycle, falling back to id order: fabric-rendering-v1
+[hello] onInitialize reached
+[hello] ChatFormatting.RED = ��c
+[hello] getByCode('c') = ��c
+[hello] max heap = 4095 MB
+[hello] onInitialize registered -> hello:init_item
+[hello] onInitialize containsKey? true
+[mixin] apply fabric-lifecycle-events-v1.mixins.json:MinecraftServerMixin from mod (unknown) from net.minecraft.server.MinecraftServer
+[agent] injected net/minecraft/server/MinecraftServer#loadLevel TAIL  119860 -> 119925
+[mixin] apply fabric-networking-api-v1.mixins.json:ServerConfigurationPacketListenerImplMixin from mod (unknown) from net.minecraft.server.network.ServerConfigurationPacketListenerImpl
+[loader] all main mods started
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze ... (further logs suppressed)
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BonemealableBlock$Type
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BonemealSource
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DoubleBlockCombiner$BlockType
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PlainSignBlock$Attachment
+[agent] block constructors widened 1 in net/minecraft/world/level/block/HangingSignBlock$Attachment
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Portal$Transition
+[mixin] apply lithium.mixins.json:block_pattern_matching.BlockPatternMixin from mod (unknown) from net.minecraft.world.level.block.state.pattern.BlockPattern
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SculkSpreader$ChargeCursor
+[mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.sculk_catalyst.SculkSpreaderMixin from mod (unknown) from net.minecraft.world.level.block.SculkSpreader
+[hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:20] [main/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/client/renderer/item/ItemModels
+[23:25:20] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/ItemTintSources
+[23:25:20] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/RangeSelectItemModelProperties
+[23:25:20] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/select/SelectItemModelProperties
+[23:25:20] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/select/SelectItemModelProperty$Type
+[23:25:20] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/conditional/ConditionalItemModelProperties
+[23:25:20] [main/INFO]: [STDOUT]: [agent] block constructors widened 1 in net/minecraft/world/level/block/BannerBlock$AttachmentType
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item tint fields widened 2 in net/minecraft/client/color/item/CustomModelDataSource
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/Constant
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/Dye
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item tint fields widened 2 in net/minecraft/client/color/item/GrassColorSource
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/Firework
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/Potion
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/TeamColor
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/select/CustomModelDataProperty
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/select/ItemBlockState
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 7 in net/minecraft/client/renderer/item/properties/select/LocalTime
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 3 in net/minecraft/client/renderer/item/properties/select/LocalTime$Data
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/select/ComponentContents
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/conditional/CustomModelDataProperty
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/conditional/HasComponent
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/conditional/IsKeybindDown
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply fabric-key-mapping-api-v1.mixins.json:KeyMappingMixin from mod (unknown) from net.minecraft.client.KeyMapping
+[23:25:21] [main/INFO]: [STDOUT]: [agent] access widener applied 4 rule(s) to net/minecraft/client/KeyMapping
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/conditional/ComponentMatches
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/CustomModelDataProperty
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/Damage
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 3 in net/minecraft/client/renderer/item/properties/numeric/Time
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/NeedleDirectionHelper
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/numeric/Time$TimeSource
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/CompassAngle
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 4 in net/minecraft/client/renderer/item/properties/numeric/CompassAngleState
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/numeric/CompassAngleState$CompassTarget
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/UseCycle
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/UseDuration
+[23:25:21] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/Count
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply fabric-screen-api-v1.mixins.json:ScreenAccessor from mod (unknown) from net.minecraft.client.gui.screens.Screen
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply fabric-screen-api-v1.mixins.json:ScreenMixin from mod (unknown) from net.minecraft.client.gui.screens.Screen
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.entity_class_groups.ClientLevelMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientLevel
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:client_tick.particle.biome_particles.ClientLevelMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientLevel
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.client.mixins.json:ClientLevelMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientLevel
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.client.mixins.json:LocalPlayerMixin from mod (unknown) from net.minecraft.client.player.LocalPlayer
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.task.launch.BrainMixin from mod (unknown) from net.minecraft.world.entity.ai.Brain
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.task.memory_changes.BrainMixin from mod (unknown) from net.minecraft.world.entity.ai.Brain
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.useless_behaviors.BrainMixin from mod (unknown) from net.minecraft.world.entity.ai.Brain
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.useless_sensors.BrainAccessor from mod (unknown) from net.minecraft.world.entity.ai.Brain
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:collections.brain.BrainMixin from mod (unknown) from net.minecraft.world.entity.ai.Brain
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:client_tick.entity.unused_brain.BrainMixin from mod (unknown) from net.minecraft.world.entity.ai.Brain
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.entity.ai.Brain$Anonymous$f17b4f8efe7039bbac9f14e2394e633f from inner
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] anonymous synthetic define failed: net/minecraft/world/entity/ai/Brain$Anonymous$f17b4f8efe7039bbac9f14e2394e633f -> java.lang.reflect.InaccessibleObjectException: Unable to make field private static final jdk.internal.misc.Unsafe jdk.internal.misc.Unsafe.theUnsafe accessible: module java.base does not "opens jdk.internal.misc" to unnamed module @3a03464
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.entity.ai.Brain$Anonymous$f17b4f8efe7039bbac9f14e2394e633f from inner
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] inner synthetic defined: net.minecraft.world.entity.ai.Brain$Anonymous$f17b4f8efe7039bbac9f14e2394e633f (2249 bytes)
+[23:25:21] [main/INFO]: [STDOUT]: [agent] AttributeInstance holder probe installed
+[23:25:21] [main/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:entity.equipment_tracking.EntityEquipmentMixin from mod (unknown) from net.minecraft.world.entity.EntityEquipment
+[23:25:21] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-screen-api-v1.mixins.json:MinecraftMixin from mod (unknown) from net.minecraft.client.Minecraft
+[23:25:21] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.client.mixins.json:MinecraftMixin from mod (unknown) from net.minecraft.client.Minecraft
+[23:25:21] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.client.mixins.json:accessor.MinecraftAccessor from mod (unknown) from net.minecraft.client.Minecraft
+[23:25:21] [Render thread/INFO]: [STDOUT]: [agent] injected Minecraft.<init> @578 (before debugEntries)  156358 -> 156027
+[23:25:21] [Render thread/INFO]: [STDOUT]: [agent] injected Minecraft.<init> TAIL  156027 -> 156035 bytes (+8)
+[23:25:21] [Render thread/INFO]: [STDOUT]: [agent] injected net/minecraft/client/Minecraft#run HEAD  156035 -> 156096
+[23:25:21] [Render thread/INFO]: [STDOUT]: [mixin] apply modweft_agent.mixins.json:LoadingOverlayMixin from mod (unknown) from net.minecraft.client.gui.screens.LoadingOverlay
+[23:25:21] [Render thread/INFO]: [STDOUT]: [agent] injected TitleScreen.init TAIL  20898 -> 20898
+[23:25:21] [Render thread/INFO]: [STDOUT]: [agent] injected TitleScreen.extractRenderState HEAD  20898 -> 20929
+[23:25:21] [Render thread/INFO]: [STDOUT]: [agent] injected net/minecraft/client/gui/screens/TitleScreen#init TAIL  20929 -> 21003
+[23:25:21] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-screen-api-v1.mixins.json:AbstractRecipeBookScreenMixin from mod (unknown) from net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen
+[23:25:21] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-screen-api-v1.mixins.json:AbstractContainerScreenMixin from mod (unknown) from net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+[23:25:21] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/server/packs/metadata/pack/PackMetadataSection
+[23:25:22] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/server/packs/repository/FolderRepositorySource
+[23:25:22] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/server/packs/repository/PackRepository
+[23:25:22] [Render thread/INFO]: [STDOUT]: [agent] injected pack reload  10171 -> 10292
+[23:25:22] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[23:25:22] [Render thread/INFO]: Setting user: CrossLoader
+[23:25:22] [Render thread/INFO]: [STDOUT]: [mixin] apply modweft_agent.mixins.json:OptionsIrisEarlyMixin from mod (unknown) from net.minecraft.client.Options
+[23:25:22] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-key-mapping-api-v1.mixins.json:OptionsMixin from mod (unknown) from net.minecraft.client.Options
+[23:25:22] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-key-mapping-api-v1.mixins.json:ToggleKeyMappingMixin from mod (unknown) from net.minecraft.client.ToggleKeyMapping
+[23:25:22] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-key-mapping-api-v1.mixins.json:KeyMappingCategoryMixin from mod (unknown) from net.minecraft.client.KeyMapping$Category
+[23:25:22] [Render thread/INFO]: [STDOUT]: [agent] late KeyMapping registration bridged
+[23:25:22] [Render thread/INFO]: [STDOUT]: [injected] agent:client-init
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] starting 5 client entrypoint set(s)
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] lithium declares dependency 'mixinextras' which is not loaded
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] order: hello
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] order: lithium
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] dependency cycle, falling back to id order: fabric-lifecycle-events-v1
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] dependency cycle, falling back to id order: fabric-networking-api-v1
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] dependency cycle, falling back to id order: fabric-particles-v1
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] dependency cycle, falling back to id order: fabric-key-mapping-api-v1
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] dependency cycle, falling back to id order: fabric-rendering-v1
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] all client entrypoints started
+[23:25:22] [Render thread/INFO]: [STDOUT]: [agent] Fabric server lifecycle hooks installed
+[23:25:22] [Render thread/INFO]: [STDOUT]: [agent] injected net/minecraft/client/resources/language/LanguageManager#onResourceManagerReload TAIL  7904 -> 7912
+[23:25:22] [Render thread/INFO]: [STDOUT]: [agent] AtlasManager constructor merged Fabric atlases: 1
+[23:25:22] [Render thread/INFO]: [STDOUT]: [agent] EntityModelSet.vanilla merged with Fabric layers
+[23:25:22] [Render thread/INFO]: [STDOUT]: [agent] EntityRenderDispatcher missing-renderer guard  16222 -> 16497
+[23:25:22] [Render thread/INFO]: [STDOUT]: [loader] fabric CLIENT_STARTED dispatched
+[23:25:22] [Render thread/INFO]: Backend library: LWJGL version 3.4.3+4
+[23:25:22] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[23:25:22] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.3
+[23:25:22] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[23:25:22] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14-62f10da
+[23:25:23] [Render thread/INFO]: Using graphics backend OpenGL, using drivers: 3.3.0 Core Profile Context 25.Q4.250617
+[23:25:23] [Render thread/INFO]: Using graphics device: AMD Radeon Pro VII (ATI Technologies Inc.)
+[23:25:23] [Render thread/INFO]: Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[23:25:23] [Render thread/INFO]: Created window using SDL video driver: windows
+[23:25:24] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-screen-api-v1.mixins.json:MouseHandlerMixin from mod (unknown) from net.minecraft.client.MouseHandler
+[23:25:24] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-key-mapping-api-v1.mixins.json:MouseHandlerMixin from mod (unknown) from net.minecraft.client.MouseHandler
+[23:25:24] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-screen-api-v1.mixins.json:KeyboardHandlerMixin from mod (unknown) from net.minecraft.client.KeyboardHandler
+[23:25:24] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-key-mapping-api-v1.mixins.json:KeyboardHandlerMixin from mod (unknown) from net.minecraft.client.KeyboardHandler
+[23:25:24] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[23:25:24] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[23:25:25] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:70)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:168)
+	at net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:451)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:118)
+	... 5 more
+[23:25:26] [Render thread/INFO]: [STDOUT]: [respack] extracted 178 assets/ file(s) from 3 jar(s) -> C:\Users\朱洪毅\AppData\Local\Temp\mcbridge-resources
+[23:25:35] [Render thread/INFO]: [STDOUT]: [respack] copied 3374 tacz gun-pack asset(s)
+WARNING: Final field sources in class net.minecraft.server.packs.repository.PackRepository has been mutated reflectively by class mcbridge.agent.ResourcePackBridge in unnamed module @3a03464 (file:/C:/Users/%e6%9c%b1%e6%b4%aa%e6%af%85/Doubao/chats/2026-11-22/new-chat-1/modweft/out/jars/mcbridge-agent.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+[23:25:36] [Render thread/INFO]: [STDOUT]: [respack] mounted 'mcbridge_mods', sources 3 -> 4
+[23:25:36] [Render thread/INFO]: [STDOUT]: [agent] RenderType.create widened to public  9676 -> 9676
+[23:25:36] [Render thread/INFO]: [STDOUT]: [agent] RenderPipelines fields widened 44  36651 -> 36651
+[23:25:36] [Render thread/INFO]: [STDOUT]: [agent] injected net/minecraft/client/renderer/LevelRenderer#repositionCamera HEAD  77753 -> 77882
+[23:25:36] [Render thread/INFO]: [STDOUT]: [agent] AtlasManagerAccessor patched
+[23:25:36] [Render thread/INFO]: [STDOUT]: [hook] known atlases merged: vanilla+0 -> 12
+[23:25:36] [Render thread/INFO]: [STDOUT]: [hook] known atlases merged: vanilla+0 -> 12
+[23:25:36] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 2 rule(s) to net/minecraft/client/particle/ParticleResources
+[23:25:36] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 2 rule(s) to net/minecraft/client/particle/ParticleResources$MutableSpriteSet
+[23:25:36] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/client/particle/ParticleEngine
+[23:25:36] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-screen-api-v1.mixins.json:GuiMixin from mod (unknown) from net.minecraft.client.gui.Gui
+[23:25:37] [Render thread/INFO]: Reloading ResourceManager: vanilla, vanilla, mcbridge_mods
+[23:25:37] [Worker-Main-6/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:profiler.ProfilerMixin from mod (unknown) from net.minecraft.util.profiling.Profiler
+[23:25:37] [Worker-Main-22/INFO]: Found unifont_pua-17.0.01.hex, loading
+[23:25:37] [Worker-Main-29/INFO]: [STDOUT]: [agent] ModelLayers fields widened 2
+[23:25:37] [Worker-Main-26/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[23:25:37] [Worker-Main-3/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:37] [Worker-Main-29/INFO]: [STDOUT]: [agent] EntityRenderState FabricRenderState bridge  2826 -> 3740
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:37] [Worker-Main-29/INFO]: [STDOUT]: [hook] EntityModelSet merged, roots=361, providers=0, armor=0
+[23:25:37] [Render thread/INFO]: [STDOUT]: [splash] drawing ModWeft wordmark in vanilla loading overlay 427x240
+[23:25:37] [Worker-Main-1/INFO]: [STDOUT]: [agent] item model properties fields widened 4 in net/minecraft/client/renderer/item/properties/numeric/NeedleDirectionHelper$1
+[23:25:37] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[23:25:37] [Download-1/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:625)
+	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:204)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+[23:25:37] [Render thread/INFO]: [STDOUT]: [injected] agent:client-init
+[23:25:37] [Render thread/INFO]: [STDOUT]: [injected] mixin:hello:example.mixin.ScreenMixin::onScreen
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hello] mixin fired: run() started
+[23:25:37] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-creative-tab-api-v1.client.mixins.json:CreativeModeInventoryScreenMixin from mod (unknown) from net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
+[23:25:37] [Render thread/INFO]: [STDOUT]: [agent] creative getPage bridged in 48476 -> 48743
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hello] tab strip UNSELECTED_TOP_TABS -> 9 (unsafe)
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hello] tab strip SELECTED_TOP_TABS -> 9 (unsafe)
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hello] tab strip UNSELECTED_BOTTOM_TABS -> 9 (unsafe)
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hello] tab strip SELECTED_BOTTOM_TABS -> 9 (unsafe)
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hello] texture  hello:textures/item/init_item.png -> true
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hello] model    hello:models/item/init_item.json -> true
+[23:25:37] [Render thread/INFO]: [STDOUT]: [hello] block    hello:blockstates/init_block.json -> true / model true / texture true
+[23:25:38] [Worker-Main-20/INFO]: [STDOUT]: [agent] block constructors widened 1 in net/minecraft/world/level/block/RenderShape
+[23:25:39] [Render thread/INFO]: [STDOUT]: [respack] extracted 555 data/ file(s) from 2 jar(s) -> C:\Users\朱洪毅\AppData\Local\Temp\mcbridge-datapacks
+[23:25:39] [Render thread/INFO]: [STDOUT]: [respack] mounted 'mcbridge_mods_data', sources 0 -> 1
+[23:25:39] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[23:25:39] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] datapack selected packs = 1
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] datapack loot_table hello:loot_table/blocks/init_block.json -> true
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] items from mods = 3 -> [hello:test_item, hello:init_item, hello:init_block]
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] tab missing
+[23:25:39] [Render thread/INFO]: [STDOUT]: [injected] mixin:hello:example.mixin.LangMixin::afterLanguageReload
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] lang instance after reload = net.minecraft.client.resources.language.ClientLanguage
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] lang     stone -> stone
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] lang     item.hello.init_item -> true (初始物品)
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] lang     item.hello.test_item -> true (测试物品)
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] lang     item.forgeish.gold_item -> true (金物品)
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] lang     item.standard.star_item -> true (星物品)
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] lang     block.hello.init_block -> true (初始方块)
+[23:25:39] [Render thread/INFO]: [STDOUT]: [hello] lang     itemGroup.hello.tab -> true (Hello)
+[23:25:40] [Render thread/INFO]: OpenAL initialized on device OpenAL Soft on 扬声器 (Realtek High Definition Audio)
+[23:25:40] [Render thread/INFO]: Sound engine started
+[23:25:40] [Render thread/INFO]: Created: 2048x256x0 minecraft:textures/atlas/particles.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[23:25:40] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[23:25:40] [Render thread/INFO]: [STDOUT]: [agent] renderer registry methods widened 46 in net/minecraft/client/renderer/entity/EntityRenderers
+[23:25:40] [Render thread/INFO]: [STDOUT]: [agent] renderer registry methods widened 9 in net/minecraft/client/renderer/blockentity/BlockEntityRenderers
+[23:25:40] [Render thread/INFO]: [STDOUT]: [injected] agent:title-init
+[23:25:40] [Render thread/INFO]: [STDOUT]: [splash] title screen ready
+[23:25:40] [Render thread/INFO]: [STDOUT]: [hook] ModMenu button added to title screen
+[23:25:40] [Render thread/INFO]: [STDOUT]: [hook] ModWeft watermark added: 已修改 / ModWeft v0.1.21 at 303,220
+[23:25:40] [Render thread/INFO]: [STDOUT]: [injected] mixin:hello:example.mixin.WorldEntryMixin::onTitleScreenInit
+[23:25:40] [Render thread/INFO]: [STDOUT]: [hello] title screen ready -> creating 'bridge-world'
+[23:25:40] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.mixins.json:ReloadableServerResourcesMixin from mod (unknown) from net.minecraft.server.ReloadableServerResources
+[23:25:40] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[23:25:40] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[23:25:41] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[23:25:41] [Download-1/ERROR]: Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:625)
+	at com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:354)
+	at com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+[23:25:41] [Render thread/INFO]: [STDOUT]: [respack] extracted 555 data/ file(s) from 2 jar(s) -> C:\Users\朱洪毅\AppData\Local\Temp\mcbridge-datapacks
+[23:25:41] [Render thread/INFO]: [STDOUT]: [respack] mounted 'mcbridge_mods_data', sources 2 -> 3
+[23:25:41] [Render thread/INFO]: Found new data pack mcbridge_mods_data, loading it automatically
+[23:25:41] [Worker-Main-11/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:41] [Worker-Main-11/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:41] [Worker-Main-11/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:41] [Worker-Main-11/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:41] [Worker-Main-11/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.no_locking.LevelChunkSectionMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunkSection
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.block_tracking.LevelChunkSectionMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunkSection
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.section_data_storage.LevelChunkSectionMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunkSection
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.chunk_ticking.random_block_ticking.LevelChunkSectionMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunkSection
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [agent] RegistryDataLoader fields writable 6
+[23:25:42] [Worker-Main-11/INFO]: [STDOUT]: [agent] RegistryLoadTask freeze binder installed
+[23:25:42] [Worker-Main-4/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.task.memory_changes.MemorySlotMixin from mod (unknown) from net.minecraft.world.entity.ai.memory.MemorySlot
+[23:25:42] [Worker-Main-4/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:client_tick.entity.unused_brain.MemorySlotMixin from mod (unknown) from net.minecraft.world.entity.ai.memory.MemorySlot
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [injected] agent:bind-task
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [injected] agent:bind-task
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [injected] agent:bind-task
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [injected] agent:bind-task
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [injected] agent:bind-task
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [injected] agent:bind-task
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [injected] agent:bind-task
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [injected] agent:bind-task
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [injected] agent:bind-task ... (further logs suppressed)
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-29/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-6/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-6/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-6/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-6/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-6/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-6/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-6/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:43] [Worker-Main-6/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-6/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:43] [Worker-Main-30/INFO]: [STDOUT]: [mixin] apply fabric-command-api-v2.mixins.json:CommandsMixin from mod (unknown) from net.minecraft.commands.Commands
+[23:25:43] [Worker-Main-30/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:CommandsMixin from mod (unknown) from net.minecraft.commands.Commands
+[23:25:44] [Worker-Main-30/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:block.hopper.EntityDataAccessorMixin from mod (unknown) from net.minecraft.server.commands.data.EntityDataAccessor
+[23:25:44] [Worker-Main-30/INFO]: [STDOUT]: [mixin] apply fabric-command-api-v2.mixins.json:HelpCommandAccessor from mod (unknown) from net.minecraft.server.commands.HelpCommand
+[23:25:44] [Worker-Main-30/INFO]: Loaded 1866 advancements
+[23:25:44] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.mixins.json:ChunkStatusTasksMixin from mod (unknown) from net.minecraft.world.level.chunk.status.ChunkStatusTasks
+[23:25:44] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.mixins.json:PlayerListMixin from mod (unknown) from net.minecraft.server.players.PlayerList
+[23:25:44] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:PlayerListMixin from mod (unknown) from net.minecraft.server.players.PlayerList
+[23:25:45] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/server/MinecraftServer$ReloadableResources
+[23:25:45] [Render thread/INFO]: [STDOUT]: [injected] agent:fabric-server-starting
+[23:25:45] [Render thread/INFO]: [STDOUT]: [loader] fabric SERVER_STARTING dispatched
+[23:25:45] [Server thread/INFO]: Starting integrated minecraft server version 26.3
+[23:25:45] [Server thread/INFO]: Generating keypair
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:entity.framed_maps.MapItemSavedDataMixin from mod (unknown) from net.minecraft.world.level.saveddata.maps.MapItemSavedData
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod (unknown) from net.minecraft.server.level.ServerChunkCache
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.palette.StrategyMixin from mod (unknown) from net.minecraft.world.level.chunk.Strategy
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.accessors.StrategyAccessor from mod (unknown) from net.minecraft.world.level.chunk.Strategy
+[23:25:45] [Server thread/INFO]: [STDOUT]: [agent] access widener applied 2 rule(s) to net/minecraft/world/level/chunk/Strategy
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.palette.StrategyMixin$Strategy2Mixin from mod (unknown) from net.minecraft.world.level.chunk.Strategy$2
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.palette.StrategyMixin$Strategy1Mixin from mod (unknown) from net.minecraft.world.level.chunk.Strategy$1
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.serialization.PalettedContainerMixin from mod (unknown) from net.minecraft.world.level.chunk.PalettedContainer
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.no_locking.PalettedContainerMixin from mod (unknown) from net.minecraft.world.level.chunk.PalettedContainer
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.chunk_ticking.random_block_ticking.PalettedContainerMixin from mod (unknown) from net.minecraft.world.level.chunk.PalettedContainer
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.level.chunk.PalettedContainer$Anonymous$575972630b53368581d4a92693344961 from inner
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] anonymous synthetic define failed: net/minecraft/world/level/chunk/PalettedContainer$Anonymous$575972630b53368581d4a92693344961 -> java.lang.reflect.InaccessibleObjectException: Unable to make field private static final jdk.internal.misc.Unsafe jdk.internal.misc.Unsafe.theUnsafe accessible: module java.base does not "opens jdk.internal.misc" to unnamed module @3a03464
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.level.chunk.PalettedContainer$Anonymous$575972630b53368581d4a92693344961 from inner
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] inner synthetic defined: net.minecraft.world.level.chunk.PalettedContainer$Anonymous$575972630b53368581d4a92693344961 (3140 bytes)
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.raid.RaidMixin from mod (unknown) from net.minecraft.world.entity.raid.Raid
+[23:25:45] [Server thread/INFO]: [STDOUT]: [agent] SpawnPlacements methods widened 2
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:collections.entity_ticking.EntityTickListMixin from mod (unknown) from net.minecraft.world.level.entity.EntityTickList
+[23:25:45] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.tick_scheduler.LevelChunkTicksMixin from mod (unknown) from net.minecraft.world.ticks.LevelChunkTicks
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:minimal_nonvanilla.spawning.PersistentEntitySectionManagerAccessor from mod (unknown) from net.minecraft.world.level.entity.PersistentEntitySectionManager
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.accessors.PersistentEntitySectionManagerAccessor from mod (unknown) from net.minecraft.world.level.entity.PersistentEntitySectionManager
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.entity_movement_tracking.PersistentEntitySectionManagerAccessor from mod (unknown) from net.minecraft.world.level.entity.PersistentEntitySectionManager
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.mixins.json:PersistentEntitySectionManagerMixin from mod (unknown) from net.minecraft.world.level.entity.PersistentEntitySectionManager
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:entity.inactive_navigations.ServerLevel$EntityCallbacksMixin from mod (unknown) from net.minecraft.server.level.ServerLevel$EntityCallbacks
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.mixins.json:ServerLevelEntityCallbacksMixin from mod (unknown) from net.minecraft.server.level.ServerLevel$EntityCallbacks
+[23:25:46] [Server thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/server/level/ServerLevel$EntityCallbacks
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:entity.fast_retrieval.EntitySectionStorageMixin from mod (unknown) from net.minecraft.world.level.entity.EntitySectionStorage
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:minimal_nonvanilla.spawning.EntitySectionStorageMixin from mod (unknown) from net.minecraft.world.level.entity.EntitySectionStorage
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.entity_section_position.EntitySectionStorageMixin from mod (unknown) from net.minecraft.world.level.entity.EntitySectionStorage
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.level.entity.EntitySectionStorage$Anonymous$8bd463eeb1493ce79f3e2caef1941c86 from inner
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] anonymous synthetic define failed: net/minecraft/world/level/entity/EntitySectionStorage$Anonymous$8bd463eeb1493ce79f3e2caef1941c86 -> java.lang.reflect.InaccessibleObjectException: Unable to make field private static final jdk.internal.misc.Unsafe jdk.internal.misc.Unsafe.theUnsafe accessible: module java.base does not "opens jdk.internal.misc" to unnamed module @3a03464
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.level.entity.EntitySectionStorage$Anonymous$8bd463eeb1493ce79f3e2caef1941c86 from inner
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] inner synthetic defined: net.minecraft.world.level.entity.EntitySectionStorage$Anonymous$8bd463eeb1493ce79f3e2caef1941c86 (2948 bytes)
+[23:25:46] [Server thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/server/level/ServerChunkCache$MainThreadExecutor
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:minimal_nonvanilla.world.expiring_chunk_tickets.TicketStorageMixin from mod (unknown) from net.minecraft.world.level.TicketStorage
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.mixins.json:ChunkMapMixin from mod (unknown) from net.minecraft.server.level.ChunkMap
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:accessor.ChunkMapAccessor from mod (unknown) from net.minecraft.server.level.ChunkMap
+[23:25:46] [Server thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/server/level/ChunkMap
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.chunk_access.GenerationChunkHolderAccessor from mod (unknown) from net.minecraft.server.level.GenerationChunkHolder
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.chunk_access.ChunkHolderMixin from mod (unknown) from net.minecraft.server.level.ChunkHolder
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.mixins.json:ChunkHolderMixin from mod (unknown) from net.minecraft.server.level.ChunkHolder
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.chunk_status_tracking.ChunkHolderMixin from mod (unknown) from net.minecraft.server.level.ChunkHolder
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.no_validation.SimpleBitStorageMixin from mod (unknown) from net.minecraft.util.SimpleBitStorage
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.serialization.SimpleBitStorageMixin from mod (unknown) from net.minecraft.util.SimpleBitStorage
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.poi.PoiManagerMixin from mod (unknown) from net.minecraft.world.entity.ai.village.poi.PoiManager
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.poi.fast_portals.PoiManagerMixin from mod (unknown) from net.minecraft.world.entity.ai.village.poi.PoiManager
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.poi.SectionStorageMixin from mod (unknown) from net.minecraft.world.level.chunk.storage.SectionStorage
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.level.chunk.storage.SectionStorage$Anonymous$c91756a876a139f6904d44e69e5e21d7 from inner
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] anonymous synthetic define failed: net/minecraft/world/level/chunk/storage/SectionStorage$Anonymous$c91756a876a139f6904d44e69e5e21d7 -> java.lang.reflect.InaccessibleObjectException: Unable to make field private static final jdk.internal.misc.Unsafe jdk.internal.misc.Unsafe.theUnsafe accessible: module java.base does not "opens jdk.internal.misc" to unnamed module @3a03464
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.level.chunk.storage.SectionStorage$Anonymous$c91756a876a139f6904d44e69e5e21d7 from inner
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] inner synthetic defined: net.minecraft.world.level.chunk.storage.SectionStorage$Anonymous$c91756a876a139f6904d44e69e5e21d7 (2611 bytes)
+[23:25:46] [Server thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/world/level/chunk/storage/SectionStorage
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.poi.PoiSectionMixin from mod (unknown) from net.minecraft.world.entity.ai.village.poi.PoiSection
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.entity.ai.village.poi.PoiSection$Anonymous$6e41bbc8921a338ea4ba8b098a274faa from inner
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] anonymous synthetic define failed: net/minecraft/world/entity/ai/village/poi/PoiSection$Anonymous$6e41bbc8921a338ea4ba8b098a274faa -> java.lang.reflect.InaccessibleObjectException: Unable to make field private static final jdk.internal.misc.Unsafe jdk.internal.misc.Unsafe.theUnsafe accessible: module java.base does not "opens jdk.internal.misc" to unnamed module @3a03464
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] generate net.minecraft.world.entity.ai.village.poi.PoiSection$Anonymous$6e41bbc8921a338ea4ba8b098a274faa from inner
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] inner synthetic defined: net.minecraft.world.entity.ai.village.poi.PoiSection$Anonymous$6e41bbc8921a338ea4ba8b098a274faa (2733 bytes)
+[23:25:46] [Server thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/world/entity/ai/village/poi/PoiSection
+[23:25:46] [Server thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/world/entity/ai/village/poi/PoiRecord
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.poi.fast_portals.PortalForcerMixin from mod (unknown) from net.minecraft.world.level.portal.PortalForcer
+[23:25:46] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.game_events.dispatch.GameEventDispatcherMixin from mod (unknown) from net.minecraft.world.level.gameevent.GameEventDispatcher
+[23:25:46] [Server thread/INFO]: Selecting global world spawn...
+[23:25:47] [Worker-Main-22/INFO]: [STDOUT]: [agent] widen net/minecraft/world/level/chunk/PalettedContainer$Data to public
+[23:25:47] [Worker-Main-22/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.no_validation.ZeroBitStorageMixin from mod (unknown) from net.minecraft.util.ZeroBitStorage
+[23:25:47] [Worker-Main-15/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.block_tracking.LevelChunkSection$BlockCounterMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunkSection$1BlockCounter
+[23:25:47] [Worker-Main-15/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.chunk_ticking.random_block_ticking.LevelChunkSection$BlockCounterMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunkSection$1BlockCounter
+[23:25:47] [Worker-Main-22/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.pathing.WalkNodeEvaluatorMixin from mod (unknown) from net.minecraft.world.level.pathfinder.WalkNodeEvaluator
+[23:25:47] [Worker-Main-22/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/world/level/pathfinder/WalkNodeEvaluator
+[23:25:47] [Worker-Main-22/INFO]: [STDOUT]: [agent] WalkNodeEvaluator.getPathTypeFromState widened to public
+[23:25:47] [Worker-Main-22/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.pathing.PathfindingContextAccessor from mod (unknown) from net.minecraft.world.level.pathfinder.PathfindingContext
+[23:25:47] [Worker-Main-22/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:ai.pathing.PathfindingContextMixin from mod (unknown) from net.minecraft.world.level.pathfinder.PathfindingContext
+[23:25:47] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:block_pattern_matching.EnderDragonFightMixin from mod (unknown) from net.minecraft.world.level.dimension.end.EnderDragonFight
+[23:25:47] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:entity.collisions.unpushable_cramming.EntitySelectorMixin from mod (unknown) from net.minecraft.world.entity.EntitySelector
+[23:25:47] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.world_border_listener.WorldBorderMixin from mod (unknown) from net.minecraft.world.level.border.WorldBorder
+[23:25:47] [Server thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/world/level/border/WorldBorder$BorderExtent
+[23:25:47] [Server thread/INFO]: Loading 0 persistent chunks...
+[23:25:47] [Server thread/INFO]: 准备生成区域中：16%
+[23:25:47] [Server thread/INFO]: [STDOUT]: [injected] mixin:hello:example.mixin.ServerMixin::afterLevelLoaded
+[23:25:47] [Server thread/INFO]: [STDOUT]: [hello] world loaded -> Bridge Test (IntegratedServer)
+[23:25:47] [Server thread/INFO]: [STDOUT]: [hello] server packs = [vanilla, mcbridge_mods_data]
+[23:25:47] [Server thread/INFO]: [STDOUT]: [hello] server datapack mounted -> true
+[23:25:47] [Server thread/INFO]: [STDOUT]: [hello] server loot table hello:blocks/init_block -> true
+[23:25:47] [Server thread/INFO]: [STDOUT]: [hello] block drops -> 1 [初始方块 x1]
+[23:25:47] [Server thread/INFO]: [STDOUT]: [hello] stack hello:test_item -> name '测试物品'
+[23:25:47] [Server thread/INFO]: [STDOUT]: [hello] stack hello:init_block -> name '初始方块'
+[23:25:47] [Server thread/INFO]: [STDOUT]: [hello] stack hello:init_item -> name '初始物品'
+[23:25:47] [Server thread/INFO]: [STDOUT]: [hello] stacks built after world load = 3
+[23:25:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Bridge Test]'/minecraft:overworld
+[23:25:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Bridge Test]'/minecraft:the_end
+[23:25:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Bridge Test]'/minecraft:the_nether
+[23:25:48] [Server thread/INFO]: [STDOUT]: [injected] agent:fabric-server-started
+[23:25:48] [Server thread/INFO]: [STDOUT]: [loader] fabric SERVER_STARTED dispatched
+[23:25:48] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:alloc.entity_iteration.EntitySectionMixin from mod (unknown) from net.minecraft.world.level.entity.EntitySection
+[23:25:48] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:block.hopper.EntitySectionAccessor from mod (unknown) from net.minecraft.world.level.entity.EntitySection
+[23:25:48] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:entity.collisions.unpushable_cramming.EntitySectionMixin from mod (unknown) from net.minecraft.world.level.entity.EntitySection
+[23:25:48] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:minimal_nonvanilla.spawning.EntitySectionAccessor from mod (unknown) from net.minecraft.world.level.entity.EntitySection
+[23:25:48] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.accessors.EntitySectionAccessor from mod (unknown) from net.minecraft.world.level.entity.EntitySection
+[23:25:48] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.entity_movement_tracking.EntitySectionMixin from mod (unknown) from net.minecraft.world.level.entity.EntitySection
+[23:25:48] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.entity_section_position.EntitySectionMixin from mod (unknown) from net.minecraft.world.level.entity.EntitySection
+[23:25:49] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:PacketDecoderMixin from mod (unknown) from net.minecraft.network.PacketDecoder
+[23:25:49] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:accessor.PacketDecoderAccessor from mod (unknown) from net.minecraft.network.PacketDecoder
+[23:25:49] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:PacketEncoderMixin from mod (unknown) from net.minecraft.network.PacketEncoder
+[23:25:49] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:accessor.PacketEncoderAccessor from mod (unknown) from net.minecraft.network.PacketEncoder
+[23:25:49] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:IdDispatchCodecMixin from mod (unknown) from net.minecraft.network.codec.IdDispatchCodec
+[23:25:49] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/network/codec/IdDispatchCodec$Entry
+[23:25:49] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:ServerboundCustomQueryAnswerPacketMixin from mod (unknown) from net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket
+[23:25:49] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:ClientboundCustomQueryPacketMixin from mod (unknown) from net.minecraft.network.protocol.login.ClientboundCustomQueryPacket
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/network/VarInt
+[23:25:49] [Netty Local IO #2/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:ServerLoginPacketListenerImplMixin from mod (unknown) from net.minecraft.server.network.ServerLoginPacketListenerImpl
+[23:25:49] [Netty Local IO #2/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:accessor.ServerLoginPacketListenerImplAccessor from mod (unknown) from net.minecraft.server.network.ServerLoginPacketListenerImpl
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:ServerboundCustomPayloadPacketMixin from mod (unknown) from net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/network/protocol/common/ServerboundCustomPayloadPacket
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:CustomPayloadStreamCodecMixin from mod (unknown) from net.minecraft.network.protocol.common.custom.CustomPacketPayload$1
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:ClientboundCustomPayloadPacketMixin from mod (unknown) from net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [agent] RegistrySynchronization fields writable 1
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:49] [Netty Local IO #1/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:BundlePacketMixin from mod (unknown) from net.minecraft.network.protocol.BundlePacket
+[23:25:50] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[23:25:50] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[23:25:50] [Server thread/INFO]: Loading 48 chunks for player spawn...
+[23:25:50] [Server thread/INFO]: 准备生成区域中：16%
+[23:25:50] [Server thread/INFO]: 准备生成区域中：16%
+[23:25:50] [Server thread/INFO]: 准备生成区域中：16%
+[23:25:50] [Server thread/INFO]: 准备生成区域中：27%
+[23:25:50] [Server thread/INFO]: 准备生成区域中：30%
+[23:25:50] [Server thread/INFO]: 准备生成区域中：67%
+[23:25:50] [Server thread/INFO]: 准备生成区域中：100%
+[23:25:50] [Server thread/INFO]: Time elapsed: 3667 ms
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[23:25:50] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[23:25:50] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-command-api-v2.client.mixins.json:ClientSuggestionProviderMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientSuggestionProvider
+[23:25:50] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:entity.collisions.block_effects.InsideBlockEffectApplier$StepBasedCollectorMixin from mod (unknown) from net.minecraft.world.entity.InsideBlockEffectApplier$StepBasedCollector
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:collections.attributes.AttributeMapMixin from mod (unknown) from net.minecraft.world.entity.ai.attributes.AttributeMap
+[23:25:51] [Server thread/INFO]: CrossLoader[local:E:a513f580] logged in with entity id 1 at (6.5, 9.0, 4.5)
+[23:25:51] [Server thread/INFO]: System chat: CrossLoader加入了游戏
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:alloc.entity_iteration.ClassInstanceMultiMapAccessor from mod (unknown) from net.minecraft.util.ClassInstanceMultiMap
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:chunk.entity_class_groups.ClassInstanceMultiMapMixin from mod (unknown) from net.minecraft.util.ClassInstanceMultiMap
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:collections.entity_by_type.ClassInstanceMultiMapMixin from mod (unknown) from net.minecraft.util.ClassInstanceMultiMap
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:collections.entity_filtering.ClassInstanceMultiMapMixin from mod (unknown) from net.minecraft.util.ClassInstanceMultiMap
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.entity_collection_replacement.ClassInstanceMultiMapMixin from mod (unknown) from net.minecraft.util.ClassInstanceMultiMap
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:block.hopper.ClassInstanceMultiMapMixin from mod (unknown) from net.minecraft.util.ClassInstanceMultiMap
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.entity_movement_tracking.ServerEntityManagerListenerMixin from mod (unknown) from net.minecraft.world.level.entity.PersistentEntitySectionManager$Callback
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:alloc.entity_tracker.ChunkMap$TrackedEntityMixin from mod (unknown) from net.minecraft.server.level.ChunkMap$TrackedEntity
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:accessor.EntityTrackerAccessor from mod (unknown) from net.minecraft.server.level.ChunkMap$TrackedEntity
+[23:25:51] [Server thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/server/level/ChunkMap$TrackedEntity
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply fabric-networking-api-v1.mixins.json:ServerEntityMixin from mod (unknown) from net.minecraft.server.level.ServerEntity
+[23:25:51] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.client.mixins.json:ClientChunkCacheMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientChunkCache
+[23:25:51] [Render thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:util.accessors.TransientEntitySectionManagerAccessor from mod (unknown) from net.minecraft.world.level.entity.TransientEntitySectionManager
+[23:25:51] [Render thread/INFO]: [STDOUT]: [mixin] apply fabric-lifecycle-events-v1.client.mixins.json:ClientLevelEntityCallbacksMixin from mod (unknown) from net.minecraft.client.multiplayer.ClientLevel$EntityCallbacks
+[23:25:51] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 2 rule(s) to net/minecraft/client/multiplayer/ClientChunkCache$Storage
+[23:25:51] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:minimal_nonvanilla.spawning.NaturalSpawnerMixin from mod (unknown) from net.minecraft.world.level.NaturalSpawner
+[23:25:51] [Server thread/INFO]: Changing view distance to 4, from 10
+[23:25:51] [Server thread/INFO]: Changing simulation distance to 5, from 0
+[23:25:51] [Server thread/INFO]: [STDOUT]: [hello] showcase placed 172 hello:init_block, player at BlockPos{x=6, y=9, z=4}
+[23:25:51] [Server thread/INFO]: [STDOUT]: [hello] showcase readback BlockPos{x=8, y=10, z=4} -> Block{hello:init_block} | player dim minecraft:overworld | server dim minecraft:overworld
+[23:25:51] [Server thread/INFO]: [STDOUT]: [hello] showcase our blocks around player = 2
+[23:25:51] [Server thread/INFO]: [STDOUT]: [hello] showcase stone control at BlockPos{x=9, y=9, z=1} -> Block{minecraft:stone}
+[23:25:51] [Server thread/INFO]: [STDOUT]: [server] state id = 35723 | BLOCK size = 1287 | BLOCK_STATE_REGISTRY size = 35724
+[23:25:51] [Server thread/INFO]: [STDOUT]: [hello] inventory filled -> [测试物品, 初始物品, 初始方块]
+[23:25:51] [Server thread/INFO]: System chat: [Bridge] 已加载 3 件模组物品: 测试物品 / 初始物品 / 初始方块
+[23:25:51] [Render thread/INFO]: Loaded 2 advancements
+[23:25:51] [Render thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.block_entity_ticking.sleeping.WrappedBlockEntityTickInvokerAccessor from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk$RebindableTickingBlockEntityWrapper
+[23:25:51] [Render thread/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/world/level/chunk/LevelChunk$RebindableTickingBlockEntityWrapper
+[23:25:51] [Render thread/INFO]: [System] [CHAT] [Bridge] 已加载 3 件模组物品: 测试物品 / 初始物品 / 初始方块
+[23:25:51] [Render thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.explosions.entity_raycast.ClipContextMixin from mod (unknown) from net.minecraft.world.level.ClipContext
+[23:25:51] [Render thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.raycast.ClipContextAccessor from mod (unknown) from net.minecraft.world.level.ClipContext
+[23:25:51] [Render thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:entity.projectile_projectile_collisions.ProjectileUtilMixin from mod (unknown) from net.minecraft.world.entity.projectile.ProjectileUtil
+[23:25:52] [Render thread/WARN]: Requested post effect does not exist: minecraft:end_of_frame
+[23:25:52] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[23:25:52] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[23:25:52] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[23:25:52] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[23:25:52] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[23:25:52] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[23:25:52] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[23:25:52] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[23:25:52] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[23:25:52] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[23:25:52] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[23:25:52] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea ... (further logs suppressed)
+[23:25:52] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:minimal_nonvanilla.world.block_entity_ticking.support_cache.DirectBlockEntityTickInvokerMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity
+[23:25:52] [Server thread/INFO]: [STDOUT]: [mixin] apply lithium.mixins.json:world.block_entity_ticking.world_border.DirectBlockEntityTickInvokerMixin from mod (unknown) from net.minecraft.world.level.chunk.LevelChunk$BoundTickingBlockEntity
+[23:25:52] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 16.
+[23:25:52] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[23:25:52] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[23:25:52] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[23:25:52] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[23:25:53] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[23:25:53] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[23:26:26] [Render thread/INFO]: [STDOUT]: [hello] client readback BlockPos{x=8, y=10, z=4} -> Block{hello:init_block} | chunk loaded true | client player BlockPos{x=6, y=9, z=4} | xrot 0.0 viewXRot 0.0 | client dim minecraft:overworld
+[23:26:26] [Render thread/INFO]: [STDOUT]: [client] stateById(35723) -> Block{hello:init_block} | BLOCK size = 1287 | BLOCK_STATE_REGISTRY size = 35724
+[23:26:26] [Render thread/INFO]: [STDOUT]: [hello] showcase taking screenshot
+[23:26:27] [Render thread/INFO]: [System] [CHAT] 已将截图保存为2026-12-14_23.26.26.png
+[23:26:28] [Render thread/INFO]: [STDOUT]: [hello] tab showcase skipped: tab is null
+[23:27:37] [Render thread/INFO]: Stopping!
+[23:27:37] [Server thread/INFO]: Stopping server
+[23:27:37] [Server thread/INFO]: Saving players
+[23:27:37] [Server thread/INFO]: CrossLoader lost connection: 连接中断
+[23:27:37] [Server thread/INFO]: System chat: CrossLoader退出了游戏
+[23:27:37] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[23:27:37] [Server thread/INFO]: Saving worlds
+[23:27:37] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Bridge Test]'/minecraft:overworld
+[23:27:38] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Bridge Test]'/minecraft:the_end
+[23:27:38] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Bridge Test]'/minecraft:the_nether
+[23:27:39] [ModWeft-Fabric-ClientStopping/INFO]: [STDOUT]: [loader] fabric SERVER_STOPPING dispatched
+[23:27:39] [ModWeft-Fabric-ClientStopping/INFO]: [STDOUT]: [loader] fabric SERVER_STOPPED dispatched
+[23:27:39] [ModWeft-Fabric-ClientStopping/INFO]: [STDOUT]: [loader] fabric CLIENT_STOPPING dispatched

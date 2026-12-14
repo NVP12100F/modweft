@@ -316,6 +316,43 @@ public final class Agent {
                     System.out.println("[agent] AT dispatch failed for " + className + ": " + t);
                 }
             }
+            // Fabric ServerLifecycleEvents 桥。MinecraftServer 整个类会被 Mixin 重写，
+            // 我们在它上面做的注入会被 Mixin 的输出覆盖（实测 loadLevel/prepareLevels
+            // 的钩子全部丢失）。IntegratedServer 不是 Mixin 目标，把起点和终点挂在
+            // 它的构造器和 initServer 上，停止事件在回到主菜单时收尾。
+            if ("net/minecraft/client/server/IntegratedServer".equals(className)) {
+                try {
+                    byte[] cur = bytes;
+                    byte[] out = ClassFile.parse(cur).injectTailWithThis(
+                            "<init>", "(Ljava/lang/Thread;Lnet/minecraft/client/Minecraft;"
+                                    + "Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;"
+                                    + "Lnet/minecraft/server/packs/repository/PackRepository;"
+                                    + "Lnet/minecraft/server/WorldStem;"
+                                    + "Ljava/util/Optional;"
+                                    + "Lnet/minecraft/server/Services;"
+                                    + "Lnet/minecraft/server/level/progress/LevelLoadListener;)V",
+                            "agent:fabric-server-starting",
+                            "mcbridge/agent/Hook", "recordCall",
+                            "(Ljava/lang/String;Ljava/lang/Object;)V");
+                    if (out != null) {
+                        cur = out;
+                    }
+                    out = ClassFile.parse(cur).injectTailWithThis(
+                            "initServer", "()Z", "agent:fabric-server-started",
+                            "mcbridge/agent/Hook", "recordCall",
+                            "(Ljava/lang/String;Ljava/lang/Object;)V");
+                    if (out != null) {
+                        cur = out;
+                    }
+                    if (cur != bytes) {
+                        System.out.println("[agent] Fabric server lifecycle hooks installed");
+                        return cur;
+                    }
+                    System.out.println("[agent] Fabric server lifecycle points missing");
+                } catch (Throwable t) {
+                    System.out.println("[agent] Fabric server lifecycle hook failed: " + t);
+                }
+            }
             // TACZ 26.3 的 IlluminatedMaterials$Translucent 直接读
             // RenderPipelines.OIT_ENTITY_SNIPPET；该字段在 26.3 运行库里是
             // private（26.2 开发库曾是可见的），触发 IllegalAccessError。
