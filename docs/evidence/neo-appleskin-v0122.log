@@ -1,0 +1,599 @@
+[agent] loaded, args=E:\Minecraft\.minecraft\mods-neoforge10\appleskin
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[agent] bootstrap path += mcbridge-stubs.jar
+[mixin] MixinExtras initialized
+[mixin] real SpongePowered Mixin active, version=0.8.7, compatibility=JAVA_17
+[mixin] config registered: modweft_agent.mixins.json
+[loader] system classpath += appleskin-neoforge-mc26.3-3.0.10.jar
+[loader] system classpath += hello-1.0.0.jar
+[loader] pre-registered 0 top-level mixin config(s) before entrypoints
+[loader] preloaded net.minecraft.server.network.ServerCommonPacketListenerImpl interfaces=[interface net.minecraft.network.protocol.common.ServerCommonPacketListener]
+[loader] preloaded net.minecraft.server.network.ServerGamePacketListenerImpl interfaces=[interface net.minecraft.network.protocol.game.ServerGamePacketListener, interface net.minecraft.server.network.ServerPlayerConnection, interface net.minecraft.network.TickablePacketListener, interface net.minecraft.network.protocol.game.GameProtocols$Context]
+[loader] NeoForge/Forge AT loaded 2 rule(s) from appleskin-neoforge-mc26.3-3.0.10.jar
+[loader] loaded appleskin (neoforge.mods.toml, @Mod squeek/appleskin/AppleSkin) from appleskin-neoforge-mc26.3-3.0.10.jar
+[loader] loaded hello from hello-1.0.0.jar
+[loader] mixin HEAD net/minecraft/client/Minecraft#run -> example.mixin.ScreenMixin::onScreen
+[loader] mixin HEAD net/minecraft/core/registries/BuiltInRegistries#bootStrap -> example.mixin.BootstrapMixin::beforeRegistryBootstrap
+[loader] mixin TAIL net/minecraft/core/registries/BuiltInRegistries#createContents -> example.mixin.BootstrapMixin::afterRegistryContents
+[loader] mixin TAIL net/minecraft/client/resources/language/LanguageManager#onResourceManagerReload -> example.mixin.LangMixin::afterLanguageReload
+[loader] mixin TAIL net/minecraft/client/gui/screens/TitleScreen#init -> example.mixin.WorldEntryMixin::onTitleScreenInit
+[loader] mixin TAIL net/minecraft/server/MinecraftServer#loadLevel -> example.mixin.ServerMixin::afterLevelLoaded
+[loader] embedded particles module skipped: fabric-api not present
+[loader] scanned 2 jar(s), 2 mod(s), 0 problem(s)
+[loader] report -> E:\Minecraft\.minecraft\mods-neoforge10\logs\mcbridge-report.txt
+[agent] mixin backend = real
+[agent] injected Main.main  21788 -> 21863 bytes (+75)
+[injected] agent:Main.main
+[loader] mods scanned, init deferred to registry window
+[00:09:15] [Datafixer Bootstrap #0/INFO]: 307 Datafixer optimizations took 583 milliseconds
+[00:09:15] [main/WARN]: Invalid registry value type detected for PerfOS counters. Should be REG_DWORD. Ignoring: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PerfOS\Performance\Disable Performance Counters.
+[agent] injected net/minecraft/core/registries/BuiltInRegistries#bootStrap HEAD  42659 -> 42782
+[agent] injected net/minecraft/core/registries/BuiltInRegistries#createContents TAIL  42782 -> 42859
+[agent] injected registry window  42859 -> 42915
+[agent] MappedRegistry write guard disabled
+[agent] MappedRegistry intrusive holder guard patched
+[agent] MappedRegistry freeze holder binder patched
+[agent] Holder.Reference unbound resolver installed
+[agent] CreativeModeTabs fields widened 18
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Block$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Block$2
+[agent] capability holder added to net/minecraft/world/level/Level
+[agent] Entity.dimensions widened to public
+[agent] capability holder added to net/minecraft/world/entity/Entity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CopperGolemStatueBlock$Pose
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseEntityBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PipeBlock
+[agent] Blocks methods widened 465
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SaplingBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/VegetationBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LiquidBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DirectionalBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/StairBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PressurePlateBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BasePressurePlateBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SignBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DoorBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ButtonBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/FaceAttachedHorizontalDirectionalBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/HorizontalDirectionalBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TorchBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseTorchBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WallTorchBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/FlowerBedBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/NetherFungusBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CandleCakeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AbstractCandleBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TrapDoorBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/NetherRootsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PathBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CoralWallFanBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseCoralWallFanBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseCoralFanBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseCoralPlantTypeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CoralPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CoralFanBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChorusFlowerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WallSkullBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SkullBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeightedPressurePlateBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AttachedStemBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/StemBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/FarmlandBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChestBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AbstractChestBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopper$WeatherState
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[agent] Fluid.isEmpty widened to public
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive
+[injected] agent:ensure-intrusive ... (further logs suppressed)
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SpreadingSnowyBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SnowyBlock
+[agent] capability holder added to net/minecraft/world/level/block/entity/BlockEntity
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MangroveRootsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SpongeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WetSpongeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TransparentBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/HalfTransparentBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DispenserBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PoweredRailBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseRailBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TallGrassBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DryVegetationBlock
+[agent] block constructors widened 2 in net/minecraft/world/level/block/BushBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ShortDryGrassBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/TallDryGrassBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SeagrassBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SpawnerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CreakingHeartBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChestBlock$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChestBlock$2
+[agent] BlockEntityType.addValidBlock stub added
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Mirror
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Rotation
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CraftingTableBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CropBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/FurnaceBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AbstractFurnaceBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LadderBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RailBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LeverBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RedstoneTorchBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RedstoneWallTorchBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SnowLayerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CactusBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SugarCaneBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/JukeboxBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CrossCollisionBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CarvedPumpkinBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CakeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RepeaterBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DiodeBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/IronBarsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperBarsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperChainBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PumpkinBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MultifaceSpreader$SpreadType
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MultifaceSpreader$SpreadType$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MultifaceSpreader$SpreadType$2
+[agent] block constructors widened 1 in net/minecraft/world/level/block/MultifaceSpreader$SpreadType$3
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LilyPadBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/NetherWartBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EnchantingTableBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EndPortalBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EnderChestBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SkullBlock$Types
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WitherSkullBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WitherWallSkullBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PlayerHeadBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PlayerWallHeadBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BarrierBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WoolCarpetBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AbstractBannerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EndRodBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RodBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ChorusPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EndGatewayBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/StructureVoidBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/KelpBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/GrowingPlantHeadBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/GrowingPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/KelpPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/GrowingPlantBodyBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BaseCoralPlantBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SeaPickleBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/ScaffoldingBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LoomBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SmokerBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BlastFurnaceBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/CartographyTableBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/GrindstoneBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/LecternBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SmithingTableBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringLanternBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/NyliumBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/StructureBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/JigsawBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/RespawnAnchorBlock$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SculkBehaviour$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperDoorBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperTrapDoorBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WaterloggedTransparentBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringCopperGrateBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/WeatheringLightningRodBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/AzaleaBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BigDripleafBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BigDripleafStemBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/HangingRootsBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DecoratedPotBlock
+[agent] block constructors widened 1 in net/minecraft/world/level/block/EyeblossomBlock$Type
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SupportType
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SupportType$1
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SupportType$2
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SupportType$3
+[agent] capability holder added to net/minecraft/world/item/ItemStack
+[injected] mixin:hello:example.mixin.BootstrapMixin::beforeRegistryBootstrap
+[hello] BuiltInRegistries.bootStrap() entering, registering...
+[hello] registered item -> hello:test_item
+[hello] containsKey? true
+[hello] getValue -> hello:test_item
+[agent] MenuType constructors widened 1
+[agent] widen net/minecraft/world/inventory/MenuType$MenuSupplier to public
+[agent] Ingredient opened for Fabric custom ingredients: final=true ctors=1 codec-tail=yes
+[injected] mixin:hello:example.mixin.BootstrapMixin::afterRegistryContents
+[hello] createContents done, registry still writable
+[hello] air state id = 0 (������ 0������ id ����˳���Ѿ�����)
+[hello] registered block -> hello:init_block BLOCK? true ITEM? true states=1 id=35723
+[hello] no item, skip tab
+[injected] agent:registry-window
+[hook] registry window hit, entries=2
+[agent] refresh start, loaded=19825
+[agent] retransformed net.minecraft.world.entity.Entity
+[agent] retransformed net.minecraft.core.MappedRegistry
+[loader] starting 2 main mod(s)
+[loader] order: appleskin
+[loader] order: hello
+[loader] order: appleskin
+[loader] order: hello
+[loader] appleskin @Mod constructor finished
+[hello] onInitialize reached
+[hello] ChatFormatting.RED = ��c
+[hello] getByCode('c') = ��c
+[hello] max heap = 4095 MB
+[hello] onInitialize registered -> hello:init_item
+[hello] onInitialize containsKey? true
+[loader] all main mods started
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:worldgen/pool_alias_binding] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:sound_event] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:consume_effect_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:worldgen/structure_pool_element] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:worldgen/carver_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:input_control_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:entity_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:worldgen/structure_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:particle_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:enchantment_value_effect_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:context_key_set] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:dialog_body_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:loot_function_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:stat_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:item] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:outgoing_rpc_methods] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:menu] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:height_provider_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:permission_check_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[hook] holder.value class=net.minecraft.core.Holder$Reference key=ResourceKey[minecraft:root / minecraft:worldgen/root_placer_type] owner=Registry[ResourceKey[minecraft:root / minecraft:root] (Stable)]
+[loader] neo RegisterEvent dispatched for 95 registries
+[loader] neo RegisterCapabilitiesEvent dispatched
+[loader] neo FMLCommonSetupEvent dispatched to 4 listener(s)
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze
+[injected] agent:bind-freeze ... (further logs suppressed)
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BonemealableBlock$Type
+[agent] block constructors widened 1 in net/minecraft/world/level/block/BonemealSource
+[agent] block constructors widened 1 in net/minecraft/world/level/block/DoubleBlockCombiner$BlockType
+[agent] block constructors widened 1 in net/minecraft/world/level/block/PlainSignBlock$Attachment
+[agent] block constructors widened 1 in net/minecraft/world/level/block/HangingSignBlock$Attachment
+[agent] block constructors widened 1 in net/minecraft/world/level/block/Portal$Transition
+[agent] block constructors widened 1 in net/minecraft/world/level/block/SculkSpreader$ChargeCursor
+[hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:26] [main/INFO]: [STDOUT]: [agent] access widener applied 1 rule(s) to net/minecraft/client/renderer/item/ItemModels
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/ItemTintSources
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/RangeSelectItemModelProperties
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/select/SelectItemModelProperties
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/select/SelectItemModelProperty$Type
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/conditional/ConditionalItemModelProperties
+[00:09:26] [main/INFO]: [STDOUT]: [agent] block constructors widened 1 in net/minecraft/world/level/block/BannerBlock$AttachmentType
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item tint fields widened 2 in net/minecraft/client/color/item/CustomModelDataSource
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/Constant
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/Dye
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item tint fields widened 2 in net/minecraft/client/color/item/GrassColorSource
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/Firework
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/Potion
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item tint fields widened 1 in net/minecraft/client/color/item/TeamColor
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/select/CustomModelDataProperty
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/select/ItemBlockState
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 7 in net/minecraft/client/renderer/item/properties/select/LocalTime
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 3 in net/minecraft/client/renderer/item/properties/select/LocalTime$Data
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/select/ComponentContents
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/conditional/CustomModelDataProperty
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/conditional/HasComponent
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/conditional/IsKeybindDown
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/conditional/ComponentMatches
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/CustomModelDataProperty
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/Damage
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 3 in net/minecraft/client/renderer/item/properties/numeric/Time
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/NeedleDirectionHelper
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/numeric/Time$TimeSource
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/CompassAngle
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 4 in net/minecraft/client/renderer/item/properties/numeric/CompassAngleState
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 2 in net/minecraft/client/renderer/item/properties/numeric/CompassAngleState$CompassTarget
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/UseCycle
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/UseDuration
+[00:09:26] [main/INFO]: [STDOUT]: [agent] item model properties fields widened 1 in net/minecraft/client/renderer/item/properties/numeric/Count
+[00:09:26] [main/INFO]: [STDOUT]: [agent] AttributeInstance holder probe installed
+[00:09:26] [Render thread/INFO]: [STDOUT]: [agent] injected Minecraft.<init> @578 (before debugEntries)  151067 -> 150736
+[00:09:26] [Render thread/INFO]: [STDOUT]: [agent] injected Minecraft.<init> TAIL  150736 -> 150744 bytes (+8)
+[00:09:26] [Render thread/INFO]: [STDOUT]: [agent] injected net/minecraft/client/Minecraft#run HEAD  150744 -> 150805
+[00:09:26] [Render thread/INFO]: [STDOUT]: [mixin] apply modweft_agent.mixins.json:LoadingOverlayMixin from mod (unknown) from net.minecraft.client.gui.screens.LoadingOverlay
+[00:09:26] [Render thread/INFO]: [STDOUT]: [agent] injected TitleScreen.init TAIL  20898 -> 20898
+[00:09:26] [Render thread/INFO]: [STDOUT]: [agent] injected TitleScreen.extractRenderState HEAD  20898 -> 20929
+[00:09:26] [Render thread/INFO]: [STDOUT]: [agent] injected net/minecraft/client/gui/screens/TitleScreen#init TAIL  20929 -> 21003
+[00:09:27] [Render thread/INFO]: [STDOUT]: [agent] injected pack reload  10171 -> 10292
+[00:09:27] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[00:09:27] [Render thread/INFO]: Setting user: CrossLoader
+[00:09:27] [Render thread/INFO]: [STDOUT]: [mixin] apply modweft_agent.mixins.json:OptionsIrisEarlyMixin from mod (unknown) from net.minecraft.client.Options
+[00:09:27] [Render thread/INFO]: [STDOUT]: [injected] agent:client-init
+[00:09:27] [Render thread/INFO]: [STDOUT]: [loader] AT applied 1 change(s) to net.minecraft.client.gui.components.debug.DebugScreenEntries
+[00:09:27] [Render thread/INFO]: [STDOUT]: [eventbus] registered squeek.appleskin.client.TooltipOverlayHandler (1 listener(s))
+[00:09:27] [Render thread/INFO]: [STDOUT]: [loader] neo FMLClientSetupEvent dispatched to 5 listener(s)
+[00:09:27] [Render thread/INFO]: [STDOUT]: [loader] neo FMLLoadCompleteEvent dispatched to 5 listener(s)
+[00:09:27] [Render thread/INFO]: Backend library: LWJGL version 3.4.3+4
+[00:09:27] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[00:09:27] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.3
+[00:09:27] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[00:09:27] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14-62f10da
+[00:09:28] [Render thread/INFO]: Using graphics backend OpenGL, using drivers: 3.3.0 Core Profile Context 25.Q4.250617
+[00:09:28] [Render thread/INFO]: Using graphics device: AMD Radeon Pro VII (ATI Technologies Inc.)
+[00:09:28] [Render thread/INFO]: Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[00:09:28] [Render thread/INFO]: Created window using SDL video driver: windows
+[00:09:28] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[00:09:28] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[00:09:28] [Render thread/INFO]: [STDOUT]: [respack] extracted 39 assets/ file(s) from 2 jar(s) -> C:\Users\朱洪毅\AppData\Local\Temp\mcbridge-resources
+WARNING: Final field sources in class net.minecraft.server.packs.repository.PackRepository has been mutated reflectively by class mcbridge.agent.ResourcePackBridge in unnamed module @3a03464 (file:/C:/Users/%e6%9c%b1%e6%b4%aa%e6%af%85/Doubao/chats/2026-11-22/new-chat-1/modweft/out/jars/mcbridge-agent.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+[00:09:28] [Render thread/INFO]: [STDOUT]: [respack] mounted 'mcbridge_mods', sources 3 -> 4
+[00:09:28] [Render thread/INFO]: [STDOUT]: [agent] injected net/minecraft/client/resources/language/LanguageManager#onResourceManagerReload TAIL  7904 -> 7912
+[00:09:28] [Render thread/INFO]: [STDOUT]: [agent] AtlasManager constructor merged Fabric atlases: 1
+[00:09:28] [Render thread/INFO]: [STDOUT]: [agent] RenderType.create widened to public  9676 -> 9676
+[00:09:28] [Render thread/INFO]: [STDOUT]: [agent] RenderPipelines fields widened 44  36651 -> 36651
+[00:09:28] [Render thread/INFO]: [STDOUT]: [agent] injected net/minecraft/client/renderer/LevelRenderer#repositionCamera HEAD  77753 -> 77882
+[00:09:29] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:70)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:168)
+	at net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:451)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:118)
+	... 5 more
+[00:09:29] [Render thread/INFO]: [STDOUT]: [agent] EntityModelSet.vanilla merged with Fabric layers
+[00:09:29] [Render thread/INFO]: [STDOUT]: [agent] EntityRenderDispatcher missing-renderer guard  16222 -> 16497
+[00:09:29] [Render thread/INFO]: [STDOUT]: [agent] injected net/minecraft/server/MinecraftServer#loadLevel TAIL  111584 -> 111649
+[00:09:29] [Render thread/INFO]: [STDOUT]: [agent] Fabric server lifecycle hooks installed
+[00:09:30] [Render thread/INFO]: Reloading ResourceManager: vanilla, vanilla, mcbridge_mods
+[00:09:30] [Worker-Main-20/INFO]: [STDOUT]: [agent] ModelLayers fields widened 2
+[00:09:30] [Worker-Main-27/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[00:09:30] [Worker-Main-22/INFO]: Found unifont_pua-17.0.01.hex, loading
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:30] [Download-2/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[00:09:30] [Download-2/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:625)
+	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:204)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+[00:09:30] [Worker-Main-20/INFO]: [STDOUT]: [hook] vanilla EntityModelSet, roots=361
+[00:09:30] [Worker-Main-11/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[00:09:30] [Render thread/INFO]: [STDOUT]: [splash] drawing ModWeft wordmark in vanilla loading overlay 427x240
+[00:09:30] [Worker-Main-17/INFO]: [STDOUT]: [agent] item model properties fields widened 4 in net/minecraft/client/renderer/item/properties/numeric/NeedleDirectionHelper$1
+[00:09:30] [Render thread/INFO]: [STDOUT]: [injected] agent:client-init
+[00:09:30] [Render thread/INFO]: [STDOUT]: [injected] mixin:hello:example.mixin.ScreenMixin::onScreen
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] mixin fired: run() started
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by example.mixin.TabShowcase (file:/E:/Minecraft/.minecraft/mods-neoforge10/appleskin/hello-1.0.0.jar)
+WARNING: Please consider reporting this to the maintainers of class example.mixin.TabShowcase
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] tab strip UNSELECTED_TOP_TABS -> 9 (unsafe)
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] tab strip SELECTED_TOP_TABS -> 9 (unsafe)
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] tab strip UNSELECTED_BOTTOM_TABS -> 9 (unsafe)
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] tab strip SELECTED_BOTTOM_TABS -> 9 (unsafe)
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] texture  hello:textures/item/init_item.png -> true
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] model    hello:models/item/init_item.json -> true
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] block    hello:blockstates/init_block.json -> true / model true / texture true
+[00:09:30] [Render thread/INFO]: [STDOUT]: [respack] extracted 1 data/ file(s) from 1 jar(s) -> C:\Users\朱洪毅\AppData\Local\Temp\mcbridge-datapacks
+[00:09:30] [Render thread/INFO]: [STDOUT]: [respack] mounted 'mcbridge_mods_data', sources 0 -> 1
+[00:09:30] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[00:09:30] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] datapack selected packs = 1
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] datapack loot_table hello:loot_table/blocks/init_block.json -> true
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] items from mods = 3 -> [hello:init_item, hello:test_item, hello:init_block]
+[00:09:30] [Render thread/INFO]: [STDOUT]: [hello] tab missing
+[00:09:31] [Worker-Main-2/INFO]: [STDOUT]: [agent] block constructors widened 1 in net/minecraft/world/level/block/RenderShape
+[00:09:32] [Render thread/INFO]: [STDOUT]: [injected] mixin:hello:example.mixin.LangMixin::afterLanguageReload
+[00:09:32] [Render thread/INFO]: [STDOUT]: [hello] lang instance after reload = net.minecraft.client.resources.language.ClientLanguage
+[00:09:32] [Render thread/INFO]: [STDOUT]: [hello] lang     stone -> stone
+[00:09:32] [Render thread/INFO]: [STDOUT]: [hello] lang     item.hello.init_item -> true (初始物品)
+[00:09:32] [Render thread/INFO]: [STDOUT]: [hello] lang     item.hello.test_item -> true (测试物品)
+[00:09:32] [Render thread/INFO]: [STDOUT]: [hello] lang     item.forgeish.gold_item -> true (金物品)
+[00:09:32] [Render thread/INFO]: [STDOUT]: [hello] lang     item.standard.star_item -> true (星物品)
+[00:09:32] [Render thread/INFO]: [STDOUT]: [hello] lang     block.hello.init_block -> true (初始方块)
+[00:09:32] [Render thread/INFO]: [STDOUT]: [hello] lang     itemGroup.hello.tab -> true (Hello)
+[00:09:32] [Render thread/INFO]: OpenAL initialized on device OpenAL Soft on 扬声器 (Realtek High Definition Audio)
+[00:09:32] [Render thread/INFO]: Sound engine started
+[00:09:32] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[00:09:32] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[00:09:32] [Render thread/INFO]: [STDOUT]: [agent] renderer registry methods widened 46 in net/minecraft/client/renderer/entity/EntityRenderers
+[00:09:32] [Render thread/INFO]: [STDOUT]: [agent] renderer registry methods widened 9 in net/minecraft/client/renderer/blockentity/BlockEntityRenderers
+[00:09:33] [Render thread/INFO]: [STDOUT]: [injected] agent:title-init
+[00:09:33] [Render thread/INFO]: [STDOUT]: [splash] title screen ready
+[00:09:33] [Render thread/INFO]: [STDOUT]: [hook] ModMenu button added to title screen
+[00:09:33] [Render thread/INFO]: [STDOUT]: [hook] ModWeft watermark added: 已修改 / ModWeft v0.1.22 at 303,220
+[00:09:33] [Render thread/INFO]: [STDOUT]: [injected] mixin:hello:example.mixin.WorldEntryMixin::onTitleScreenInit
+[00:09:33] [Render thread/INFO]: [STDOUT]: [hello] title screen ready -> creating 'bridge-world'
+[00:09:33] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[00:09:33] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[00:09:33] [Render thread/INFO]: [STDOUT]: [respack] extracted 1 data/ file(s) from 1 jar(s) -> C:\Users\朱洪毅\AppData\Local\Temp\mcbridge-datapacks
+[00:09:33] [Render thread/INFO]: [STDOUT]: [respack] mounted 'mcbridge_mods_data', sources 2 -> 3
+[00:09:33] [Render thread/INFO]: Found new data pack mcbridge_mods_data, loading it automatically
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Download-2/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[00:09:33] [Download-2/ERROR]: Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:625)
+	at com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:354)
+	at com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [agent] RegistryDataLoader fields writable 6
+[00:09:33] [Worker-Main-4/INFO]: [STDOUT]: [agent] RegistryLoadTask freeze binder installed
+[00:09:33] [Worker-Main-20/INFO]: [STDOUT]: [injected] agent:bind-task
+[00:09:33] [Worker-Main-20/INFO]: [STDOUT]: [injected] agent:bind-task
+[00:09:33] [Worker-Main-20/INFO]: [STDOUT]: [injected] agent:bind-task
+[00:09:33] [Worker-Main-20/INFO]: [STDOUT]: [injected] agent:bind-task
+[00:09:33] [Worker-Main-20/INFO]: [STDOUT]: [injected] agent:bind-task
+[00:09:33] [Worker-Main-20/INFO]: [STDOUT]: [injected] agent:bind-task
+[00:09:33] [Worker-Main-20/INFO]: [STDOUT]: [injected] agent:bind-task
+[00:09:33] [Worker-Main-20/INFO]: [STDOUT]: [injected] agent:bind-task
+[00:09:33] [Worker-Main-20/INFO]: [STDOUT]: [injected] agent:bind-task ... (further logs suppressed)
+[00:09:33] [Worker-Main-30/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-30/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:33] [Worker-Main-30/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-30/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-30/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-30/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-30/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:33] [Worker-Main-30/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:33] [Worker-Main-30/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:34] [Worker-Main-30/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:34] [Worker-Main-2/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe] class=net.minecraft.core.MappedRegistry
+[00:09:34] [Worker-Main-2/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe] class=net.minecraft.core.MappedRegistry
+[00:09:34] [Worker-Main-2/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe] class=net.minecraft.core.MappedRegistry
+[00:09:34] [Worker-Main-2/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:34] [Worker-Main-2/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe] class=net.minecraft.core.MappedRegistry
+[00:09:34] [Worker-Main-2/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:34] [Worker-Main-2/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:34] [Worker-Main-2/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:34] [Worker-Main-2/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:35] [Worker-Main-11/INFO]: Loaded 1866 advancements
+[00:09:35] [Render thread/INFO]: [STDOUT]: [injected] agent:fabric-server-starting
+[00:09:35] [Server thread/INFO]: Starting integrated minecraft server version 26.3
+[00:09:35] [Server thread/INFO]: Generating keypair
+[00:09:35] [Server thread/INFO]: [STDOUT]: [agent] SpawnPlacements methods widened 2
+[00:09:35] [Server thread/INFO]: Selecting global world spawn...
+[00:09:36] [Worker-Main-8/INFO]: [STDOUT]: [agent] widen net/minecraft/world/level/chunk/PalettedContainer$Data to public
+[00:09:36] [Server thread/INFO]: Loading 0 persistent chunks...
+[00:09:36] [Server thread/INFO]: 准备生成区域中：16%
+[00:09:36] [Server thread/INFO]: [STDOUT]: [injected] mixin:hello:example.mixin.ServerMixin::afterLevelLoaded
+[00:09:36] [Server thread/INFO]: [STDOUT]: [hello] world loaded -> Bridge Test (IntegratedServer)
+[00:09:36] [Server thread/INFO]: [STDOUT]: [hello] server packs = [vanilla, mcbridge_mods_data]
+[00:09:36] [Server thread/INFO]: [STDOUT]: [hello] server datapack mounted -> true
+[00:09:36] [Server thread/INFO]: [STDOUT]: [hello] server loot table hello:blocks/init_block -> true
+[00:09:36] [Server thread/INFO]: [STDOUT]: [hello] block drops -> 1 [初始方块 x1]
+[00:09:36] [Server thread/INFO]: [STDOUT]: [hello] stack hello:test_item -> name '测试物品'
+[00:09:36] [Server thread/INFO]: [STDOUT]: [hello] stack hello:init_block -> name '初始方块'
+[00:09:36] [Server thread/INFO]: [STDOUT]: [hello] stack hello:init_item -> name '初始物品'
+[00:09:36] [Server thread/INFO]: [STDOUT]: [hello] stacks built after world load = 3
+[00:09:36] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Bridge Test]'/minecraft:overworld
+[00:09:36] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Bridge Test]'/minecraft:the_end
+[00:09:36] [Server thread/INFO]: Saving chunks for level 'ServerLevel[Bridge Test]'/minecraft:the_nether
+[00:09:36] [Server thread/INFO]: [STDOUT]: [injected] agent:fabric-server-started
+[00:09:38] [Netty Local IO #1/INFO]: [STDOUT]: [agent] RegistrySynchronization fields writable 1
+[00:09:38] [Netty Local IO #1/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Netty Local IO #1/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:38] [Netty Local IO #1/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Netty Local IO #1/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Netty Local IO #1/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[00:09:38] [Render thread/INFO]: [STDOUT]: [injected] agent:pack-reload
+[00:09:38] [Server thread/INFO]: Loading 48 chunks for player spawn...
+[00:09:38] [Server thread/INFO]: 准备生成区域中：16%
+[00:09:38] [Server thread/INFO]: 准备生成区域中：16%
+[00:09:38] [Server thread/INFO]: 准备生成区域中：30%
+[00:09:38] [Server thread/INFO]: 准备生成区域中：68%
+[00:09:38] [Server thread/INFO]: 准备生成区域中：72%
+[00:09:38] [Server thread/INFO]: Time elapsed: 2612 ms
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_serializer] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_display] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_book_category] class=net.minecraft.core.MappedRegistry
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] block-state registry synced total=35724 added=0 cacheInit=0 size=35724
+[00:09:38] [Render thread/INFO]: [STDOUT]: [hook] freeze-enter ResourceKey[minecraft:root / minecraft:recipe_type] class=net.minecraft.core.MappedRegistry
+[00:09:39] [Server thread/INFO]: [STDOUT]: [loader] AT applied 1 change(s) to net.minecraft.world.food.FoodData
+[00:09:39] [Server thread/INFO]: CrossLoader[local:E:831fb8bd] logged in with entity id 1 at (6.5, 9.0, 4.5)
+[00:09:39] [Server thread/INFO]: System chat: CrossLoader加入了游戏
+[00:09:39] [Server thread/INFO]: Changing view distance to 4, from 10
+[00:09:39] [Server thread/INFO]: Changing simulation distance to 5, from 0
+[00:09:39] [Server thread/INFO]: [STDOUT]: [hello] showcase placed 172 hello:init_block, player at BlockPos{x=6, y=9, z=4}
+[00:09:39] [Server thread/INFO]: [STDOUT]: [hello] showcase readback BlockPos{x=8, y=10, z=4} -> Block{hello:init_block} | player dim minecraft:overworld | server dim minecraft:overworld
+[00:09:39] [Server thread/INFO]: [STDOUT]: [hello] showcase our blocks around player = 2
+[00:09:39] [Server thread/INFO]: [STDOUT]: [hello] showcase stone control at BlockPos{x=9, y=9, z=1} -> Block{minecraft:stone}
+[00:09:39] [Server thread/INFO]: [STDOUT]: [server] state id = 35723 | BLOCK size = 1287 | BLOCK_STATE_REGISTRY size = 35724
+[00:09:39] [Server thread/INFO]: [STDOUT]: [hello] inventory filled -> [初始物品, 测试物品, 初始方块]
+[00:09:39] [Server thread/INFO]: System chat: [Bridge] 已加载 3 件模组物品: 初始物品 / 测试物品 / 初始方块
+[00:09:39] [Render thread/WARN]: Requested post effect does not exist: minecraft:end_of_frame
+[00:09:39] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[00:09:39] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:09:40] [Render thread/INFO]: Loaded 2 advancements
+[00:09:40] [Render thread/INFO]: [System] [CHAT] [Bridge] 已加载 3 件模组物品: 初始物品 / 测试物品 / 初始方块
+[00:09:40] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[00:09:40] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:09:40] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[00:09:40] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:09:40] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[00:09:40] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[00:09:40] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[00:09:40] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 16.
+[00:09:40] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[00:09:40] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[00:09:40] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea
+[00:09:40] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:09:40] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:09:40] [Render thread/INFO]: [STDOUT]: [injected] debug:fix-sodium-viewarea ... (further logs suppressed)
+[00:09:40] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:09:41] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[00:09:41] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[00:10:15] [Render thread/INFO]: [STDOUT]: [hello] client readback BlockPos{x=8, y=10, z=4} -> Block{hello:init_block} | chunk loaded true | client player BlockPos{x=6, y=9, z=4} | xrot 0.0 viewXRot 0.0 | client dim minecraft:overworld
+[00:10:15] [Render thread/INFO]: [STDOUT]: [client] stateById(35723) -> Block{hello:init_block} | BLOCK size = 1287 | BLOCK_STATE_REGISTRY size = 35724
+[00:10:15] [Render thread/INFO]: [STDOUT]: [hello] showcase taking screenshot
+[00:10:15] [Render thread/INFO]: [System] [CHAT] 已将截图保存为2026-12-15_00.10.15.png
+[00:10:16] [Render thread/INFO]: [STDOUT]: [hello] tab showcase skipped: tab is null

@@ -3645,6 +3645,31 @@ public final class ModLoader {
         }
     }
 
+    /**
+     * 能力注册窗口。真实 NeoForge 在模组构造后派发一次；
+     * provider 由 {@code RegisterCapabilitiesEvent} 写进各个 Capability 的 map。
+     */
+    private static void fireNeoCapabilityEvents() {
+        if (NEO_JARS.isEmpty()) {
+            return;
+        }
+        try {
+            Class<?> eventClass = Class.forName("net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent");
+            Class<?> busClass = Class.forName("net.neoforged.bus.api.EventBus");
+            Class<?> eventBase = Class.forName("net.neoforged.bus.api.Event");
+            Object bus = busClass.getField("INSTANCE").get(null);
+            java.lang.reflect.Method post = busClass.getMethod("post", eventBase);
+            java.lang.reflect.Constructor<?> ctor = eventClass.getDeclaredConstructor();
+            ctor.setAccessible(true);
+            post.invoke(bus, ctor.newInstance());
+            System.out.println("[loader] neo RegisterCapabilitiesEvent dispatched");
+        } catch (ClassNotFoundException e) {
+            // 没有 NeoForge 能力类，静默跳过。
+        } catch (Throwable t) {
+            System.out.println("[loader] neo RegisterCapabilitiesEvent dispatch failed: " + t);
+        }
+    }
+
     public static void startAll() {
         if (started) {
             System.out.println("[loader] startAll already started");
@@ -3667,6 +3692,7 @@ public final class ModLoader {
                 + (ENTRIES.size() - CLIENT_ONLY.size()) + " main mod(s)");
         System.out.println("[loader] all main mods started");
         fireNeoRegisterEvents();
+        fireNeoCapabilityEvents();
         fireNeoLifecycle("net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent",
                 "FMLCommonSetupEvent");
         LoadingScreen.update(76, "Main mods started", "waiting for client window");

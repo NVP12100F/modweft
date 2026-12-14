@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="capneo"
+version="1.0.0"
+displayName="NeoForge Capability Probe"
+description="Registers an ItemCapability and queries it, to verify the capability layer."
+entrypoint="mcbridge.capneo.CapNeoMod::onInitialize"
+
+[[dependencies.capneo]]
+modId="neoforge"
+type="required"
+versionRange="[1,)"

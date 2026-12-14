@@ -273,6 +273,12 @@ public final class Agent {
 
     static final class MainTransformer implements ClassFileTransformer {
 
+        private static boolean isNeoPlatform() {
+            String p = System.getProperty("mcbridge.platform", "");
+            p = p.toLowerCase(java.util.Locale.ROOT);
+            return p.contains("neo") || p.contains("forge");
+        }
+
         private static boolean hasSystemResource(String name) {
             try {
                 return ClassLoader.getSystemResource(name) != null;
@@ -765,6 +771,26 @@ public final class Agent {
                     }
                 } catch (Throwable t) {
                     System.out.println("[agent] Entity.dimensions widen failed: " + t);
+                }
+            }
+            // NeoForge 把 getCapability 补在 Level / BlockEntity / ItemStack / Entity 上，
+            // 模组是直接 invokevirtual 调的。mcbridge 没有这些方法的字节码，
+            // 用一个带 default 方法的接口挂上去，让方法解析能落到默认实现。
+            if (isNeoPlatform()) {
+                String capIface = "net/neoforged/neoforge/capabilities/ICapabilityHolder";
+                boolean capTarget = "net/minecraft/world/level/Level".equals(className)
+                        || "net/minecraft/world/level/block/entity/BlockEntity".equals(className)
+                        || "net/minecraft/world/item/ItemStack".equals(className)
+                        || "net/minecraft/world/entity/Entity".equals(className);
+                if (capTarget && hasSystemResource("net/neoforged/neoforge/capabilities/BlockCapability.class")) {
+                    try {
+                        ClassFile cf = ClassFile.parse(bytes);
+                        byte[] withInterface = cf.addInterface(capIface);
+                        System.out.println("[agent] capability holder added to " + className);
+                        return withInterface;
+                    } catch (Throwable t) {
+                        System.out.println("[agent] add capability holder to " + className + " failed: " + t);
+                    }
                 }
             }
             // Fabric API 的 AttachmentTargetsMixin 是多目标“加方法”mixin，

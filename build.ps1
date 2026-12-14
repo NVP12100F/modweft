@@ -134,6 +134,8 @@ $modules = @(
     @{ Name = "forgeish";   Cp = @($mcJar, $dfuJar, "mixinstub") },
     # NeoForge 1.21+ 的清单文件名（META-INF/neoforge.mods.toml），同一套解析
     @{ Name = "neoforgeish"; Cp = @($mcJar, $dfuJar) },
+    # 能力系统探针：注册 ItemCapability 再查询，验证 RegisterCapabilitiesEvent 与 getCapability
+    @{ Name = "capneo"; Cp = @($mcJar, $dfuJar, "forgeapi") },
     # net.fabricmc 的桩：让"标准写法"的 Fabric 模组编译得起来
     @{ Name = "fabricstub"; Cp = @() },
     # 标准写法模组：实现 ModInitializer，运行时还会问 FabricLoader，
@@ -201,6 +203,9 @@ New-Item -ItemType Directory -Force -Path $jars | Out-Null
 & $Python (Join-Path $root "pack.py") `
     (Join-Path $out "standard") (Join-Path $root "src\standard\res") `
     (Join-Path $jars "standard-1.0.0.jar")
+& $Python (Join-Path $root "pack.py") `
+    (Join-Path $out "capneo") (Join-Path $root "src\capneo\res") `
+    (Join-Path $jars "capneo-1.0.0.jar")
 & $Python (Join-Path $root "pack.py") `
     (Join-Path $out "neoforgeish") (Join-Path $root "src\neoforgeish\res") `
     (Join-Path $jars "neoforgeish-1.0.0.jar")
