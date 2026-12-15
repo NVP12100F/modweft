@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "attachprobe",
+  "version": "1.0.0",
+  "name": "Attachment Persistence Probe",
+  "description": "Writes, serializes, clears and reloads a persistent Fabric attachment.",
+  "entrypoints": {
+    "main": [
+      "attachprobe.AttachProbe::onInitialize"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "26.3"
+  }
+}

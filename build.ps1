@@ -136,6 +136,8 @@ $modules = @(
     @{ Name = "neoforgeish"; Cp = @($mcJar, $dfuJar) },
     # 能力系统探针：注册 ItemCapability 再查询，验证 RegisterCapabilitiesEvent 与 getCapability
     @{ Name = "capneo"; Cp = @($mcJar, $dfuJar, "forgeapi") },
+    # attachment 持久化探针：编译期要看得见 fabric-api 的 attachment 与生命周期 API
+    @{ Name = "attachprobe"; Cp = @($mcJar, $dfuJar, "E:\Minecraft\.minecraft\libraries\it\unimi\dsi\fastutil\8.5.9\fastutil-8.5.9.jar", "E:\Minecraft\.minecraft\libraries\org\jspecify\jspecify\1.0.1\jspecify-1.0.1.jar", "E:\Minecraft\.minecraft\libraries\net\fabricmc\fabric-loader\0.20.1\fabric-loader-0.20.1.jar", "E:\Minecraft\.minecraft\fabric-api-libs\*") },
     # net.fabricmc 的桩：让"标准写法"的 Fabric 模组编译得起来
     @{ Name = "fabricstub"; Cp = @() },
     # 标准写法模组：实现 ModInitializer，运行时还会问 FabricLoader，
@@ -206,6 +208,10 @@ New-Item -ItemType Directory -Force -Path $jars | Out-Null
 & $Python (Join-Path $root "pack.py") `
     (Join-Path $out "capneo") (Join-Path $root "src\capneo\res") `
     (Join-Path $jars "capneo-1.0.0.jar")
+    (Join-Path $jars "capneo-1.0.0.jar")
+& $Python (Join-Path $root "pack.py") `
+    (Join-Path $out "attachprobe") (Join-Path $root "src\attachprobe\res") `
+    (Join-Path $jars "attachprobe-1.0.0.jar")
 & $Python (Join-Path $root "pack.py") `
     (Join-Path $out "neoforgeish") (Join-Path $root "src\neoforgeish\res") `
     (Join-Path $jars "neoforgeish-1.0.0.jar")

@@ -347,6 +347,58 @@ public final class Hook {
     }
 
     /**
+     * 实体存档：把这张实体身上的 attachment 交给 Fabric 自己的序列化器。
+     * 只有 AttachmentType 声明了 persistent 的才写，判定和写盘都在
+     * AttachmentSerializingImpl 里，我们不重复实现 codec 逻辑。
+     */
+    public static void captureAttachments(String marker, Object entity, Object output) {
+        java.util.IdentityHashMap<Object, Object> map;
+        synchronized (ATTACHMENTS) {
+            map = ATTACHMENTS.get(entity);
+        }
+        if (map == null || map.isEmpty()) {
+            return;
+        }
+        try {
+            Class<?> impl = Class.forName("net.fabricmc.fabric.impl.attachment.AttachmentSerializingImpl");
+            Class<?> outClass = Class.forName("net.minecraft.world.level.storage.ValueOutput");
+            java.lang.reflect.Method has = impl.getMethod("hasPersistentAttachments",
+                    java.util.IdentityHashMap.class);
+            if (!Boolean.TRUE.equals(has.invoke(null, map))) {
+                return;
+            }
+            java.lang.reflect.Method serialize = impl.getMethod("serializeAttachmentData",
+                    outClass, java.util.IdentityHashMap.class);
+            serialize.invoke(null, output, map);
+        } catch (ClassNotFoundException e) {
+            // 没装 fabric-api，实体上也不会有 persistent attachment。
+        } catch (Throwable t) {
+            System.out.println("[hook] attachment save failed: " + t);
+        }
+    }
+
+    /** 实体读档：把 Fabric 反序列化出来的表直接换上去。 */
+    public static void restoreAttachments(String marker, Object entity, Object input) {
+        try {
+            Class<?> impl = Class.forName("net.fabricmc.fabric.impl.attachment.AttachmentSerializingImpl");
+            Class<?> inClass = Class.forName("net.minecraft.world.level.storage.ValueInput");
+            java.lang.reflect.Method deserialize = impl.getMethod("deserializeAttachmentData", inClass);
+            Object loaded = deserialize.invoke(null, input);
+            if (loaded instanceof java.util.IdentityHashMap<?, ?> lm && !lm.isEmpty()) {
+                @SuppressWarnings("unchecked")
+                java.util.IdentityHashMap<Object, Object> cast = (java.util.IdentityHashMap<Object, Object>) lm;
+                synchronized (ATTACHMENTS) {
+                    ATTACHMENTS.put(entity, cast);
+                }
+            }
+        } catch (ClassNotFoundException e) {
+            // 同上。
+        } catch (Throwable t) {
+            System.out.println("[hook] attachment load failed: " + t);
+        }
+    }
+
+    /**
      * TF 首次穿门的主要耗时在 loadSurroundingArea 里串行加载 5x5 个区块。
      * 这里缩成 1x1：只加载目标区块本身；找不到安全落点时 TF 自己的
      * findPortalCoords 仍会走 fallback。

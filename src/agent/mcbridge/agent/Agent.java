@@ -822,7 +822,33 @@ public final class Agent {
                             "(Ljava/lang/Object;Ljava/lang/Object;)Z");
                     if (changed) {
                         System.out.println("[agent] AttachmentTarget added to Entity");
-                        return target.toBytes();
+                    }
+                    // 存读档：Entity 是加过接口的那一版，继续往上注入。
+                    byte[] attachBytes = changed ? target.toBytes() : withInterface;
+                    byte[] saved = ClassFile.parse(attachBytes).injectHeadWithThisAndArg(
+                            "saveWithoutId",
+                            "(Lnet/minecraft/world/level/storage/ValueOutput;)V",
+                            "agent:attach-save", "mcbridge/agent/Hook", "captureAttachments",
+                            "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V");
+                    if (saved != null) {
+                        attachBytes = saved;
+                        System.out.println("[agent] Entity attachment save hook installed");
+                    } else {
+                        System.out.println("[agent] Entity.saveWithoutId not found, attachment save skipped");
+                    }
+                    byte[] restored = ClassFile.parse(attachBytes).injectHeadWithThisAndArg(
+                            "load",
+                            "(Lnet/minecraft/world/level/storage/ValueInput;)V",
+                            "agent:attach-load", "mcbridge/agent/Hook", "restoreAttachments",
+                            "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V");
+                    if (restored != null) {
+                        attachBytes = restored;
+                        System.out.println("[agent] Entity attachment load hook installed");
+                    } else {
+                        System.out.println("[agent] Entity.load not found, attachment load skipped");
+                    }
+                    if (changed || saved != null || restored != null) {
+                        return attachBytes;
                     }
                 } catch (Throwable t) {
                     System.out.println("[agent] add AttachmentTarget to Entity failed: " + t);

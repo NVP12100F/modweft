@@ -483,6 +483,81 @@ public final class ClassFile {
     }
 
     /**
+     * HEAD 注入，把 this 和第一个参数一起传给钩子：
+     *   ldc_w marker; aload_0; aload_1; invokestatic hook(String, Object, Object)
+     *
+     * 专给 Entity 的存读档用的：既要知道是哪个实体，又要拿到 ValueOutput/ValueInput。
+     */
+    public byte[] injectHeadWithThisAndArg(String methodName, String methodDescriptor,
+                                           String marker, String recordOwner,
+                                           String recordName, String recordDesc) throws IOException {
+        int stringIdx = addString(marker);
+        int ownerIdx = addClass(recordOwner);
+        int natIdx = addNameAndType(recordName, recordDesc);
+        int methodIdx = addMethodRef(ownerIdx, natIdx);
+
+        int[] code = locateCode(methodName, methodDescriptor);
+        if (code == null) {
+            return null;
+        }
+        int infoStart = code[0];
+        int infoEnd = code[1];
+
+        int oldMaxStack = u2(body, infoStart);
+        int oldMaxLocals = u2(body, infoStart + 2);
+        int codeLength = u4(body, infoStart + 4);
+        int codeStart = infoStart + 8;
+
+        byte[] newCode = new byte[INJECT_LEN + codeLength];
+        newCode[0] = (byte) LDC_W;
+        writeU2(newCode, 1, stringIdx);
+        newCode[3] = (byte) ALOAD_0;
+        newCode[4] = (byte) 0x2B;              // aload_1
+        newCode[5] = (byte) INVOKESTATIC;
+        writeU2(newCode, 6, methodIdx);
+        System.arraycopy(body, codeStart, newCode, INJECT_LEN, codeLength);
+
+        int etStart = codeStart + codeLength;
+        int etCount = u2(body, etStart);
+        int etEnd = etStart + 2 + etCount * 8;
+
+        byte[] newExceptionTable = new byte[2 + etCount * 8];
+        writeU2(newExceptionTable, 0, etCount);
+        for (int i = 0; i < etCount; i++) {
+            int src = etStart + 2 + i * 8;
+            int dst = 2 + i * 8;
+            writeU2(newExceptionTable, dst, u2(body, src) + INJECT_LEN);
+            writeU2(newExceptionTable, dst + 2, u2(body, src + 2) + INJECT_LEN);
+            writeU2(newExceptionTable, dst + 4, u2(body, src + 4) + INJECT_LEN);
+            writeU2(newExceptionTable, dst + 6, u2(body, src + 6));
+        }
+
+        byte[] newAttributes = rewriteAttributes(etEnd, codeLength);
+
+        ByteArrayOutputStream infoOut = new ByteArrayOutputStream();
+        DataOutputStream info = new DataOutputStream(infoOut);
+        info.writeShort(Math.max(oldMaxStack + 3, 3));
+        info.writeShort(oldMaxLocals);
+        info.writeInt(newCode.length);
+        info.write(newCode);
+        info.write(newExceptionTable);
+        info.write(newAttributes);
+        info.flush();
+        byte[] newInfo = infoOut.toByteArray();
+
+        int lengthPos = infoStart - 4;
+        ByteArrayOutputStream bodyOut = new ByteArrayOutputStream(body.length + 64);
+        bodyOut.write(body, 0, lengthPos);
+        bodyOut.write(new byte[]{(byte) (newInfo.length >> 24), (byte) (newInfo.length >> 16),
+                (byte) (newInfo.length >> 8), (byte) newInfo.length}, 0, 4);
+        bodyOut.write(newInfo);
+        bodyOut.write(body, infoEnd, body.length - infoEnd);
+
+        this.body = bodyOut.toByteArray();
+        return toBytes();
+    }
+
+    /**
      * 在方法最后一条 return 之前插入 8 字节序列。
      *
      * 和 injectHead 的区别全在平移上：插点不在 0，所以只有"跨过插点"的偏移才要动。

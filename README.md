@@ -4,11 +4,11 @@
 
 不改模组 jar，不安装完整的 Fabric/Forge/NeoForge 加载器，也不把 Forge 模组转成 Fabric 模组。ModWeft 用 `-javaagent` 在类加载阶段改字节码，把三家加载器需要的东西补上。
 
-**当前版本：v0.1.22。这是一个研究原型，不是生产级加载器。**
+**当前版本：v0.1.23。这是一个研究原型，不是生产级加载器。**
 
 它不是整合包，不包含 Minecraft、Fabric、Forge、NeoForge 或任何第三方模组的代码和资源。
 
-## v0.1.22 修了什么
+## v0.1.23 修了什么
 
 - NeoForge 10 个常用模组现在 10/10 通过，MouseTweaks 的 `ScreenEvent` 类缺失已补。
 - NeoForge 的 `accesstransformer.cfg` 现在会真正应用，AppleSkin 不再因为 `DebugScreenEntries.register` 是 private 抛 `IllegalAccessError`。
@@ -18,6 +18,7 @@
 - Fabric `SERVER_STARTING / SERVER_STARTED / SERVER_STOPPING / SERVER_STOPPED` 四个事件现在都会派发，实测日志见 `docs/evidence/fabric-lifecycle-v0121.log`。
 - Fabric 客户端 `CLIENT_STOPPING` 在 JVM 退出时派发。
 - NeoForge 能力系统已补：`BlockCapability` / `ItemCapability` / `EntityCapability` / `RegisterCapabilitiesEvent`，`Level` / `BlockEntity` / `ItemStack` / `Entity` 上的 `getCapability` 通过接口默认方法解析，实测见 `docs/evidence/neo-capability-v0122.log`。
+- Fabric attachment 现在会跟着实体存读档：`Entity.saveWithoutId` / `load` 上各挂一个钩子，序列化交给 Fabric 自己的 `AttachmentSerializingImpl`，实测见 `docs/evidence/fabric-attachment-v0123.log`。
 
 ## 现在能做什么
 
@@ -30,7 +31,7 @@
 - 暮色森林 4.8.4216：传送门双向可用、连续行走、退出重开；首次建门约 23 秒，同门复用约 2 秒
 - Sodium 0.9.4：区块渲染器正常接管
 - Iris 1.12.3 + ComplementaryReimagined r5.10.1：`enableShaders=true` 能进世界，第一人称 TACZ 枪械、HUD、弹药计数正常
-- 主菜单右下角显示 `已修改 / ModWeft v0.1.22`
+- 主菜单右下角显示 `已修改 / ModWeft v0.1.23`
 
 这里的“进世界”不是停在主菜单。测试会创建世界，在服务端线程检查注册表、方块状态、配方和实体，再由客户端截图。
 
@@ -38,7 +39,7 @@
 
 最简单的用法：
 
-1. 从 [Releases v0.1.22](https://github.com/NVP12100F/modweft/releases/tag/v0.1.22) 下载 `ModWeftInstaller.exe`。
+1. 从 [Releases v0.1.23](https://github.com/NVP12100F/modweft/releases/tag/v0.1.23) 下载 `ModWeftInstaller.exe`。
 2. 选择 `.minecraft` 游戏目录。
 3. 选择原版版本，默认 `26.3`。
 4. 选择模组目录，默认 `<gameDir>\mods`。
