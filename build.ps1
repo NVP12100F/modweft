@@ -123,7 +123,7 @@ $modules = @(
     # 真 Mixin / Forge @Mod 的编译期注解桩：先编译，后面的模组才能拿它当 classpath
     @{ Name = "mixinstub";  Cp = @() },
     # Forge / NeoForge 运行期最小 API 桩：@Mod 构造器注入、事件总线、FML 环境
-    @{ Name = "forgeapi";   Cp = @("mixinstub", $mcJar, $dfuJar, $brigJar) },
+    @{ Name = "forgeapi";   Cp = @("mixinstub", $mcJar, $dfuJar, $brigJar, "E:\Minecraft\.minecraft\libraries\org\apache\maven\maven-artifact\3.10.0\maven-artifact-3.10.0.jar") },
     # Fabric API 的最小运行期桩：由 system loader 加载，能看见 Minecraft 的类。
     # 社区模组缺 Fabric API 时，先让它的入口/注册走通，再谈行为兼容。
     @{ Name = "fabricapi";  Cp = @("mixinstub", $mcJar, $dfuJar, $jspecifyJar, $fastutilJar, $guavaJar) },
@@ -136,6 +136,8 @@ $modules = @(
     @{ Name = "neoforgeish"; Cp = @($mcJar, $dfuJar) },
     # 能力系统探针：注册 ItemCapability 再查询，验证 RegisterCapabilitiesEvent 与 getCapability
     @{ Name = "capneo"; Cp = @($mcJar, $dfuJar, "forgeapi") },
+    # FML 模块层探针：调 ModList.get() / FMLLoader.getLoadingModList()
+    @{ Name = "fmlprobe"; Cp = @($mcJar, $dfuJar, "forgeapi", "E:\Minecraft\.minecraft\libraries\org\apache\maven\maven-artifact\3.10.0\maven-artifact-3.10.0.jar") },
     # attachment 持久化探针：编译期要看得见 fabric-api 的 attachment 与生命周期 API
     @{ Name = "attachprobe"; Cp = @($mcJar, $dfuJar, "E:\Minecraft\.minecraft\libraries\it\unimi\dsi\fastutil\8.5.9\fastutil-8.5.9.jar", "E:\Minecraft\.minecraft\libraries\org\jspecify\jspecify\1.0.1\jspecify-1.0.1.jar", "E:\Minecraft\.minecraft\libraries\net\fabricmc\fabric-loader\0.20.1\fabric-loader-0.20.1.jar", "E:\Minecraft\.minecraft\fabric-api-libs\*") },
     # net.fabricmc 的桩：让"标准写法"的 Fabric 模组编译得起来
@@ -208,7 +210,10 @@ New-Item -ItemType Directory -Force -Path $jars | Out-Null
 & $Python (Join-Path $root "pack.py") `
     (Join-Path $out "capneo") (Join-Path $root "src\capneo\res") `
     (Join-Path $jars "capneo-1.0.0.jar")
-    (Join-Path $jars "capneo-1.0.0.jar")
+# FML 模块层探针：读 ModList / FMLLoader，验证模组清单是不是真的
+& $Python (Join-Path $root "pack.py") `
+    (Join-Path $out "fmlprobe") (Join-Path $root "src\fmlprobe\res") `
+    (Join-Path $jars "fmlprobe-1.0.0.jar")
 & $Python (Join-Path $root "pack.py") `
     (Join-Path $out "attachprobe") (Join-Path $root "src\attachprobe\res") `
     (Join-Path $jars "attachprobe-1.0.0.jar")
@@ -241,7 +246,10 @@ Copy-Item (Join-Path $root "src\bridgemap\res\intermediary.tiny") `
 
 # -javaagent 用的 jar：带 Premain-Class，里面塞 agent 和 bridgemap 两组 class，
 # 再把真实 Mixin / ASM / MixinExtras 合并进去，避免运行时还要额外拼 classpath。
-$agentDeps = (@($mixinJar, $mixinExtrasJar) + $asmJars) -join ";"
+# maven-artifact 只为一件事：IModInfo.getVersion() 的返回类型 ArtifactVersion。
+# 游戏运行时的 classpath 里没有它（FML 自己的模块层才带），所以跟 agent 一起打进去。
+$mavenArtifactJar = Join-Path $neoLib "maven-artifact-3.10.0.jar"
+$agentDeps = (@($mixinJar, $mixinExtrasJar, $mavenArtifactJar) + $asmJars) -join ";"
 & $Python (Join-Path $root "pack_agent.py") $root (Join-Path $jars "mcbridge-agent.jar") $agentDeps
 
 # Meta 模式：真实 Fabric Loader 会从 mods 加载 fabric-api。若 agent 里再带

@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="fmlprobe"
+version="1.0.0"
+displayName="NeoForge FML Module Probe"
+description="Reads ModList / FMLLoader after mod loading, to verify the FML module layer."
+entrypoint="mcbridge.fmlprobe.FmlProbe::onInitialize"
+
+[[dependencies.fmlprobe]]
+modId="neoforge"
+type="required"
+versionRange="[1,)"

@@ -70,6 +70,10 @@ foreach ($name in $all) {
     $unsupported = ([regex]::Matches($text, "mixin unsupported|skipped:.*only supports|@Mixin .* skipped|failed:|threw:")).Count
     $problems = ([regex]::Matches($text, "\[loader\] .* (failed|threw|problem)")).Count
     $ctorHealthy = $constructorOk -or $mixinOnly
+    # 探针模组（capneo / fmlprobe）没有 @Mod 构造器，结果由它们自己打印的
+    # "[<id>] result = PASS" 判定，别按真实 Mod 的口径记成 no-ctor。
+    $probePass = [bool]($text -match "\[$([regex]::Escape($name))\] result = PASS")
+    if ($probePass) { $ctorHealthy = $true }
     $status = if ($loaded -and $ctorHealthy -and $world -and -not $constructorFailed -and -not $entryFailed -and -not $crash) { "PASS" } else { "FAIL" }
     $reason = @()
     if (-not $loaded) { $reason += "not-loaded" }

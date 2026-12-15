@@ -4,11 +4,18 @@
 
 不改模组 jar，不安装完整的 Fabric/Forge/NeoForge 加载器，也不把 Forge 模组转成 Fabric 模组。ModWeft 用 `-javaagent` 在类加载阶段改字节码，把三家加载器需要的东西补上。
 
-**当前版本：v0.1.23。这是一个研究原型，不是生产级加载器。**
+**当前版本：v0.1.24。这是一个研究原型，不是生产级加载器。**
 
 它不是整合包，不包含 Minecraft、Fabric、Forge、NeoForge 或任何第三方模组的代码和资源。
 
-## v0.1.23 修了什么
+## v0.1.24 修了什么
+
+- NeoForge 的 FML 模块层补上了读取侧：`ModList.get()` / `isLoaded` / `getMods` / `getModContainerById` / `FMLLoader.getLoadingModList()` 现在返回真实模组清单（id、显示名、版本），不再是空表。
+- NeoForge 模组的版本号之前没有进 `VERSIONS`（只有 Fabric 那条路会写），`ModList` 填表时拿不到，已修。
+- 版本对象用真实的 `org.apache.maven.artifact.versioning.ArtifactVersion`，`maven-artifact` 随 agent 打包进 classpath——游戏运行时本身不带它。
+- 实测：`mods-neoforge10/fmlprobe` 打印 `ModList.size = 4`、`isLoaded(fmlprobe) = true`、`container version = 1.0.0`、`result = PASS`，见 `docs/evidence/neo-fmlprobe-v0124.log`。
+
+## 之前几版修了什么
 
 - NeoForge 10 个常用模组现在 10/10 通过，MouseTweaks 的 `ScreenEvent` 类缺失已补。
 - NeoForge 的 `accesstransformer.cfg` 现在会真正应用，AppleSkin 不再因为 `DebugScreenEntries.register` 是 private 抛 `IllegalAccessError`。
@@ -31,7 +38,7 @@
 - 暮色森林 4.8.4216：传送门双向可用、连续行走、退出重开；首次建门约 23 秒，同门复用约 2 秒
 - Sodium 0.9.4：区块渲染器正常接管
 - Iris 1.12.3 + ComplementaryReimagined r5.10.1：`enableShaders=true` 能进世界，第一人称 TACZ 枪械、HUD、弹药计数正常
-- 主菜单右下角显示 `已修改 / ModWeft v0.1.23`
+- 主菜单右下角显示 `已修改 / ModWeft v0.1.24`
 
 这里的“进世界”不是停在主菜单。测试会创建世界，在服务端线程检查注册表、方块状态、配方和实体，再由客户端截图。
 
@@ -39,7 +46,7 @@
 
 最简单的用法：
 
-1. 从 [Releases v0.1.23](https://github.com/NVP12100F/modweft/releases/tag/v0.1.23) 下载 `ModWeftInstaller.exe`。
+1. 从 [Releases v0.1.24](https://github.com/NVP12100F/modweft/releases/tag/v0.1.24) 下载 `ModWeftInstaller.exe`。
 2. 选择 `.minecraft` 游戏目录。
 3. 选择原版版本，默认 `26.3`。
 4. 选择模组目录，默认 `<gameDir>\mods`。
@@ -176,7 +183,8 @@ ModWeft 不选边，也不把三家加载器完整搬进来。它做四件事：
 - **这是研究原型，不是生产级加载器。** Windows 脚本、固定 26.3、路径假设都还在。
 - Mixin 已换成真实 SpongePowered Mixin 0.8.7，常用注入族和 MixinExtras 0.5.4 的 `@WrapOperation` 已实测；少数依赖自定义 `IClassGenerator` 的 Mixin 扩展仍可能不兼容。
 - Forge 能力系统只补了实际用到的子集，例如 `ICapabilitySerializable` 仍未补全。
-- Fabric attachment 只桥了 `getAttached/setAttached/hasAttached`，没有 NBT 持久化和同步。
+- NeoForge 的 FML 模块层只补了**读取侧**：`ModList` / `FMLLoader` 返回真实数据，但没有真实的模块发现、依赖排序和 `IModLocator`/`IModProvider`，所以缺依赖不会在启动时被拒绝，也不会出现 FML 的加载错误界面。
+- Fabric attachment 会跟着实体存读档（`Entity.saveWithoutId` / `load` 上挂钩子，序列化交给 Fabric 自己的 `AttachmentSerializingImpl`）；跨端同步仍未做。
 - 暮色森林首次建门做了性能裁剪：`loadSurroundingArea` 1×1、落点扫描 16→4，极端地形会更早走 fallback。
 - Lithium 在混装场景是降级运行，区块锁、tick、实体导航等优化会被跳过。
 - Iris 只实测了 ComplementaryReimagined r5.10.1；其他 shaderpack 的 attachment plan 布局没有逐个验证。

@@ -476,6 +476,8 @@ public final class ModLoader {
             new java.util.concurrent.ConcurrentHashMap<>();
     /** modid -> 它声明的版本；FabricLoader.getModContainer 会回来取。 */
     private static final Map<String, String> VERSIONS = new LinkedHashMap<>();
+    /** modid -> 元数据里写的显示名；ModList.getMods() 的 getDisplayName() 用它。 */
+    private static final Map<String, String> DISPLAY_NAMES = new LinkedHashMap<>();
     /** modid -> 它声明的依赖（fabric.mod.json 的 depends / mods.toml 的 [[dependencies]]）。 */
     private static final Map<String, List<String>> DEPENDS = new LinkedHashMap<>();
     /** modid -> fabric / forge / neoforge；诊断报告按加载器分组用。 */
@@ -1111,6 +1113,10 @@ public final class ModLoader {
             PROBLEMS.add(jar.getFileName() + ": no modId");
             return;
         }
+        String tomlVersion = tomlValue(toml, "version");
+        VERSIONS.put(id, tomlVersion == null ? "0" : tomlVersion);
+        String tomlName = tomlValue(toml, "displayName");
+        DISPLAY_NAMES.put(id, tomlName == null ? id : tomlName);
         String ep = tomlValue(toml, "entrypoint");
         URLClassLoader loader;
         try {
@@ -1455,6 +1461,8 @@ public final class ModLoader {
         registerAccessWidener(jar, json);
         String version = scalar(json, "version");
         VERSIONS.put(id, version == null ? "0" : version);
+        String displayName = scalar(json, "name");
+        DISPLAY_NAMES.put(id, displayName == null ? id : displayName);
         PLATFORMS.put(id, "fabric");
         recordExtraEntrypoints(id, json);
         List<String> eps = entrypointArray(json, "\"main\"");
@@ -3602,6 +3610,37 @@ public final class ModLoader {
     }
 
     /**
+     * 把已经装载起来的模组登记进 net.neoforged.fml.ModList。
+     * 真实 FML 在模块层扫描 jar 后自然得到这份清单；ModWeft 没有模块层，
+     * 所以由这里按 VERSIONS（id → 版本）逐条 install，
+     * 让模组里的 ModList.get().isLoaded(...) / getMods() / getVersion() 读到真实数据。
+     */
+    private static void installNeoModList() {
+        try {
+            Class<?> listCls = Class.forName("net.neoforged.fml.ModList");
+            listCls.getMethod("clear").invoke(null);
+            java.lang.reflect.Method install =
+                    listCls.getMethod("install", String.class, String.class, String.class);
+            install.invoke(null, "minecraft", "Minecraft",
+                    System.getProperty("mcbridge.mcversion", "26.3"));
+            install.invoke(null, "neoforge", "NeoForge", "26.3.0.119");
+            int count = 0;
+            for (java.util.Map.Entry<String, String> e : VERSIONS.entrySet()) {
+                install.invoke(null, e.getKey(),
+                        DISPLAY_NAMES.getOrDefault(e.getKey(), e.getKey()), e.getValue());
+                count++;
+            }
+            System.out.println("[loader] ModList installed " + count + " mod(s): "
+                    + VERSIONS.keySet());
+        } catch (ClassNotFoundException e) {
+            // meta 模式没有把 forgeapi 放进 system loader，不是错误。
+        } catch (Throwable t) {
+            Throwable cause = t.getCause() == null ? t : t.getCause();
+            System.out.println("[loader] ModList install skipped: " + cause);
+        }
+    }
+
+    /**
      * NeoForge 的注册窗口：模组构造完成后，对每个注册表派发 RegisterEvent。
      * 真实 FML 在注册表冻结前做这件事；ModWeft 的注册窗口在 bootStrap 尾部，
      * 注册表已冻结，但 MappedRegistry.validateWrite 已被 Agent 空化，
@@ -3691,6 +3730,7 @@ public final class ModLoader {
         runEntries(false, "[loader] starting "
                 + (ENTRIES.size() - CLIENT_ONLY.size()) + " main mod(s)");
         System.out.println("[loader] all main mods started");
+        installNeoModList();
         fireNeoRegisterEvents();
         fireNeoCapabilityEvents();
         fireNeoLifecycle("net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent",
